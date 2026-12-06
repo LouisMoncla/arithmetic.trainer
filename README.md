@@ -142,6 +142,24 @@ needed. **Road to 60** is the second tab; with no rounds yet it explains how a d
   statements, 15 s tools and proofs, 40 s computations). "Copy cheat-sheet list" puts the cards you miss on the
   clipboard as Markdown. Saved as `LEARN` rounds (`proba-learn`, `proba-sprint-60`, `proba-sprint-120`), which Stats
   ignores: they count as revision, not as mental-math practice.
+  **Matrix reflexes** (Learn › Linear algebra, `#learn/linalg`): one drill per method of the LA2 Foundations sheet, 22 drills
+  grouped under its 11 sections (matrix of a map and products · kernel, rank and a basis of Ker · P(A) · minimal polynomial ·
+  eigenvalues (2×2 from tr and det, tr and det, triangular and block, row sums, [[a, b], [b, a]]) · eigenvectors and eigenspaces
+  · diagonalisable? · P and D · powers (Aⁿ and aₙA + bₙI) · inverse from a polynomial · Bézout, the kernel lemma and
+  symmetric + antisymmetric). Each section shows **the trick** in a few lines; each drill is a toggle (all on = mixed).
+  - **Learn (no clock, `Enter`)**: one question at a time, nothing counts down. **`H` shows the methods for this very
+    question, best one first** (the first is tagged "best here", each line carries this question's numbers); the question then
+    counts as helped. After every answer: the answer, a one-line reason and the methods (open after a miss, folded after a
+    right answer). `Enter` next, `Esc` finishes. The weakest drills come up more often.
+  - **Sprint (60 s `F`, 120 s `G`)**: speed only. A right answer is taken at once and the next one comes; a wrong `Enter` shows
+    the answer and the reason; `Tab` skips. The methods of each miss are listed on the end screen.
+  Matrices are drawn large with round brackets. Type the answer: eigenvalues in any order (comma or space), a vector (any
+  non-zero multiple of a kernel or eigenvector is right), fractions as `1/2` or `0.5`, `Y` / `N`, `1`–`4`, or `n` for "not an
+  eigenvector". Saved as one `LEARN` round (`linalg-learn`, `linalg-sprint-60`, `-120`), questions as op `la` (with `hinted`
+  when `H` was used; the page counts only answers right without the methods as "right first try"). The page shows per drill the
+  number answered, right first try and average time, and the best sprint score. Every question reopens from its code at
+  `#learn/linalg/q/<drill>/<seed>`. Every answer is verified in code (`tests/linalg.test.js`, `tests/linalg-methods.test.js`
+  recompute each drill by independent routes on 1,500 to 2,000 seeds).
   **More decks** (Learn › Analysis: Series & limits, Trigonometry, Calculus, and Differential equations): the same lesson on another subject.
   Each deck is one data file in `js/decks/` (format and how to add one: `docs/decks.md`), with its own chapters, progress
   table, Learn, Sprint, mastery, cheat sheet and report section. Cards can show **graphs**: under the prompt, as the

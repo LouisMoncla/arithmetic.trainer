@@ -31,6 +31,8 @@
 
   // Name of a mode as S.effMode gives it, Learn rounds included ("LEARN-x11" → "Learn: × 11").
   function modeLabel(m) {
+    var la = /^LEARN-linalg-(learn|sprint-(\d+))$/.exec(m || '');   // Learn › Matrix reflexes: untimed Learn, and the sprints
+    if (la) return la[2] ? 'Learn: Matrix reflexes, ' + la[2] + ' s' : 'Learn: Matrix reflexes';
     var ty = /^LEARN-taylor-(learn|sprint-(\d+))$/.exec(m || '');   // the Taylor lesson: Learn sessions and sprints
     if (ty) return ty[2] ? 'Learn: Taylor sprint, ' + ty[2] + ' s' : 'Learn: Taylor expansions';
     var t = /^LEARN-(\w+)$/.exec(m || '');
@@ -137,7 +139,7 @@
     var today = S.dayKey(new Date(nowMs).toISOString());
     var ctx = { rounds: rounds, all: data.rounds, settings: data.settings, proba: opts && opts.proba, nowMs: nowMs, today: today, info: current(rounds, data.settings.stepOverride) };
     L.push('# 103 report (' + today + ')');
-    [rAbout, rOverview, rSteps, rCoach, rSessions, rRoundIndex, rOps, rFacts, rGrid, rFinance, rTaylor, rDecks, rLatest, rFatigue].forEach(function (fn) {
+    [rAbout, rOverview, rSteps, rCoach, rSessions, rRoundIndex, rOps, rFacts, rGrid, rFinance, rLinalg, rTaylor, rDecks, rLatest, rFatigue].forEach(function (fn) {
       var n = L.length;
       L.push('');
       fn(ctx, L);
@@ -216,6 +218,16 @@
     var weak = Object.keys(fs.tpl).filter(function (k) { return fs.tpl[k].n >= 2 && fs.tpl[k].acc < 1; })
       .sort(function (a, b) { return fs.tpl[a].acc - fs.tpl[b].acc || fs.tpl[b].n - fs.tpl[a].n; }).slice(0, 8);
     if (weak.length) L.push('Weakest templates: ' + weak.map(function (k) { var e = fs.tpl[k]; return k + ' ' + pct(e.acc) + ' of ' + e.n; }).join('; '));
+  }
+
+  // Learn › Matrix reflexes: accuracy and average time per drill, best score per length.
+  function rLinalg(ctx, L) {
+    var LA = AT.Linalg || (node ? require('./linalg.js') : null), st = LA.stats(ctx.rounds);
+    if (!st.n) return;
+    L.push('## Linear algebra drills (Learn › Matrix reflexes)');
+    L.push('Timed sprints over the drills switched on; right = the typed answer was right (a skip is apart). Times are averages. Best score: ' + [60, 120].filter(function (d) { return st.best[d] !== undefined; }).map(function (d) { return d + ' s ' + st.best[d]; }).join(', ') + '.');
+    L.push('Overall: ' + st.n + ' answered, ' + pct(st.right / st.n) + ' right.');
+    LA.DRILLS.forEach(function (d) { var e = st.drill[d[0]]; if (e.n) L.push('- ' + d[1] + ': ' + pct(e.acc) + ' of ' + e.n + ', ' + sec(e.avg) + ' s on average' + (e.skipped ? ', ' + e.skipped + ' skipped' : '')); });
   }
 
   // Learn decks: one section per deck with answers, Probability first and exactly as before ("## Probability (midterm

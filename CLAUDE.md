@@ -50,6 +50,7 @@ js/finance-bank.js      the curated multiple-choice concept questions (right opt
 js/tex.js               LaTeX subset → MathML (screens) or plain text (storage, alttext); rich() for prose with $…$ maths
 js/taylor.js            Taylor lesson logic: the library (exact rational coefficients), rendering, 6-choice questions and their
                         wrong choices, estimation, settings, picking, mastery; pure, node-testable
+js/linalg.js, linalg-ui.js  Learn › Matrix reflexes (#learn/linalg): linear algebra drills (see item 31)
 js/taylor-ui.js         Learn › Taylor expansions (#learn/taylor) on AT.UI.kit: lesson page, Learn and Sprint sessions
 js/proba-cards.js       the Probability bank: data only (AT.PROBA_META, AT.PROBA_CARDS), written by the course coach; format in its header
 js/expr.js              expression language (no eval): typed answers like pi/3, sqrt(3)/2, e^6 and the curves of plots
@@ -84,7 +85,7 @@ docs/design*.md   design system: tokens, guidelines/accessibility/copy, componen
 vercel.json       headers (CSP etc.), cleanUrls; .vercelignore keeps tests/docs/package.json out of the deploy
 ```
 
-Script order matters: generator → tex → expr → plot → taylor → decks → proba-cards → proba → finance-core → finance-templates → finance-sd1 → finance-sd2 → finance-meta → finance-tags → finance-teach → finance-bank → lessons → stats → coach → progression → storage → config → sync → charts → game → ui → finance-ui → taylor-ui → deck-ui → decks/*.js → app.
+Script order matters: generator → tex → expr → plot → taylor → linalg → decks → proba-cards → proba → finance-core → finance-templates → finance-sd1 → finance-sd2 → finance-meta → finance-tags → finance-teach → finance-bank → lessons → stats → coach → progression → storage → config → sync → charts → game → ui → finance-ui → taylor-ui → linalg-ui → deck-ui → decks/*.js → app.
 
 ## Data model (localStorage `arithmeticTrainer.v1`, also the export format)
 
@@ -527,3 +528,29 @@ npm run test:e2e       # Playwright, uses the installed Google Chrome (channel: 
     - `S.financeStats` adds per template/topic `over` (share over target), `target`, `tags`, `lastMissTag`; `F.weight` adds
       over + 0.5 for a tagged latest miss. Report: per topic accuracy, median vs target, within target, tags.
 
+31. Learn › Matrix reflexes (owner's request for the Linear Algebra II midterm), `js/linalg.js` + `js/linalg-ui.js`, route `#learn/linalg`.
+    - Built like the Taylor lesson: a Learn-menu entry (section "Linear algebra"), no top-bar tab, no schema bump
+      (`settings.linalg = { drills, duration }`, `linalg: null` in the defaults). Saved as one `LEARN` round, `settings.lesson`
+      'linalg-learn' (untimed) | 'linalg-sprint-60' | 'linalg-sprint-120', questions
+      `{ op: 'la', drill, seed, shown, answer, given, correct, timeMs, wrongAttempts, hinted?, skipped? }`; `G.factKeys` gives [] for `la`;
+      `logModes()` lists the modes, `P.modeLabel` names them ("Learn: Matrix reflexes", "… 60 s").
+    - **One drill per method of `~/Downloads/LA2_Foundations.pdf` (22 drills, 11 sections, `SECTIONS` in linalg.js holds the
+      boxes condensed).** `linalg.js` is pure: exact integer tools (cofactor determinant, fraction-free rank, characteristic
+      polynomial, integer roots, Jordan structure from the ranks of (A − λI)^k), exact fractions `[n, d]` and `nullBasis`
+      (RREF, free variable = 1), the generators, `make(drill, seed)` (same question every time; each generator re-checks its own
+      answer), `parse` / `check`, `stats`. Answer kinds: nums (any order), ordered, num, lam (number or n), rats (fractions in
+      order), vec (any non-zero multiple of a kernel/eigenvector, via `q.test`), yn, choice. Entries −5..9 (3×3 trace/det −3..5).
+    - **Every question carries `methods`, best first for that very draw** (what `H` shows), and `trick`: the generator knows its
+      case (triangular? row-sum? n distinct eigenvalues? rank 1? n = 2?) and orders the methods accordingly, with the question's
+      numbers in each line. `tests/linalg-methods.test.js` pins the first method for hand-picked cases and reproduces the
+      sheet's own answers (Ex 2.1, 5.1, 7.2, 9.4, 10.1, 11.1).
+    - **Learn is untimed** (no timer element; `H` reveals the methods panel without a redraw so a half-typed answer survives;
+      the answer is taken the moment it is right, then a result view with the reason and the methods; Enter goes on); weak drills
+      weighted by 1 + 2 × the share not right first try (unseen 3). `hinted` answers are right but not "right first try".
+      Sprints keep pure speed (no `H`; the methods of misses appear on the end screen). A wrong Enter in either shows the reason.
+    - Matrices are CSS grids (`.la-m`, round brackets from the left/right borders), not LaTeX (tex.js has no environments).
+    - Tests: `tests/linalg.test.js` and `tests/linalg-methods.test.js` recompute every drill by routes that do not use the engine
+      (permutation determinants, rank from minors, Faddeev–LeVerrier, "which products of A − λI vanish", formulas parsed back out
+      of the prompt, exact fractions); `tests/e2e/linalg.spec.js` covers the 11 sections and tricks, Learn with no clock (a 10-minute
+      jump), `H` and the saved `hinted`, a mixed sprint over every kind of drill, a wrong answer with its reason and methods,
+      saving, Stats labels, and light/dark at 390 and 1100 px.
