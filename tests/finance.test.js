@@ -4,7 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const F = require('../js/finance-templates.js');
 
-const SEEDS = Array.from({ length: 1000 }, (_, i) => (Math.imul(i + 1, 2654435761) >>> 0));
+const { seeds, all } = require('./seeds.js');
+const SEEDS = seeds(1000);
 const inR = (x, lo, hi) => x >= lo - 1e-9 && x <= hi + 1e-9;
 const onGrid = (x, lo, hi, step) => inR(x, lo, hi) && Math.abs((x - lo) / step - Math.round((x - lo) / step)) < 1e-6;
 const isInt = (x) => Number.isInteger(x);
@@ -236,7 +237,7 @@ test('tolerances', () => {
 });
 
 test('sprint auto-accept fires only on the full displayed answer', () => {
-  const q = F.make('quant.frac.dec', SEEDS.find((s) => { const x = F.make('quant.frac.dec', s); return x.p.n === 1 && x.p.d === 3; }));
+  const q = F.make('quant.frac.dec', all(1000).find((s) => { const x = F.make('quant.frac.dec', s); return x.p.n === 1 && x.p.d === 3; }));
   assert.equal(q.answerText, '0.333');
   assert.ok(!F.autoOk(q, '0.3'));
   assert.ok(!F.autoOk(q, '0.33'));

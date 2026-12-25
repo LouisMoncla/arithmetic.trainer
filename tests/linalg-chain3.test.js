@@ -3,7 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const L = require('../js/linalg.js');
 
-const SEEDS = Array.from({ length: 1500 }, (_, i) => Math.imul(i + 1, 2654435761) >>> 0);
+const { seeds,  atLeast } = require('./seeds.js');
+const SEEDS = seeds(1500);
 const I = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
 const mm = (A, B) => A.map((r) => B[0].map((_, j) => r.reduce((s, x, k) => s + x * B[k][j], 0)));
 const sub = (A, l) => A.map((r, i) => r.map((x, j) => x - (i === j ? l : 0)));
@@ -37,5 +38,5 @@ test('the 3×3 chain: every step is right for the matrix, and it shows what the 
     for (let k = 1; k < 5; k++) assert.equal(st[k].chain.known.length, k);
     assert.ok(L.check(st[0], st[0].answerText).ok && L.check(st[4], st[4].answerText).ok);
   }
-  assert.ok(seen.chains > 150 && seen.diag > 40 && seen.notDiag > 40, JSON.stringify(seen));
+  assert.ok(seen.chains > atLeast(150) && seen.diag > atLeast(40) && seen.notDiag > atLeast(40), JSON.stringify(seen));
 });

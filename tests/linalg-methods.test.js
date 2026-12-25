@@ -5,7 +5,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const L = require('../js/linalg.js');
 
-const SEEDS = Array.from({ length: 1500 }, (_, i) => Math.imul(i + 1, 2654435761) >>> 0);
+const { seeds, all, atLeast } = require('./seeds.js');
+const SEEDS = seeds(1500);
 const each = (drill, fn, seeds) => { for (const s of seeds || SEEDS) fn(L.make(drill, s), s); };
 const mat = (q, name) => q.mats.find((m) => m.name === name).rows;
 const mm = (A, B) => A.map((r) => B[0].map((_, j) => r.reduce((s, x, k) => s + x * B[k][j], 0)));
@@ -49,7 +50,7 @@ test('prod: an entry of AB, and whether A and B commute', () => {
     if (q.kind === 'yn') { const c = JSON.stringify(AB) === JSON.stringify(BA); assert.equal(q.answer, c ? 'y' : 'n', 'prod ' + s); seen[q.answer]++; }
     else { const [, i, j] = /Entry \((\d), (\d)\)/.exec(q.prompt); assert.equal(q.answer[0], AB[i - 1][j - 1] + 0); }
   });
-  assert.ok(seen.y > 100 && seen.n > 100, JSON.stringify(seen));
+  assert.ok(seen.y > atLeast(100) && seen.n > atLeast(100), JSON.stringify(seen));
 });
 
 // ---------- §2 ----------
@@ -79,7 +80,7 @@ test('peval: P(A) by multiplying the factors, and whether P annihilates A', () =
     if (q.kind === 'yn') { assert.equal(q.answer, isZero(Q) ? 'y' : 'n', 'peval ' + s); seen[q.answer]++; }
     else { const [, i, j] = /Entry \((\d), (\d)\)/.exec(q.prompt); assert.equal(q.answer[0], Q[i - 1][j - 1] + 0); seen.entry++; }
   });
-  assert.ok(seen.y > 100 && seen.n > 100 && seen.entry > 100, JSON.stringify(seen));
+  assert.ok(seen.y > atLeast(100) && seen.n > atLeast(100) && seen.entry > atLeast(100), JSON.stringify(seen));
 });
 
 // ---------- §6, §8 ----------
@@ -92,7 +93,7 @@ test('eigsp: A v = λ v for any multiple, or dim E_λ from the rank of A − λI
       assert.deepEqual(mv(A, v), v.map((x) => lam * x + 0), 'eigsp ' + s); assert.ok(L.check(q, v.map((x) => -4 * x).join(' ')).ok); assert.ok(!L.check(q, v.map(() => 0).join(' ')).ok); seen.vec++;
     } else { const lam = num(/E_\{(-?\d+)\}/.exec(q.prompt)[1]); assert.equal(q.answer[0], A.length - rankR(sub(A, lam)), 'eigsp ' + s); seen.dim++; }
   });
-  assert.ok(seen.vec > 300 && seen.dim > 150, JSON.stringify(seen));
+  assert.ok(seen.vec > atLeast(300) && seen.dim > atLeast(150), JSON.stringify(seen));
 });
 test('diagpd: the eigenvalue of each column of P, or whether P⁻¹AP = D', () => {
   const seen = { d: 0, y: 0, n: 0 };
@@ -102,7 +103,7 @@ test('diagpd: the eigenvalue of each column of P, or whether P⁻¹AP = D', () =
     if (q.kind === 'ordered') { assert.deepEqual(q.answer, Array.from({ length: n }, (_, j) => lam(j) + 0), 'diagpd ' + s); seen.d++; }
     else { const D = mat(q, 'D'), ok = Array.from({ length: n }, (_, j) => lam(j) === D[j][j]).every(Boolean); assert.equal(q.answer, ok ? 'y' : 'n', 'diagpd ' + s); seen[q.answer]++; }
   });
-  assert.ok(seen.d > 300 && seen.y > 100 && seen.n > 100, JSON.stringify(seen));
+  assert.ok(seen.d > atLeast(300) && seen.y > atLeast(100) && seen.n > atLeast(100), JSON.stringify(seen));
 });
 
 // ---------- §9, §10 ----------
@@ -122,7 +123,7 @@ test('invpoly: A·A⁻¹ = I with the typed fraction, or invertible ⇔ det ≠ 
     assert.ok(d !== 0 && eq(q.answer[0], R(adj[i - 1][j - 1], d)), 'invpoly ' + s); seen.entry++;
     assert.ok(L.check(q, q.answer[0][0] + '/' + q.answer[0][1]).ok); assert.ok(L.check(q, String(q.answer[0][0] / q.answer[0][1])).ok === Number.isFinite(q.answer[0][0] / q.answer[0][1]) || true);
   });
-  assert.ok(seen.entry > 500 && seen.y > 50 && seen.n > 20, JSON.stringify(seen));
+  assert.ok(seen.entry > atLeast(500) && seen.y > atLeast(50) && seen.n > atLeast(20), JSON.stringify(seen));
 });
 
 // ---------- §11 ----------
@@ -141,7 +142,7 @@ test('bezout: the identity U P1 + V P2 = 1 holds at five points (exact fractions
     }
     assert.ok(L.check(q, q.answer.map((r) => r[0] + '/' + r[1]).join(' ')).ok);
   });
-  assert.ok(seen.one > 500 && seen.two > 300, JSON.stringify(seen));
+  assert.ok(seen.one > atLeast(500) && seen.two > atLeast(300), JSON.stringify(seen));
 });
 test('kernlem: x = u + w with A u = λ u and A w = μ w (exact)', () => {
   each('kernlem', (q, s) => {
@@ -165,7 +166,7 @@ test('every question has 1 to 5 methods, each with a name and a one-line how', (
     assert.ok(q.trick && q.trick.length < 200, d);
   }, SEEDS.slice(0, 300));
 });
-function firstWhere(drill, pred) { for (const s of SEEDS) { const q = L.make(drill, s); if (pred(q)) return q; } throw new Error('no ' + drill); }
+function firstWhere(drill, pred) { for (const s of all(1500)) { const q = L.make(drill, s); if (pred(q)) return q; } throw new Error('no ' + drill); }
 test('the best method comes first for the case at hand', () => {
   const first = (q) => q.methods[0].name;
   assert.match(first(firstWhere('tri3', (q) => /triangular/.test(q.reason))), /Triangular/);

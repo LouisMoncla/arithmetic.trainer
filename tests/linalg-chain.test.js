@@ -4,7 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const L = require('../js/linalg.js');
 
-const SEEDS = Array.from({ length: 1000 }, (_, i) => Math.imul(i + 1, 2654435761) >>> 0);
+const { seeds,  atLeast } = require('./seeds.js');
+const SEEDS = seeds(1000);
 const mm = (A, B) => A.map((r) => B[0].map((_, j) => r.reduce((s, x, k) => s + x * B[k][j], 0)));
 const mv = (A, v) => A.map((r) => r.reduce((s, x, k) => s + x * v[k], 0));
 const I2 = [[1, 0], [0, 1]];
@@ -27,7 +28,7 @@ test('a chain is 8 steps (diagonalisable), 6 (a Jordan block) or 5 (a 3×3 with 
     });
     for (let k = 1; k < steps.length; k++) assert.ok(steps[k].chain.known.length >= steps[k - 1].chain.known.length);   // what is known only grows
   }
-  assert.ok(sizes[8] > 350 && sizes[6] > 150 && sizes[5] > 150, JSON.stringify(sizes));
+  assert.ok(sizes[8] > atLeast(350) && sizes[6] > atLeast(150) && sizes[5] > atLeast(150), JSON.stringify(sizes));
 });
 
 test('the diagonalisable chain: every step is right for the matrix', () => {
@@ -46,7 +47,7 @@ test('the diagonalisable chain: every step is right for the matrix', () => {
     else assert.equal(st[7].answer, 'n');
     assert.ok(st[7].chain.known.some((k) => /^A\^\d = /.test(k)) && st[7].chain.known.some((k) => /^P = /.test(k)));   // the later steps see the earlier results
   }
-  assert.ok(seen > 350);
+  assert.ok(seen > atLeast(350));
 });
 
 test('the Jordan chain: one eigenvalue, dim E = 1, not diagonalisable, P_A = (X − a)², an entry of Aⁿ', () => {
@@ -62,7 +63,7 @@ test('the Jordan chain: one eigenvalue, dim E = 1, not diagonalisable, P_A = (X 
     const N = sub(A, a); assert.ok(!isZero(N)); assert.ok(isZero(mm(N, N)));   // (A − aI)² = 0 and A − aI ≠ 0: the minimal polynomial is (X − a)²
     const m = Number(/A\^\{(\d)\}/.exec(st[5].prompt)[1]); let An = I2; for (let i = 0; i < m; i++) An = mm(An, A); assert.equal(st[5].answer[0], An[0][1]);
   }
-  assert.ok(seen > 150);
+  assert.ok(seen > atLeast(150));
 });
 
 test('stats count the exam chains apart from the drills; the sheet has a worked example for each of the 14 sections', () => {

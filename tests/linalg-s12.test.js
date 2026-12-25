@@ -5,7 +5,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const L = require('../js/linalg.js');
 
-const SEEDS = Array.from({ length: 1500 }, (_, i) => Math.imul(i + 1, 2654435761) >>> 0);
+const { seeds,  atLeast } = require('./seeds.js');
+const SEEDS = seeds(1500);
 const each = (drill, fn) => { for (const s of SEEDS) fn(L.make(drill, s), s); };
 const mat = (q, n) => q.mats.find((m) => m.name === n).rows;
 const I = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
@@ -36,7 +37,7 @@ test('chi3: the typed polynomial is det(XI − A) for a 3×3 that is not triangu
 test('chiblock: the product of the blocks equals the characteristic polynomial of the 4×4 or block-triangular 3×3', () => {
   const seen = { 3: 0, 4: 0 };
   each('chiblock', (q, s) => { const A = mat(q, 'A'); seen[A.length]++; assert.deepEqual(q.answer, faddeev(A), 'chiblock ' + s); assert.ok(L.check(q, q.answerText).ok); });
-  assert.ok(seen[3] > 400 && seen[4] > 400, JSON.stringify(seen));
+  assert.ok(seen[3] > atLeast(400) && seen[4] > atLeast(400), JSON.stringify(seen));
 });
 test('chicoef: tr and det read from the coefficients of χ (shown in the prompt)', () => {
   each('chicoef', (q, s) => {
@@ -52,7 +53,7 @@ test('similar: equal χ and equal ranks of the powers of A − λI, else not (an
     if (sameChi) for (const l of [...new Set(intRoots(A))]) { let PA = sub(A, l), PB = sub(B, l), QA = PA, QB = PB; for (let k = 1; k <= n; k++) { if (rankR(QA) !== rankR(QB)) truth = false; QA = mm(QA, PA); QB = mm(QB, PB); } }
     assert.equal(q.answer, truth ? 'y' : 'n', 'similar ' + s); seen[q.answer]++; if (sameChi && !truth) seen.sameChiNotSimilar++;
   });
-  assert.ok(seen.y > 300 && seen.n > 300 && seen.sameChiNotSimilar > 100, JSON.stringify(seen));
+  assert.ok(seen.y > atLeast(300) && seen.n > atLeast(300) && seen.sameChiNotSimilar > atLeast(100), JSON.stringify(seen));
 });
 test('chred: A^n = a_n A + b_n I for any 2×2, irrational eigenvalues included', () => {
   let irrational = 0;
@@ -61,7 +62,7 @@ test('chred: A^n = a_n A + b_n I for any 2×2, irrational eigenvalues included',
     const [a, b] = q.answer; assert.deepEqual(P, A.map((r, i) => r.map((x, j) => a * x + (i === j ? b : 0))), 'chred ' + s);
     const d = tr(A) ** 2 - 4 * detR(A); if (d >= 0 && !Number.isInteger(Math.sqrt(d)) || d < 0) irrational++;
   });
-  assert.ok(irrational > 300, 'a good share of the matrices have no integer eigenvalues: ' + irrational);
+  assert.ok(irrational > atLeast(300), 'a good share of the matrices have no integer eigenvalues: ' + irrational);
 });
 test('inv3: the typed fraction is the (i, j) entry of A⁻¹ (A·A⁻¹ = I, exact)', () => {
   each('inv3', (q, s) => {
@@ -85,7 +86,7 @@ test('mult: m from the characteristic polynomial, g = n − rk(A − λI); diago
     if (q.kind === 'ordered') { const l = Number(/\\lambda = (-?\d+)\$/.exec(q.prompt)[1]); const m = rs.filter((x) => x === l).length, g = 3 - rankR(sub(A, l)); assert.deepEqual(q.answer, [m, g], 'mult ' + s); assert.ok(g >= 1 && g <= m); seen.mg++; if (g < m) seen.deficient++; }
     else { const ok = [...new Set(rs)].every((l) => 3 - rankR(sub(A, l)) === rs.filter((x) => x === l).length); assert.equal(q.answer, ok ? 'y' : 'n', 'mult ' + s); seen[q.answer]++; }
   });
-  assert.ok(seen.mg > 500 && seen.y > 100 && seen.n > 100 && seen.deficient > 100, JSON.stringify(seen));
+  assert.ok(seen.mg > atLeast(500) && seen.y > atLeast(100) && seen.n > atLeast(100) && seen.deficient > atLeast(100), JSON.stringify(seen));
 });
 test('splitfield: split over R by the cubic discriminant, diagonalisable by distinct roots or by the ranks', () => {
   const seen = { y: 0, n: 0, R: 0, C: 0 };
@@ -96,7 +97,7 @@ test('splitfield: split over R by the cubic discriminant, diagonalisable by dist
     const what = /split over/.test(q.prompt) ? 'splitR' : /over \$\\mathbb\{R\}\$/.test(q.prompt) ? 'diagR' : 'diagC';
     assert.equal(q.answer, (what === 'splitR' ? splitR : what === 'diagR' ? diagR : diagC) ? 'y' : 'n', 'splitfield ' + s); seen[q.answer]++; seen[what === 'diagC' ? 'C' : 'R']++;
   });
-  assert.ok(seen.y > 400 && seen.n > 300 && seen.C > 300, JSON.stringify(seen));
+  assert.ok(seen.y > atLeast(400) && seen.n > atLeast(300) && seen.C > atLeast(300), JSON.stringify(seen));
 });
 
 test('the new sections: tricks, a worked example, targets, and every drill has methods best-first', () => {

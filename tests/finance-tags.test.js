@@ -28,8 +28,8 @@ test('a pitfall only fires within the tolerance of its value', () => {
   assert.equal(T.pitfallText(x, 750), 'You divided RWA by CET1: capital goes on top.');
   assert.equal(T.pitfallText(x, 12.9), '');
 });
-test('no template pitfall matches the right answer (200 seeds per template)', () => {
-  const seeds = Array.from({ length: 200 }, (_, i) => (Math.imul(i + 1, 2654435761) >>> 0));
+test('no template pitfall matches the right answer (200 seeds per template with FULL=1)', () => {
+  const seeds = require('./seeds.js').seeds(200);
   for (const t of F.list()) {
     const id = typeof t === 'string' ? t : t.id;
     if (!(F.get(id).pitfalls || []).length) continue;

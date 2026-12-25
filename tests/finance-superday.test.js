@@ -7,7 +7,8 @@ const before = new Set(F.list().map((t) => (typeof t === 'string' ? t : t.id)));
 require('../js/finance-sd1.js');
 require('../js/finance-sd2.js');
 const NEW = F.list().map((t) => (typeof t === 'string' ? t : t.id)).filter((id) => !before.has(id));
-const SEEDS = Array.from({ length: 1000 }, (_, i) => (Math.imul(i + 1, 2654435761) >>> 0));
+const { seeds } = require('./seeds.js');
+const SEEDS = seeds(1000);
 
 test('parts 1 and 2 register the 55 new templates', () => { assert.equal(NEW.length, 55); });
 

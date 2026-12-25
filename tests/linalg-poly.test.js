@@ -4,7 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const L = require('../js/linalg.js');
 
-const SEEDS = Array.from({ length: 1500 }, (_, i) => Math.imul(i + 1, 2654435761) >>> 0);
+const { seeds,  atLeast } = require('./seeds.js');
+const SEEDS = seeds(1500);
 const I = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
 const mm = (A, B) => A.map((r) => B[0].map((_, j) => r.reduce((s, x, k) => s + x * B[k][j], 0)));
 const sub = (A, l) => A.map((r, i) => r.map((x, j) => x - (i === j ? l : 0)));
@@ -22,7 +23,7 @@ test('charpoly: the typed polynomial is the characteristic polynomial (Faddeevâ€
     assert.ok(L.check(q, q.answerText).ok, q.answerText); assert.ok(!L.check(q, '7').ok); assert.ok(!L.check(q, 'x^2').ok || q.answer.join() === '1,0,0');
     assert.ok(q.methods.length >= 2 && q.reason.includes('='));
   }
-  assert.ok(seen[2] > 500 && seen[3] > 400, JSON.stringify(seen));
+  assert.ok(seen[2] > atLeast(500) && seen[3] > atLeast(400), JSON.stringify(seen));
 });
 
 test('minpolytype: the typed polynomial annihilates A and no product of fewer factors does', () => {

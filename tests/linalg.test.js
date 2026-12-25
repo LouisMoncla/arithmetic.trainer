@@ -6,7 +6,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const L = require('../js/linalg.js');
 
-const SEEDS = Array.from({ length: 2000 }, (_, i) => Math.imul(i + 1, 2654435761) >>> 0);
+const { seeds, all, atLeast } = require('./seeds.js');
+const SEEDS = seeds(2000);
 
 // ---------- independent reference ----------
 function perms(n) { if (n === 1) return [[0]]; const out = []; for (const p of perms(n - 1)) for (let i = 0; i <= p.length; i++) { const q = p.slice(); q.splice(i, 0, n - 1); out.push(q); } return out; }
@@ -82,7 +83,7 @@ test('rank: the answer is the rank (or n − rank), computed from minors', () =>
     assert.equal(q.answer[0], ask ? r : n - r, msg('rank', s)); assert.ok(q.reason.includes('dim Ker = ' + n + ' − ' + r));
     seen[ask ? 'rank' : 'ker']++; seen[r === n ? 'full' : 'low']++;
   });
-  assert.ok(seen.rank > 300 && seen.ker > 300 && seen.full > 300 && seen.low > 300, JSON.stringify(seen));
+  assert.ok(seen.rank > atLeast(300) && seen.ker > atLeast(300) && seen.full > atLeast(300) && seen.low > atLeast(300), JSON.stringify(seen));
 });
 test('diag: yes only when the eigenspaces fill the space (products of A − λI vanish), no for a Jordan block or a rotation', () => {
   const seen = { y: 0, n: 0, rot: 0, jordan: 0 };
@@ -99,7 +100,7 @@ test('diag: yes only when the eigenspaces fill the space (products of A − λI 
     }
     assert.equal(q.answer, yes ? 'y' : 'n', msg('diag', s)); seen[yes ? 'y' : 'n']++;
   });
-  assert.ok(seen.y > 400 && seen.n > 400 && seen.rot > 50 && seen.jordan > 100, JSON.stringify(seen));
+  assert.ok(seen.y > atLeast(400) && seen.n > atLeast(400) && seen.rot > atLeast(50) && seen.jordan > atLeast(100), JSON.stringify(seen));
 });
 test('minpoly: the right choice is the smallest product of (X − λ)^e that kills A; the other three are not', () => {
   forEachSeed('minpoly', (q, s) => {
@@ -132,7 +133,7 @@ test('evec: λ with Av = λv, or n when v is not an eigenvector (a good share of
     if (q.answer === 'n') { assert.equal(lam, undefined, msg('evec', s)); seen.n++; }
     else { assert.equal(q.answer[0], lam, msg('evec', s)); seen.lam++; }
   });
-  assert.ok(seen.n > 300 && seen.lam > 600, JSON.stringify(seen));
+  assert.ok(seen.n > atLeast(300) && seen.lam > atLeast(600), JSON.stringify(seen));
 });
 test('pow: entries of A^n from repeated products', () => {
   forEachSeed('pow', (q, s) => {
@@ -148,7 +149,7 @@ test('inv: an entry of A^−1 (det ±1) or of A² (Cayley–Hamilton)', () => {
     if (what === '-1') { const d = detR(A); assert.ok(d === 1 || d === -1); const adj = [[A[1][1], -A[0][1]], [-A[1][0], A[0][0]]]; assert.equal(q.answer[0], adj[i - 1][j - 1] / d + 0, msg('inv', s)); seen.inv++; }
     else { assert.equal(q.answer[0], mm(A, A)[i - 1][j - 1] + 0, msg('inv', s)); seen.sq++; }
   });
-  assert.ok(seen.inv > 400 && seen.sq > 400, JSON.stringify(seen));
+  assert.ok(seen.inv > atLeast(400) && seen.sq > atLeast(400), JSON.stringify(seen));
 });
 
 // ---------- determinism, text, answers ----------
@@ -176,7 +177,7 @@ test('parse: tr then det keep their order; yes/no; choices; λ or n; single numb
   assert.ok(L.check(e, 'n').ok && L.check(e, 'No').ok && !L.check(e, '3').ok); assert.ok(L.check(f, String(f.answer[0])).ok && !L.check(f, 'n').ok);
   const r = L.make('rank', 2); assert.ok(L.check(r, String(r.answer[0])).ok); assert.equal(L.check(r, '1 2').value, null);
 });
-function forFirst(drill, pred) { for (const s of SEEDS) { const q = L.make(drill, s); if (pred(q)) return q; } throw new Error('none'); }
+function forFirst(drill, pred) { for (const s of all(2000)) { const q = L.make(drill, s); if (pred(q)) return q; } throw new Error('none'); }
 
 test('stats per drill: answered, accuracy, average time, best score per length; skips are apart', () => {
   const rounds = [
