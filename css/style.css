@@ -764,4 +764,4 @@ svg.chart[data-picks] { cursor: pointer; }
 .ready { height: 8px; border-radius: var(--r-pill); background: var(--chip); overflow: hidden; }
 .ready span { display: block; height: 100%; background: var(--fg); }
 .ready-note { margin: 0; font-size: 14px; }
-
+div.mode { cursor: default; }

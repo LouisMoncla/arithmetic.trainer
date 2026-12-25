@@ -121,9 +121,9 @@
   // ---------- routing ----------
 
   // The first page: the bare URL, unknown hashes and the logo go here.
-  var HOME = 'train';
+  var HOME = 'today';
   // The top bar, in order: [screen, label, key]. Add, remove or reorder a tab here only.
-  var TABS = [['train', 'Train', 'P'], ['learn', 'Learn', 'L'], ['stats', 'Stats', 'S']];
+  var TABS = [['today', 'Today', 'T'], ['train', 'Train', 'P'], ['learn', 'Learn', 'L'], ['stats', 'Stats', 'S']];
   function drawTabs() {
     document.querySelector('nav[aria-label="Main"]').innerHTML = TABS.map(function (t) {
       return '<a href="#' + t[0] + '" title="' + t[1] + ' (' + t[2] + ')">' + t[1] + '</a>';
@@ -162,6 +162,7 @@
     if (moved !== hash) history.replaceState(null, '', '#' + moved);
     var parts = moved.split('/'), name = parts[0] || HOME;
     if (!SCREENS[name]) name = HOME;
+    if (expected && name !== expected.screen) expected = null;   // wandered off: the next round is not a session round
     Array.prototype.forEach.call(document.querySelectorAll('nav a, #settings-link'), function (a) {
       if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -276,7 +277,7 @@
     pageHead: pageHead, section: section, stats: stats, facts: facts, keys: keys, frow: frow,
     sec: sec, pct: pct, plural: plural, f1: f1, label: label, todayKey: todayKey, fmtDate: fmtDate, seed: seed,
     setKeys: function (fn) { kit.screenKeys = fn; }, screenKeys: null,
-    bind: function (fn) { binds.push(fn); }, assign: assign, ui: ui, openScreen: openScreen,
+    bind: function (fn) { binds.push(fn); }, assign: assign, ui: ui, openScreen: openScreen, expectRound: expectRound, addRound: addRound,
     onLeave: function (fn) { leaveHook = fn; },
     logModes: logModes,
     THRESHOLDS: THRESHOLDS,
@@ -290,6 +291,14 @@
   };
   // The one place the data object is replaced (first load, import, sync): every screen file is told.
   function assign(d) { data = AT.data = d; binds.forEach(function (fn) { fn(data, main); }); }
+  // A round started by Today carries its tag, and brings you back there when it is saved.
+  var expected = null;
+  function expectRound(tag, screen) { expected = tag ? { tag: tag, screen: screen } : null; }
+  // Every finished round goes through here (then save()).
+  function addRound(round) {
+    if (expected) { round.today = expected.tag; expected = null; setTimeout(function () { go('today'); }, 0); }
+    data.rounds.push(round);
+  }
   function addScreen(name, render) { SCREENS[name] = render; }
   // Train shows some screens inside itself: `parts` is what that screen reads as its own route.
   function openScreen(name, parts) { ui.parts = parts; SCREENS[name](); }

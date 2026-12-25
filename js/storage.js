@@ -27,6 +27,7 @@
     return {
       theme: 'system',      // 'system' | 'light' | 'dark'
       countdown: true,
+      today: null,          // Today: { budget: 10|20|30 }
       play: null,           // Play's toggles: { zetamac: 60|120, weighted: bool }; null = 120 s, not weighted
       stepOverride: null,   // null | 'P2' | 'P3' | 'P4'
       negMark: 1,           // interview: points lost per wrong answer

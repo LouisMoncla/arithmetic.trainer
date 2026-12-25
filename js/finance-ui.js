@@ -374,7 +374,7 @@
     else if (sess.only && sess.only.length < 6) s.only = sess.only.slice();
     else { s.fams = famsFor(sess.o); s.cat = sess.o.cat; s.diff = sess.o.diff; if (sess.choice) s.answer = 'choice'; if (sess.o.weak) s.weak = true; }
     var round = { id: AT.Storage.uuid(), startedAt: sess.startedAt, mode: 'FINANCE', settings: s, score: nRight(sess.questions), questions: sess.questions };
-    K.data().rounds.push(round);
+    K.addRound(round);
     K.save();
     return round;
   }
@@ -512,6 +512,12 @@
     K.setKeys(function (e) { if (e.key === 'Escape') { back(); return true; } return false; });
   }
 
+  // Today's finance block: your saved families and difficulty; all typed families if that leaves nothing.
+  K.playFinanceSprint = function (duration) {
+    var o = copy(opts(), { mode: 'sprint', duration: duration });
+    if (!pool(o, S.financeStats(K.data().rounds)).length) o = copy(o, { fams: ['arith', 'quant', 'fin'], cat: 'all', diff: 'all' });
+    playSprint(o);
+  };
   AT.UI.addScreen('finance', render);
   AT.FinanceUI = { showEnd: showEnd };
 })();

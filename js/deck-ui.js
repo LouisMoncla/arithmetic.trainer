@@ -51,6 +51,7 @@
     if (!d || !PB.bank().cards.length) { renderEmpty(d); return; }
     if (parts[2] === 'graphs' && PB.bank().reference.length) { renderGraphs(); return; }
     renderHub();
+    if (K.ui.autoSprint) { var secs = K.ui.autoSprint; K.ui.autoSprint = null; start('sprint', secs); }   // from Today
   }
 
   function renderEmpty(d) {
@@ -396,7 +397,7 @@
       settings: { lesson: PB.lessonOf(sess.kind, sess.duration), duration: sess.duration || undefined, scope: sess.s.scope, complements: sess.s.complements,
         cell: sess.cell || undefined, penalty: sess.kind === 'sprint' ? penalty() : undefined },
       score: sess.kind === 'learn' ? rightCount() : sess.score, questions: sess.questions };
-    K.data().rounds.push(round);
+    K.addRound(round);
     K.save();
     return round;
   }

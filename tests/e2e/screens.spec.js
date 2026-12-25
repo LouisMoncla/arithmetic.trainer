@@ -2,17 +2,16 @@
 const { test, expect } = require('@playwright/test');
 const { NOW, openApp, tick, startSelected, answerCurrent, dayKey, endRound, jump, statsLevel } = require('./helpers');
 
-test('the site is 103 and opens on Train: four skills live, three coming, Settings behind the gear', async ({ page }) => {
-  await openApp(page, null);
-  await expect(page).not.toHaveURL(/#/);
+test('the site is 103 and has four tabs; Train shows four skills live, three coming, Settings behind the gear', async ({ page }) => {
+  await openApp(page, 'train');
   await expect(page).toHaveTitle('103 Mental Math');
   await expect(page.locator('.brand')).toHaveText('103');
-  await expect(page.locator('.brand')).toHaveAttribute('href', '#train');
+  await expect(page.locator('.brand')).toHaveAttribute('href', '#today');
   await expect(page.locator('.brand .brand-mark')).toBeVisible();   // ∃! before 103, like the favicon
   await expect(page.locator('.brand')).toHaveAttribute('aria-label', 'There is a unique 103, home');
   expect(await page.locator('.brand-num').evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBe(30);   // the name, bigger than the tabs
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Train');
-  await expect(page.locator('nav a')).toHaveText(['Train', 'Learn', 'Stats']);
+  await expect(page.locator('nav a')).toHaveText(['Today', 'Train', 'Learn', 'Stats']);
   await expect(page.locator('.card h2')).toHaveCount(8);
   await expect(page.locator('.card.soon')).toHaveCount(3);
   await expect(page.getByTestId('train-card-numtest')).toContainText('Not enough data (0 of 3 rounds)');
@@ -32,7 +31,7 @@ test('old links and keys land inside Train', async ({ page }) => {
     await expect(page).toHaveURL(new RegExp('#' + to + '$'));
     await expect(page.getByRole('link', { name: 'Train', exact: true }).first()).toHaveAttribute('aria-current', 'page');
   }
-  for (const [key, to] of [['c', 'train/arith/road'], ['q', 'train/fin'], ['x', 'train/tricks/matrices'], ['n', 'learn'], ['a', 'stats'], ['s', 'stats'], ['l', 'learn'], ['p', 'train']]) {
+  for (const [key, to] of [['c', 'train/arith/road'], ['q', 'train/fin'], ['x', 'train/tricks/matrices'], ['n', 'learn'], ['a', 'stats'], ['s', 'stats'], ['l', 'learn'], ['p', 'train'], ['t', 'today']]) {
     await page.goto(page.url().replace(/#.*$/, '') + '#train');
     await page.keyboard.press(key);
     await expect(page, key).toHaveURL(new RegExp('#' + to + '$'));
@@ -289,7 +288,7 @@ test('phone width: every tab is on screen, the nav does not scroll sideways', as
   await openApp(page);
   const nav = page.getByRole('navigation', { name: 'Main' });
   await expect(page.getByRole('link', { name: 'Settings' })).toBeInViewport({ ratio: 1 });
-  for (const name of ['Train', 'Learn', 'Stats']) {
+  for (const name of ['Today', 'Train', 'Learn', 'Stats']) {
     await expect(nav.getByRole('link', { name })).toBeInViewport({ ratio: 1 });
   }
 });

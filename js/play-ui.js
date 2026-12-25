@@ -44,7 +44,7 @@
       onEnd: function (round) {
         if (tag) round.coach = tag;
         else if (CO.isExtraNow(data.rounds, S.dayKey(round.startedAt))) round.extra = true;
-        data.rounds.push(round); save(); onEnd(round);
+        K.addRound(round); save(); onEnd(round);
       },
       onAbort: function () { route(); }
     };
@@ -91,12 +91,14 @@
     playPool(qs, 1, G.modeSettings('P2'), 'mistakes');
   }
 
-  function playInterview() {
-    var neg = Number(data.settings.negMark) || 0;
-    var s = { duration: 480, count: 80, negMark: neg };
+  // The interview sim; `opts` shortens it (a session block) or replays given questions (the review block).
+  function playInterview(opts) {
+    var neg = Number(data.settings.negMark) || 0, o0 = opts || {}, replay = o0.questions, i = 0;
+    var s = { duration: o0.duration || 480, count: o0.count || 80, negMark: neg };
+    if (replay) s.review = true;
     var o = baseOpts('INTERVIEW', s, function (round) { showInterviewEnd(round); });
-    o.generator = G.makeInterviewGenerator(G.mulberry32(seed()));
-    o.count = 80; o.negMark = neg;
+    o.generator = replay ? { next: function () { return replay[i++ % replay.length]; } } : G.makeInterviewGenerator(G.mulberry32(seed()));
+    o.count = s.count; o.negMark = neg;
     Game.startInterview(o);
   }
 
