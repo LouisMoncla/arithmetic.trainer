@@ -131,3 +131,11 @@ test('rounds from another device arrive on load, and its deletions are applied',
   await page.evaluate(() => window.AT.Sync.syncNow());
   await expect.poll(() => local(page)).toEqual([a.id]);
 });
+
+test('signed out: Settings offers an email sign-in link and the top bar stays quiet', async ({ page }) => {
+  await fakeSupabase(page, { signedIn: false });
+  await page.goto(BASE + '#settings');
+  await expect(page.getByRole('button', { name: 'Send sign-in link' })).toBeVisible();
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await expect(status(page)).toBeHidden();
+});

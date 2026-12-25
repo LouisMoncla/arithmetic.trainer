@@ -1,6 +1,6 @@
 // The Play page (free play) and the double-Esc regression.
 const { test, expect } = require('@playwright/test');
-const { openApp, tick, jump, rounds, answerCurrent, NOW } = require('./helpers');
+const { openApp, tick, jump, rounds, answerCurrent, answerBox, NOW } = require('./helpers');
 
 test('a round started on Play is never Today’s and never extra, and Play again stays free', async ({ page }) => {
   // a finished 10-minute session today: any other round would be tagged extra
@@ -45,15 +45,12 @@ test('every Play row and every trick plays a round that is saved under its own m
     await expect(page.getByTestId('end-score')).toBeVisible();
   };
   // by way of another tab, so the page is drawn afresh even when the last round left the same address
-  // by clicking tabs: the end screen's keys arm after a moment, so a key press could be swallowed
-  const goto = async (hash) => {
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Stats' }).click();
-    await expect(page.locator('main h1')).toHaveText('Stats');
-    await page.goto(page.url().replace(/#.*$/, '') + '#' + hash);
-  };
+  // the Play tab, clicked straight from a Play end screen, whose address it already is
+  const tab = (name) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click();
   // Zetamac, Tables (both), Foundations, Custom
   for (const [row, choice] of [['zetamac'], ['weighted'], ['weighted', 'WTABLES'], ['P2'], ['CUSTOM']]) {
-    await goto('play');
+    await tab('Play');
+    await expect(page.getByTestId('play-modes')).toBeVisible();
     if (choice) await page.locator(`[data-choice="${choice}"]`).click();
     await playOne(async () => {
       await page.locator(`button.mode[data-key="${row}"]`).click();
@@ -61,8 +58,26 @@ test('every Play row and every trick plays a round that is saved under its own m
     });
   }
   for (const id of ['squares', 'percent', 'mixed', 'combi']) {
-    await goto('train/tricks');
+    await tab('Train');
+    await page.getByTestId('train-card-tricks').getByRole('link').click();
     await playOne(() => page.locator(`[data-open="${id}"]`).click(), false);
   }
   expect((await rounds(page)).map((r) => r.mode)).toEqual(['NORMAL120', 'TABLES', 'WTABLES', 'P2', 'CUSTOM', 'SQUARES', 'PERCENT', 'TRICKS', 'COMBI']);
+});
+
+test('the interview sim from Play: wrong answers and a skip give the saved net score, and H goes back to Play @smoke', async ({ page }) => {
+  await openApp(page, 'play');
+  await page.keyboard.press('4');
+  await page.keyboard.press('Enter');
+  await tick(page, 3100);
+  for (let i = 0; i < 3; i++) { await answerBox(page).fill('0'); await page.keyboard.press('Enter'); }
+  await page.keyboard.press('Tab');
+  await jump(page, 481000); await tick(page, 500);
+  await expect(page.getByTestId('end-all-questions')).toBeVisible();
+  const r = await page.evaluate(() => { const r = window.AT.data.rounds[0]; return { round: r, tally: window.AT.Stats.tally(r, r.settings.negMark) }; });
+  expect(r.tally).toMatchObject({ right: 0, wrong: 3, skipped: 1 });
+  expect(r.tally.net).toBe(r.round.score);
+  expect([r.round.mode, r.round.today, r.round.extra]).toEqual(['INTERVIEW', undefined, undefined]);
+  await page.keyboard.press('h');
+  await expect(page.getByTestId('play-modes')).toBeVisible();
 });

@@ -192,3 +192,29 @@ test('the end screen lists missed and hinted cards; Enter goes back to the hub, 
   expect((await rounds(page)).filter((r) => r.mode === 'LEARN')).toHaveLength(1);
 });
 
+test('settings and progress survive a reload; mastery needs 2 right answers in the last 3 days', async ({ page }) => {
+  await hub(page);
+  await page.locator('[data-pb-scope="6"]').click();
+  await page.getByTestId('proba-complements').click();
+  await game(page, 'truefalse');
+  await page.locator('[data-pb-lec="6"]').click();
+  await expect(cell(page, 1, 'truefalse')).toContainText('0 / 2');
+  await cell(page, 1, 'truefalse').click();
+  for (let i = 0; i < 3; i++) { await play(page, true); await page.keyboard.press('Enter'); }
+  await play(page, true);
+  await expect(page.getByTestId('proba-result')).toContainText('Right');
+  await page.keyboard.press('Escape');
+  await jump(page, 500);
+  await page.keyboard.press('Enter');
+  await expect(cell(page, 1, 'truefalse')).toContainText('2 / 2');   // 2 cards, 2 right answers each, no hint, fast
+  await page.reload();
+  await expect(cell(page, 1, 'truefalse')).toContainText('2 / 2');
+  await expect(page.locator('[data-pb-scope="6"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('proba-complements')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-pb-game="truefalse"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-pb-lec="6"]')).toHaveAttribute('aria-pressed', 'false');
+  expect((await page.evaluate(() => window.AT.data.settings.proba))).toMatchObject({ scope: 6, complements: true, game: 'truefalse' });
+  // the Learn tab counts the same cards
+  await page.goto(page.url().replace(/#.*$/, '#learn'));
+  await expect(page.getByTestId('learn-lesson-proba')).toContainText('2 of 25 mastered');   // scope 1–6 with complements
+});

@@ -238,7 +238,7 @@ The site opens on **Today**. **Road to 60** is inside Train › Arithmetic; with
   feedback line and on the Method sheet, never in the answer box or in saved data. Every question can be reopened from its code:
   `#finance/q/<template>/<seed>`. Saved as mode `FINANCE` (`settings.kind` = sprint, practice, intuition or mixed),
   questions as op `fin` with their template and seed; Log and the report show them.
-- **Facts** (in Stats, `R`, `#stats/facts`): tables heatmap (white = fast, black = slow) with three views, switched by the buttons next to the title or `V`: *Combined* (× and ÷ together), *Multiplication*, and *Division* (row = divide by, column = answer, so 56 ÷ 7 and 56 ÷ 8 are separate cells). Plus a sortable table of every fact key; `M` replays mistakes (wrong, or over 3× your median for that operation and over 1.5 s; last 3 days), `W` plays weighted tables.
+- **Facts** (in Stats, `#stats/facts`): tables heatmap (white = fast, black = slow) with three views, switched by the buttons next to the title or `V`: *Combined* (× and ÷ together), *Multiplication*, and *Division* (row = divide by, column = answer, so 56 ÷ 7 and 56 ÷ 8 are separate cells). Plus a sortable table of every fact key; `M` replays mistakes (wrong, or over 3× your median for that operation and over 1.5 s; last 3 days), `W` plays weighted tables.
 - **Stats** (`A`), three levels; `Esc` goes back one.
   - **Overview** (`#stats`), one screen: your **benchmark** (the mean of your last 3 complete Road to 60 sessions, block 6;
     before your first session, your Zetamac 120 s days of the last 7), its arrow against the 7 days before and a one-line
@@ -260,7 +260,7 @@ The site opens on **Today**. **Road to 60** is inside Train › Arithmetic; with
 
 ## Keys
 
-`T` today · `P` train · `L` learn · `S` stats · `,` settings · `I` light or dark · `C` Road to 60 · `X` matrices · `Q` finance · `R` facts · `E` `G` `L` open the Today, Progress or Log section · `?` help.
+`P` play · `T` today · `R` train · `L` learn · `S` stats · `,` settings · `I` light or dark · `C` Road to 60 · `X` matrices · `Q` finance · `E` `G` `L` open the Today, Progress or Log section · `?` help.
 Play: `1–5` or `↑ ↓` select, `← →` toggle, `Enter`/`Space` start. Lesson: `Enter` practise, `F` timed round; in practice `Tab` shows the method.
 Road to 60: `Enter` start or continue today's session (once done: an extra round), `1–6` drills (6: accuracy round).
 Matrices: `Enter` start; in a round `Space` next entry, arrows move, `Enter` outline wrong entries, `Tab` skip.

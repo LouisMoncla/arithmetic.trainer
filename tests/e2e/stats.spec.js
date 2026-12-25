@@ -70,3 +70,16 @@ test('a day from the chart or the calendar, a round from its score; Esc climbs b
   await statsLevel(page, 'overview');
 });
 
+test('Road to 60 drills have their own modes in Stats, × ÷ mixes grouped under one entry', async ({ page }) => {
+  await openApp(page, 'stats/mode/R60-cross', { rounds: richHistory(NOW) });
+  const modes = page.getByTestId('stats-modes');
+  await expect(page.getByTestId('stats-group-drills')).toHaveJSProperty('open', true);   // the mode shown is inside
+  await expect(modes.getByRole('button', { name: 'Cross-100 subtraction', pressed: true })).toBeVisible();
+  await expect(page.getByTestId('stats-chart').locator('svg.chart')).toHaveCount(1);
+  await expect(page).toHaveURL(/#stats\/mode\/R60-cross$/);
+  // the old one-mode link with a date opens that day
+  const yesterday = dayKey(new Date(NOW.getTime() - 86400000));
+  await page.goto(page.url().replace(/#.*$/, '#stats/P3/' + yesterday));
+  await expect(page).toHaveURL(new RegExp('#stats/day/' + yesterday + '$'));
+  await expect(page.getByTestId('stats-day')).toContainText('Zetamac 60 s, day');
+});

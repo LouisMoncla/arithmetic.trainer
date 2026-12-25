@@ -259,6 +259,12 @@
     applyTheme();
     document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
     document.getElementById('help-btn').addEventListener('click', function () { setHelp(true); });
+    // Tabs too: a plain link to the address already shown does nothing, yet that page may be showing a round's end screen.
+    document.querySelector('nav[aria-label="Main"]').addEventListener('click', function (e) {
+      var a = e.target.closest('a');
+      if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault(); go(a.getAttribute('href').slice(1));
+    });
     // The logo always goes home, even from home itself (a plain link to the same hash does nothing).
     document.querySelector('.brand').addEventListener('click', function (e) { e.preventDefault(); go(HOME); });
     document.getElementById('help-close').addEventListener('click', function () { setHelp(false); });

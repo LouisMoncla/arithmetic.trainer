@@ -165,3 +165,11 @@ test('the accuracy round (key 6): a wrong digit loses the point, the question st
   await expect(page.getByText('No point (wrong digit)').first()).toBeAttached();
 });
 
+test('a new user sees no made-up estimate and no empty tables', async ({ page }) => {
+  await openApp(page, 'road');
+  await expect(page.getByTestId('road-intro')).toBeVisible();
+  await expect(page.getByTestId('stat-road-estimate')).toHaveCount(0);   // no rounds: no gap section to show
+  await expect(page.getByTestId('road-categories')).toHaveCount(0);
+  await expect(page.getByTestId('road-tod')).toHaveCount(0);
+  await expect(page.locator('.hero-why')).toHaveText('Road to 60, session 1');
+});
