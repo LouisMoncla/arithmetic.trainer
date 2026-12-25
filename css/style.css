@@ -289,6 +289,8 @@ tr.cv { content-visibility: auto; contain-intrinsic-size: auto 37px; }  /* long 
 .heat-wrap { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; margin-top: 16px; }
 .heat { display: grid; max-width: 100%; grid-template-columns: repeat(12, minmax(0, 32px)); gap: 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
 .heat .hd { display: flex; align-items: center; justify-content: center; height: 32px; color: var(--mid); }
+.heat .cell { width: 100%; height: auto; aspect-ratio: 1; }   /* shrink with the columns on a phone, never overlap */
+.heat .hd { height: auto; }
 .cell { position: relative; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 5px; overflow: hidden; background: var(--surface); }
 .cell span { position: absolute; inset: 0; background: var(--fg); }
 .cell.empty::after { content: "·"; color: var(--soft); }

@@ -94,7 +94,7 @@
       }).join('') + '</select><span class="small">' + plural(rows.length, 'fact') + '. Select a column heading to sort.</span></div>';
     var cols = [['key', 'Fact', ''], ['attempts', 'Attempts', 'n'], ['medianTime', 'Median', 'n'], ['wrongRate', 'Wrong', 'n'],
       ['slowness', 'Slowness', 'n'], ['status', 'Status', ''], ['trend', 'Trend', '']];
-    var t = ['<table data-testid="review-facts"><tr>' + cols.map(function (c) {
+    var t = ['<div class="tbl-scroll"><table data-testid="review-facts"><tr>' + cols.map(function (c) {
       var sorted = col === c[0];
       return '<th scope="col" class="' + c[2] + '"' + (sorted ? ' aria-sort="' + (dir > 0 ? 'ascending' : 'descending') + '"' : '') +
         '><button type="button" class="link sort" data-col="' + c[0] + '">' + c[1] + (sorted ? (dir > 0 ? ' ▲' : ' ▼') : '') + '</button></th>';
@@ -105,7 +105,7 @@
         '</td><td class="n">' + Math.round(f.wrongRate * 100) + '%</td><td class="n">' + f.slowness.toFixed(2) + '</td><td>' +
         (f.status === 'weak' ? '<b>weak</b>' + (f.froze ? ' <span class="mid">after a freeze</span>' : '') : f.status) + '</td><td>' + (TREND[f.trend] || '') + '</td></tr>');
     });
-    t.push('</table>');
+    t.push('</table></div>');
     h.push(section('All facts', tools + t.join('')));
     main.innerHTML = h.join('');
 
