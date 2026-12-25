@@ -83,7 +83,7 @@ test('sprint: H shows the same card with the legend, and what you typed is read 
 test('Method sheet: M opens it, one printable card per question type, topic filter, Esc goes back', async ({ page }) => {
   await openApp(page, 'finance');
   await page.keyboard.press('m');
-  await expect(page).toHaveURL(/#finance\/method$/);
+  await expect(page).toHaveURL(/#train\/fin\/method$/);
   const cards = page.getByTestId('method-card');
   expect(await cards.count()).toBeGreaterThan(80);
   await page.getByTestId('method-topic').selectOption('Options');
@@ -101,7 +101,7 @@ test('Method sheet: M opens it, one printable card per question type, topic filt
   await expect(first).toBeVisible();
   await page.emulateMedia({ media: 'screen' });
   await page.keyboard.press('Escape');
-  await expect(page).toHaveURL(/#finance$/);
+  await expect(page).toHaveURL(/#train\/fin$/);
   await expect(page.getByTestId('finance-method-button')).toBeVisible();
 });
 
@@ -109,8 +109,8 @@ test('Progress: one row per topic, weakest first, with median against target and
   const q = F.make('bank.cet1', 12345), r = F.make('bank.roe', 7);
   await openApp(page, 'finance/q/bank.cet1/12345');
   await box(page).fill(String(q.p.R / q.p.C * 100)); await box(page).press('Enter');
-  await page.keyboard.press('p');        // leave for Play: the session is saved on the way out
-  await expect(page.getByTestId('play-modes')).toBeVisible();
+  await page.keyboard.press('p');        // leave for Train: the session is saved on the way out
+  await expect(page.getByTestId('train-cards')).toBeVisible();
   await page.keyboard.press('q');
   await expect(page.getByTestId('finance-start-button')).toBeVisible();
   const prog = page.getByTestId('finance-progress');

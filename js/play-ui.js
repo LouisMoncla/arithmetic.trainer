@@ -23,8 +23,8 @@
     { key: 'weighted', label: 'Tables', desc: '× and ÷ up to 12 × 12', name: 'Tables weighting',
       choices: [{ v: false, label: 'Not weighted', id: 'TABLES' }, { v: true, label: 'Weighted', id: 'WTABLES', desc: 'Your slow facts more often' }] },
     { key: 'P2', label: 'Foundations', desc: '× and ÷, one number up to 100' },
-    { key: 'INTERVIEW', label: 'Interview sim', desc: '80 questions in 8 minutes' },
-    { key: 'CUSTOM', label: 'Custom', desc: 'Your own operations and ranges' }
+    { key: 'CUSTOM', label: 'Custom', desc: 'Your own operations and ranges' },
+    { key: 'ROAD', label: 'Road to 60', desc: 'A planned session towards 60 on 120 s', to: 'arith/road' }
   ];
   function chosen(row) {
     var v = data.settings.play && data.settings.play[row.key];
@@ -116,6 +116,7 @@
   }
 
   function startMode(id) {
+    if (id === 'ROAD') { K.go('train', 'arith/road'); return; }
     if (id === 'INTERVIEW') playInterview();
     else if (id === 'CUSTOM') submitCustom();
     else if (id === 'WTABLES') playWeightedTables();
@@ -131,7 +132,7 @@
     var today = todayKey();
     // Play is the list of modes, nothing recommended; Road to 60 is where the day is planned.
     if (!ROWS.some(function (r) { return r.key === ui.sel; })) ui.sel = ROWS[0].key;
-    var h = [pageHead('Play', 'One round of any mode. For a plan, use <a href="#road">Road to 60</a>.')];
+    var h = [pageHead('Arithmetic', '<a href="#train">← Train</a> <kbd>Esc</kbd>')];
 
     // Notices: step completion (once), fatigue, backup reminder.
     var notes = [];
@@ -167,8 +168,7 @@
         '<span class="k">' + (i + 1) + '</span><span class="nm">' + esc(row.label) + '</span><span class="ds">' + esc((c && c.desc) || row.desc) + '</span>' +
         '<span class="tag"></span></button>' + toggle + (sel && id === 'CUSTOM' ? customPanel() : '') + '</li>';
     });
-    h.push('<div data-testid="play-modes"><ol class="modes">' + body.join('') + '</ol></div>',
-      '<p class="mid small">Squares, percentages, mixed tricks, combinatorics and matrices are in <a href="#learn">Learn</a>.</p>');
+    h.push('<div data-testid="play-modes"><ol class="modes">' + body.join('') + '</ol></div>');
     main.innerHTML = h.join('');
 
     // A click on a row starts its mode (Custom opens its form first); a click on a toggle only changes the choice.
@@ -190,6 +190,7 @@
     if (ui.sel === 'CUSTOM') bindCustom();
 
     K.screenKeys = function (e) {
+      if (e.key === 'Escape') { K.go('train'); return true; }
       var keys = ROWS.map(function (r) { return r.key; }), i = keys.indexOf(ui.sel), row = ROWS[i];
       if (/^[1-9]$/.test(e.key) && ROWS[+e.key - 1]) { ui.sel = keys[+e.key - 1]; renderPlay(); return true; }
       if (e.key === 'ArrowDown') { ui.sel = keys[(i + 1) % keys.length]; renderPlay(); return true; }
@@ -292,5 +293,6 @@
   K.playMatrix = playMatrix;
   K.renderPlay = renderPlay;
   K.playStandard = playStandard;
+  K.startMode = startMode;
   AT.UI.addScreen('play', renderPlay);
 })();

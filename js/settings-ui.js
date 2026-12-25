@@ -26,8 +26,6 @@
       frow('Current step', '<select id="step" name="step"><option value="">Automatic</option>' + P.STEPS.map(function (s) {
         return '<option value="' + s.id + '"' + (st.stepOverride === s.id ? ' selected' : '') + '>Step ' + s.n + ': ' + esc(s.name) + ', ' + esc(s.desc) + '</option>';
       }).join('') + '</select>', 'Automatic moves you on after 3 qualifying days in a row.', 'step') +
-      frow('Interview sim penalty', '<input type="number" id="neg" name="penalty" autocomplete="off" min="0" max="5" step="0.25" value="' + st.negMark + '">',
-        'Points you lose for a wrong answer. Skips cost 0.', 'neg') +
       '</div>'));
 
     h.push(section('Backup', '<div class="form">' +
@@ -67,7 +65,6 @@
     });
     $('#hints').addEventListener('change', function () { st.coach.hints = this.checked; save(); });
     $('#step').addEventListener('change', function () { st.stepOverride = this.value || null; save(); });
-    $('#neg').addEventListener('change', function () { var v = parseFloat(this.value); st.negMark = isFinite(v) && v >= 0 ? v : 1; save(); });
 
     $('#export').addEventListener('click', function () {
       st.lastExport = new Date().toISOString();

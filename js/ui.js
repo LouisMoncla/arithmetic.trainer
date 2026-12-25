@@ -121,20 +121,21 @@
   // ---------- routing ----------
 
   // The first page: the bare URL, unknown hashes and the logo go here.
-  var HOME = 'play';
+  var HOME = 'train';
   // The top bar, in order: [screen, label, key]. Add, remove or reorder a tab here only.
-  var TABS = [['play', 'Play', 'P'], ['road', 'Road to 60', 'C'], ['learn', 'Learn', 'N'], ['finance', 'Finance', 'Q'], ['stats', 'Stats', 'A']];
+  var TABS = [['train', 'Train', 'P'], ['learn', 'Learn', 'L'], ['stats', 'Stats', 'S']];
   function drawTabs() {
     document.querySelector('nav[aria-label="Main"]').innerHTML = TABS.map(function (t) {
       return '<a href="#' + t[0] + '" title="' + t[1] + ' (' + t[2] + ')">' + t[1] + '</a>';
     }).join('');
-    document.getElementById('help-tab-keys').textContent = TABS.map(function (t) { return t[2]; }).concat('S').join(' ');
+    document.getElementById('help-tab-keys').textContent = TABS.map(function (t) { return t[2]; }).concat(',').join(' ');
     document.getElementById('help-tab-names').textContent = 'Go to ' + TABS.map(function (t) { return t[1]; }).concat('Settings').join(', ');
   }
   var SCREENS = {};   // filled by each screen file through addScreen
   // Old links keep working: these hash prefixes moved (Session became Day, inside Stats).
   // Stats was three sections (Today, Progress, Log); their links land on the one page, #log on the zetamac form.
-  var MOVED = { session: 'stats/day', progress: 'stats', log: 'stats/add', 'stats/session': 'stats/day', 'stats/review': 'stats/facts', review: 'stats/facts', drill: 'stats/facts',
+  // Play, Road to 60, Finance and Matrices live inside Train now.
+  var MOVED = { play: 'train/arith', road: 'train/arith/road', finance: 'train/fin', matrices: 'train/tricks/matrices', session: 'stats/day', progress: 'stats', log: 'stats/add', 'stats/session': 'stats/day', 'stats/review': 'stats/facts', review: 'stats/facts', drill: 'stats/facts',
     'stats/progress': 'stats', 'stats/log': 'stats/add' };
 
   function canonical(hash) {
@@ -145,11 +146,11 @@
   }
 
   function go(name, arg) {
-    var h = '#' + name + (arg ? '/' + arg : '');
+    var h = '#' + canonical(name + (arg ? '/' + arg : ''));
     if (location.hash === h) route(); else location.hash = h;
   }
   // Update the hash for in-page state without re-rendering or scrolling.
-  function setHash(name, arg) { history.replaceState(null, '', '#' + name + (arg ? '/' + arg : '')); }
+  function setHash(name, arg) { history.replaceState(null, '', '#' + canonical(name + (arg ? '/' + arg : ''))); }
 
   function route() {
     if (Game.active) return;
@@ -164,7 +165,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('nav a, #settings-link'), function (a) {
       if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    if (name === 'play') ui.sel = null; // fresh default selection each visit
+    if (name === 'train') ui.sel = null; // fresh default selection each visit
     if (name === 'learn') ui.lesson = parts[1] || null;
     ui.parts = parts;
     if (name === 'stats') statsRoute(parts);
@@ -192,13 +193,14 @@
     if ((e.key === 'Enter' || e.key === ' ') && (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SUMMARY')) return;
     if (kit.screenKeys && kit.screenKeys(e) === true) { e.preventDefault(); return; }
     // E opens Stats on today (G and L opened Stats sections that are gone).
-    var map = { x: ['matrices'], r: ['stats', 'facts'], s: ['settings'] };
+    // C, Q, N, A and X are the keys of the older layout: they still go to the same content.
+    var map = { x: ['train', 'tricks/matrices'], r: ['stats', 'facts'], c: ['train', 'arith/road'], q: ['train', 'fin'], n: ['learn'], a: ['stats'], ',': ['settings'] };
     TABS.forEach(function (t) { map[t[2].toLowerCase()] = [t[0]]; });
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (map[k]) { e.preventDefault(); go(map[k][0], map[k][1]); }
     else if (k === 'e') { e.preventDefault(); go('stats', 'day/' + todayKey()); }
     else if (e.key === '?') { e.preventDefault(); setHelp(true); }
-    else if (k === 't') { e.preventDefault(); toggleTheme(); }
+    else if (k === 'i') { e.preventDefault(); toggleTheme(); }
   }
 
   // ---------- theme ----------
@@ -274,7 +276,7 @@
     pageHead: pageHead, section: section, stats: stats, facts: facts, keys: keys, frow: frow,
     sec: sec, pct: pct, plural: plural, f1: f1, label: label, todayKey: todayKey, fmtDate: fmtDate, seed: seed,
     setKeys: function (fn) { kit.screenKeys = fn; }, screenKeys: null,
-    bind: function (fn) { binds.push(fn); }, assign: assign, ui: ui,
+    bind: function (fn) { binds.push(fn); }, assign: assign, ui: ui, openScreen: openScreen,
     onLeave: function (fn) { leaveHook = fn; },
     logModes: logModes,
     THRESHOLDS: THRESHOLDS,
@@ -289,6 +291,8 @@
   // The one place the data object is replaced (first load, import, sync): every screen file is told.
   function assign(d) { data = AT.data = d; binds.forEach(function (fn) { fn(data, main); }); }
   function addScreen(name, render) { SCREENS[name] = render; }
+  // Train shows some screens inside itself: `parts` is what that screen reads as its own route.
+  function openScreen(name, parts) { ui.parts = parts; SCREENS[name](); }
 
   AT.UI = { init: init, addScreen: addScreen, kit: kit };
 })();

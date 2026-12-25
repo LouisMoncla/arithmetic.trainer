@@ -15,7 +15,7 @@ test('overview: exactly six blocks, no other mode, fits a laptop screen, every n
   await expect(page.getByTestId('overview-headline')).toContainText('Based on Road to 60 sessions (block 6)');
   await expect(page.getByTestId('overview-headline')).toContainText(/\d+\.\d/);
   await expect(page.getByTestId('overview-costs').locator('li')).toHaveCount(3);
-  await expect(page.getByTestId('overview-costs').locator('a').first()).toHaveAttribute('href', '#road');
+  await expect(page.getByTestId('overview-costs').locator('a').first()).toHaveAttribute('href', '#train/arith/road');
   await expect(page.getByTestId('overview-milestones').locator('.ms-dot')).toHaveCount(5);
   await expect(page.getByTestId('overview-activity').locator('.sq')).toHaveCount(28);
   await expect(page.getByTestId('overview-activity')).toContainText(/Streak: \d+ days?/);

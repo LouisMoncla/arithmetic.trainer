@@ -27,7 +27,7 @@
       if (!armed) return true;
       var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (k === 'Enter') { actions.again(); return true; }
-      if (k === 'h') { go('play'); return true; }
+      if (k === 'h') { trainHome(); return true; }
       if (actions[k]) { actions[k](); return true; }
       return false;
     };
@@ -73,7 +73,7 @@
     h.push(endHead(round.score, label(mode), round.coach ? 'Road to 60, block ' + round.coach.block : 'Round ' + nToday + ' today' + (round.extra ? ', extra' : '')));
     if (cn) h.push('<p class="notice strong coach-next" data-testid="coach-next">' + esc(cn.line) + '</p>');
     h.push(endButtons([['again', cn ? cn.label : 'Play again', 'Enter']].concat(slowQs.length && !cn ? [['d', 'Drill these slow questions', 'D']] : [])
-      .concat([['a', 'See today’s analysis', 'A'], ['h', 'Play', 'H']])));
+      .concat([['a', 'See today’s analysis', 'A'], ['h', 'Train', 'H']])));
 
     h = h.concat(endBody(round, rep, true));
     h.push('</div>');
@@ -86,7 +86,7 @@
         else playPool(slowQs, 0.7, round.settings.ops || round.settings.types ? round.settings : G.modeSettings('P2'), 'slow');
       },
       a: function () { go('stats', 'day/' + todayKey()); },
-      h: function () { go('play'); }
+      h: trainHome
     };
     bindEndButtons(actions);
     endKeys(actions);
@@ -179,17 +179,20 @@
     return h;
   }
 
+  // H on an end screen: the Train page of the skill you just played.
+  function trainHome() { var r = data.rounds[data.rounds.length - 1]; go('train', (r && AT.Skills.skillOf(r)) || undefined); }
+
   var IV_TYPES = { int: 'Integers', dec: 'Decimals', frac: 'Fractions', pct: 'Percentages', mag: 'Estimates' };
 
   function showInterviewEnd(round) {
     var qs = round.questions.filter(function (q) { return !q.unanswered; });
     var h = ['<div class="end">', '<h1 class="sr-only">Interview sim finished</h1>'];
     h.push(endHead(round.score, 'Interview sim', qs.length + ' of 80 questions reached'));
-    h.push(endButtons([['again', 'Play again', 'Enter'], ['a', 'See today’s analysis', 'A'], ['h', 'Play', 'H']]));
+    h.push(endButtons([['again', 'Play again', 'Enter'], ['a', 'See today’s analysis', 'A'], ['h', 'Train', 'H']]));
     h = h.concat(interviewBody(round));
     h.push('</div>');
     main.innerHTML = h.join('');
-    var actions = { again: playInterview, a: function () { go('stats', 'day/' + todayKey()); }, h: function () { go('play'); } };
+    var actions = { again: playInterview, a: function () { go('stats', 'day/' + todayKey()); }, h: trainHome };
     bindEndButtons(actions);
     endKeys(actions);
   }
@@ -199,10 +202,14 @@
     var qs = round.questions.filter(function (q) { return !q.unanswered; });
     var answered = qs.filter(function (q) { return !q.skipped; }), right = answered.filter(function (q) { return q.correct; });
     var h = [];
+    var slow = S.shouldSkip(round.questions), rate = S.attemptRate(S.tally(round, round.settings.negMark));
+    if (round.penalty === undefined) h.push('<p class="mid small" data-testid="old-scoring">Old scoring: saved before rounds recorded right, wrong and skipped.</p>');
     h.push(stats([
       { label: 'Accuracy', value: (answered.length ? Math.round(right.length / answered.length * 100) : 0) + '%', note: right.length + ' of ' + answered.length + ' answered', key: 'accuracy' },
       { label: 'Median time', value: qs.length ? sec(S.median(qs.map(function (q) { return q.timeMs; }))) : '–', note: 'Per question', key: 'average-time' },
-      { label: 'Skipped', value: String(qs.filter(function (q) { return q.skipped; }).length), note: 'With Tab', key: 'skipped' }
+      { label: 'Skipped', value: String(qs.filter(function (q) { return q.skipped; }).length), note: 'With Tab', key: 'skipped' },
+      { label: 'Attempted', value: rate === null ? '–' : Math.round(rate * 100) + '%', note: 'Of the questions reached', key: 'attempt' },
+      { label: 'Should have skipped', value: String(slow.length), note: 'Wrong after twice your median time', key: 'should-skip' }
     ]));
     var rows = ['<table><tr><th scope="col">Type</th><th scope="col" class="n">Seen</th><th scope="col" class="n">Right</th><th scope="col" class="n">Wrong</th><th scope="col" class="n">Skipped</th><th scope="col" class="n">Median time</th></tr>'];
     Object.keys(IV_TYPES).forEach(function (t) {
@@ -229,7 +236,7 @@
       h.push(section('Every question', '<div class="tbl-scroll"><table class="compact" data-testid="end-all-questions"><tr><th scope="col" class="n">#</th><th scope="col">Question</th><th scope="col">Your answer</th>' +
         '<th scope="col">Right answer</th><th scope="col" class="n">Time</th><th scope="col">Result</th></tr>' + qs.map(function (q, i) {
           return '<tr><td class="n">' + (i + 1) + '</td><td class="num">' + esc(q.shown) + '</td><td class="num mid">' + (q.skipped ? '' : esc(q.given)) + '</td><td class="num">' +
-            esc(q.answerText) + '</td><td class="n">' + sec(q.timeMs) + '</td><td' + (q.correct ? '' : ' class="mid"') + '>' + (q.skipped ? 'Skipped' : q.correct ? 'Right' : 'Wrong') + '</td></tr>';
+            esc(q.answerText) + '</td><td class="n">' + sec(q.timeMs) + '</td><td' + (q.correct ? '' : ' class="mid"') + '>' + (q.skipped ? 'Skipped' : q.correct ? 'Right' : slow.indexOf(q) >= 0 ? 'Wrong, should have skipped' : 'Wrong') + '</td></tr>';
         }).join('') + '</table></div>'));
     }
     return h;

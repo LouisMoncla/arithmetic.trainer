@@ -179,7 +179,7 @@
     st.t0 = now();
     st.startedAt = new Date().toISOString();
     if (st.kind === 'practice') { nextQuestion(); inEl.focus(); return; }   // no clock, no score
-    scoreEl.textContent = 'Score: 0';
+    if (st.kind !== 'interview') scoreEl.textContent = 'Score: 0';   // net rounds hide it: it would give answers away
     nextQuestion();
     st.interval = setInterval(tick, 50);
     inEl.focus();
@@ -531,12 +531,11 @@
     var skipped = given === null, correct = !skipped && G.checkInterview(q, given);
     st.questions.push({
       op: 'iv', type: q.type, keys: q.keys, shown: q.shown, answer: q.answer, answerText: q.answerText,
-      given: skipped ? null : given, correct: correct, skipped: skipped,
+      given: skipped ? null : given, correct: correct, skipped: skipped, tol: q.tol, rel: q.rel,
       timeMs: Math.round(now() - st.qStart), wrongAttempts: correct || skipped ? 0 : 1
     });
     if (correct) st.score += 1;
-    else if (!skipped) { st.score -= st.opts.negMark; markWrong(); }
-    scoreEl.textContent = 'Score: ' + (Math.round(st.score * 100) / 100);
+    else if (!skipped) st.score -= st.opts.negMark;   // nothing on screen says which: no feedback before the end
     if (st.questions.length >= st.opts.count) finish(false);
     else nextQuestion();
   }
@@ -574,6 +573,10 @@
       id: AT.Storage.uuid(), startedAt: st.startedAt, mode: o.mode, settings: o.settings,
       score: Math.round(st.score * 100) / 100, questions: st.questions
     };
+    if (st.kind === 'interview') {
+      var t = AT.Stats.tally(round, o.negMark) || { right: 0, wrong: 0, skipped: 0 };
+      round.right = t.right; round.wrong = t.wrong; round.skipped = t.skipped; round.penalty = o.negMark;
+    }
     var cb = o.onEnd;
     unmount();
     cb(round);

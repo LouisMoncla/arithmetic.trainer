@@ -2,16 +2,16 @@
 const { test, expect } = require('@playwright/test');
 const { openApp, tick, startSelected, answerBox, answerCurrent, solveFraction, rounds, endRound } = require('./helpers');
 
-// The tricks are played from Learn: keys 1, 2, 3 (and K). `play` opens Learn and starts one.
+// The tricks are the Mental tricks skill: keys 1 to 4 there start them.
 const play = async (page, key) => {
-  await page.keyboard.press('n');
-  await expect(page.getByTestId('learn-play')).toBeVisible();
+  await page.evaluate(() => { location.hash = '#train/tricks'; });
+  await expect(page.getByTestId('skill-modes')).toBeVisible();
   await page.keyboard.press(key);
 };
 
-test('Learn lists the trick modes and a click starts one', async ({ page }) => {
-  await openApp(page, 'learn');
-  await page.getByTestId('learn-play-COMBI').click();
+test('Mental tricks lists its modes and a click starts one', async ({ page }) => {
+  await openApp(page, 'train/tricks');
+  await page.getByRole('button', { name: /Combinatorics/ }).click();
   await tick(page, 3100);
   await expect(page.getByTestId('game-question')).toContainText(/!|\d/);
   await page.keyboard.press('Escape');

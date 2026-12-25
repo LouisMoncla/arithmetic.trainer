@@ -286,7 +286,7 @@ tr.cv { content-visibility: auto; contain-intrinsic-size: auto 37px; }  /* long 
 
 /* ---------- heatmap ---------- */
 .heat-wrap { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; margin-top: 16px; }
-.heat { display: grid; grid-template-columns: repeat(12, 32px); gap: 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.heat { display: grid; max-width: 100%; grid-template-columns: repeat(12, minmax(0, 32px)); gap: 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
 .heat .hd { display: flex; align-items: center; justify-content: center; height: 32px; color: var(--mid); }
 .cell { position: relative; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 5px; overflow: hidden; background: var(--surface); }
 .cell span { position: absolute; inset: 0; background: var(--fg); }
@@ -752,3 +752,16 @@ svg.chart[data-picks] { cursor: pointer; }
 .la-methdet { margin: 12px 0 0; }
 .la-methdet summary { cursor: pointer; font-weight: 600; }
 .la-known { margin: 6px 0 0; padding: 8px 12px; border-radius: var(--r-m); background: var(--surface); font-size: var(--t-s); line-height: 1.5; max-width: 46em; }
+
+/* Train: one card per skill, and the readiness bar (greys only). */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card { padding: 16px; border-radius: var(--r-l); background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+.card h2 { margin: 0; font-size: 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.card h2 a { color: inherit; }
+.card p { margin: 0; }
+.card.soon { color: var(--mid); background: none; border: 1px solid var(--line); }
+.card-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.ready { height: 8px; border-radius: var(--r-pill); background: var(--chip); overflow: hidden; }
+.ready span { display: block; height: 100%; background: var(--fg); }
+.ready-note { margin: 0; font-size: 14px; }
+

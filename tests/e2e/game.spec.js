@@ -2,6 +2,9 @@
 const { test, expect } = require('@playwright/test');
 const { openApp, tick, solve, startSelected, answerBox, answerCurrent, rounds, endRound } = require('./helpers');
 
+// The interview sim is the Numerical test skill's only mode: key 1 there starts it.
+const interview = async (page) => { await page.evaluate(() => { location.hash = '#train/numtest'; }); await expect(page.getByTestId('skill-modes')).toBeVisible(); await page.keyboard.press('1'); await tick(page, 3100); };
+
 test.describe('Zetamac round', () => {
   test.beforeEach(async ({ page }) => {
     await openApp(page);
@@ -94,21 +97,18 @@ test.describe('Zetamac round', () => {
 });
 
 test.describe('Interview round', () => {
-  test('Enter submits, Tab skips, and a wrong answer costs the penalty', async ({ page }) => {
+  test('Enter submits, Tab skips, and nothing shows until the end', async ({ page }) => {
     await openApp(page);
-    await page.keyboard.press('4');
-    await expect(page.getByRole('button', { name: /Interview sim/, pressed: true })).toBeVisible();
-    await startSelected(page);
+    await interview(page);
 
     await expect(page.getByTestId('game-count')).toHaveText('1 / 80');
     await answerBox(page).fill('0');          // never a correct interview answer
     await page.keyboard.press('Enter');
-    await expect(page.getByTestId('game-score')).toHaveText('Score: -1');
+    await expect(page.getByTestId('game-score')).toHaveText('');   // nothing gives the answer away
     await expect(page.getByTestId('game-count')).toHaveText('2 / 80');
 
     await page.keyboard.press('Tab');          // skip: no points either way
     await expect(page.getByTestId('game-count')).toHaveText('3 / 80');
-    await expect(page.getByTestId('game-score')).toHaveText('Score: -1');
     await page.keyboard.press('Escape');
   });
 });
@@ -134,8 +134,7 @@ test('a typed round started with skip: Tab saves the question as skipped, withou
 
 test('net score from a real saved interview round matches the round’s own score', async ({ page }) => {
   await openApp(page);
-  await page.keyboard.press('4');
-  await startSelected(page);
+  await interview(page);
   for (let i = 0; i < 3; i++) { await answerBox(page).fill('0'); await page.keyboard.press('Enter'); }
   await page.keyboard.press('Tab');
   await tick(page, 481000);

@@ -38,7 +38,7 @@ test('export, reset, then import restores everything', async ({ page }, testInfo
   const saved = await rounds(page);
   expect(saved).toHaveLength(10); // 8 history rounds + 2
 
-  await page.keyboard.press('s');
+  await page.keyboard.press(',');
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export JSON' }).click();
   const download = await downloadPromise;
@@ -84,7 +84,7 @@ test('reset and import reach the disk and every screen, and survive a reload', a
     await page.reload();
     await expect(page.locator('main')).toContainText(statsText);
     expect(await stored(page)).toEqual(ids);
-    await page.keyboard.press('s');
+    await page.keyboard.press(',');
   };
 
   await page.getByLabel('Type RESET to confirm').fill('RESET');

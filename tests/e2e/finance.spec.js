@@ -38,9 +38,9 @@ async function startSprint(page) {
 test('Q opens Finance; options are toggles that persist', async ({ page }) => {
   await openApp(page);
   await page.keyboard.press('q');
-  await expect(page).toHaveURL(/#finance$/);
+  await expect(page).toHaveURL(/#train\/fin$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Finance');
-  await expect(page.getByRole('link', { name: 'Finance' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'Train', exact: true }).first()).toHaveAttribute('aria-current', 'page');
   await expect(page.getByTestId('finance-mode-sprint')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('finance-fam-quant')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('finance-fam-intuition')).toHaveCount(0);   // sprints are typed answers only
@@ -203,9 +203,9 @@ test('Leaving mid-session saves it; progress, weak spots and Log show finance ro
   await box(page).press('Enter');
   await expect(page.getByTestId('finance-result')).toContainText('Not quite.');
   await page.keyboard.press('p');   // leave for Play: the session is saved on the way out
-  await expect(page).toHaveURL(/#play$/);
+  await expect(page).toHaveURL(/#train$/);
   // The hash changes at once; the save runs when hashchange routes, so wait for Play to draw.
-  await expect(page.getByTestId('play-modes')).toBeVisible();
+  await expect(page.getByTestId('train-cards')).toBeVisible();
   const last = (await rounds(page)).at(-1);
   expect(last).toMatchObject({ mode: 'FINANCE', score: 0 });
   expect(last.questions[0]).toMatchObject({ tpl: 'fin.var.gauss', seed: 42, answer: q.answerText });

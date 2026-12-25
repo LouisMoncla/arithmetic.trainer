@@ -153,7 +153,7 @@
       var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (e.ctrlKey || e.metaKey || e.altKey) return false;
       if (k === 'g' && hasRef) { K.go('learn', deck.id + '/graphs'); return true; }
-      if (!PB.pool(PB.bank().cards, st()).length) return false;
+      if (!PB.pool(PB.bank().cards, st()).length) return k === 'l' || k === 's';   // L and S are tab keys elsewhere: stay here
       if (k === 'l') { start('learn'); return true; }
       if (k === 's') { start('sprint', e.shiftKey ? 120 : 60); return true; }
       if (k === 'Enter') { start('learn'); return true; }

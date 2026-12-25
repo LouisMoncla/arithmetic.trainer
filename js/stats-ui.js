@@ -72,7 +72,7 @@
     if (ui.statsLevel === 'facts') return K.renderReview();   // the facts heatmap, also with no rounds
     var rounds = data.rounds, modes = playedModes(rounds);
     if (!modes.length) {
-      main.innerHTML = pageHead('Stats', 'No rounds yet. Play one and your stats appear here, or start with <a href="#road">Road to 60</a>.') + extForm();
+      main.innerHTML = pageHead('Stats', 'No rounds yet. Play one and your stats appear here, or start with <a href="#train/arith/road">Road to 60</a>.') + extForm();
       bindExt(); K.screenKeys = null;
       return;
     }
@@ -167,7 +167,7 @@
         var p = Math.max(1, Math.round(c.points)), id = 'tip-' + (++tipN);
         var tip = c.id === 'accuracy' ? 'Time lost to wrong attempts, as points of your 120 s score (Road to 60, last 3 to 10 days). Opens Road to 60.'
           : 'Points your 120 s score would gain with this at its Road to 60 target (your median over the last 3 to 10 days). Opens Road to 60.';
-        return '<li><a class="def" href="#road" aria-describedby="' + id + '"><span class="f">' + esc(c.label) + '</span><span class="m">~' + p + ' ' + (p > 1 ? 'points' : 'point') + '</span>' +
+        return '<li><a class="def" href="#train/arith/road" aria-describedby="' + id + '"><span class="f">' + esc(c.label) + '</span><span class="m">~' + p + ' ' + (p > 1 ? 'points' : 'point') + '</span>' +
           '<span class="tip" role="tooltip" id="' + id + '">' + esc(tip) + '</span></a></li>';
       }).join('') + '</ol>' : '<p class="mid small">Not enough data yet. Play a few Zetamac rounds and what costs you most shows here.</p>') + '</section>');
 
