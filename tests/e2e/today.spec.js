@@ -34,6 +34,7 @@ test('10 minutes: three blocks, played one by one, resumed after a reload, then 
   await page.keyboard.press('Tab');
   await jump(page, 361000); await tick(page, 500);
   // a net round keeps its end screen until Enter
+  await expect(page.getByTestId('end-next')).toContainText('last block');
   await expect(page.getByTestId('end-all-questions')).toBeVisible();
   await expect(page.getByRole('button', { name: /Play again/ })).toHaveCount(0);
   await page.keyboard.press('Enter');
@@ -67,14 +68,18 @@ test('a round started elsewhere is not a session round, and finance and probabil
 });
 
 // Every block with Enter: start the round, skip one question, let the clock run out, until the summary shows.
+const running = (page) => page.evaluate(() => window.AT.Game.active || !!document.querySelector('[data-testid="proba-question"]'));
 const playAll = async (page) => {
   for (let i = 0; i < 20; i++) {
     if (await page.getByTestId('today-summary').count()) return;
-    await expect(page.getByTestId('today-start')).toBeVisible();
-    await tick(page, 500);
-    await page.keyboard.press('Enter');
+    // Enter on Today starts a round; after a net round, Enter on its end screen already has
+    if (!(await running(page))) {
+      await expect(page.getByTestId('today-start')).toBeVisible();
+      await tick(page, 500);
+      await page.keyboard.press('Enter');
+    }
     // a probability sprint starts after a page change: wait for the round itself before spending its clock
-    await expect.poll(() => page.evaluate(() => window.AT.Game.active || !!document.querySelector('[data-testid="proba-question"]'))).toBe(true);
+    await expect.poll(() => running(page)).toBe(true);
     await tick(page, 3100);
     await page.keyboard.press('Tab');
     await jump(page, 481000); await tick(page, 500);
@@ -141,4 +146,19 @@ test('an estimate shows the accepted range under the question', async ({ page })
     await page.keyboard.press('Tab');
   }
   expect(seen.filter(Boolean)).toHaveLength(1);
+});
+
+test('Enter on a net round’s end screen starts the next block, and Esc there comes back to Today', async ({ page }) => {
+  await openApp(page, 'today');
+  await page.evaluate(() => { const K = window.AT.UI.kit; K.expectRound({ budget: 20, block: 3, kind: 'skill' }, 'learn'); K.ui.autoSprint = 120; K.go('learn', 'proba'); });
+  await expect(page.getByTestId('proba-question')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await jump(page, 121000); await tick(page, 500);
+  await expect(page.getByTestId('end-next')).toContainText('Next: Warm-up: weighted tables');
+  await page.keyboard.press('Enter');
+  await tick(page, 3100);
+  expect(await page.evaluate(() => window.AT.Game.active)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#today$/);
+  await expect(page.getByTestId('today-start')).toBeVisible();
 });

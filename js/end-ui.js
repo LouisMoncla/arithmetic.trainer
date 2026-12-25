@@ -190,10 +190,11 @@
     h.push(endHead(round.score, 'Interview sim', 'Net score. ' + round.right + ' right, ' + round.wrong + ' wrong, ' + round.skipped + ' skipped, ' +
       qs.length + ' of ' + (round.settings.count || 80) + ' questions reached'));
     h.push(endButtons(inSession ? [['again', 'Continue the session', 'Enter']] : [['again', 'Play again', 'Enter'], ['a', 'See today’s analysis', 'A'], ['h', 'Train', 'H']]));
+    if (inSession) h.push('<p data-testid="end-next">' + esc(K.todayNextLine()) + '</p>');
     h = h.concat(interviewBody(round));
     h.push('</div>');
     main.innerHTML = h.join('');
-    var actions = inSession ? { again: function () { go('today'); } }
+    var actions = inSession ? { again: function () { K.continueToday(); } }
       : { again: function () { playInterview(); }, a: function () { go('stats', 'day/' + todayKey()); }, h: trainHome };
     bindEndButtons(actions);
     endKeys(actions);

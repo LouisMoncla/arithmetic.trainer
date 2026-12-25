@@ -424,14 +424,16 @@
     var inSession = K.takeContinue();
     h.push(K.endButtons(inSession ? [['again', 'Continue the session', 'Enter']]
       : [['again', 'Back to ' + deck.title, 'Enter'], [kind === 'learn' ? 'l' : 's', kind === 'learn' ? 'Learn again' : 'Sprint again', kind === 'learn' ? 'L' : 'S']]));
+    if (inSession) h.push('<p data-testid="end-next">' + esc(K.todayNextLine()) + '</p>');
     if (kind === 'sprint') {   // net scored: every question, in order, with what you answered
       var slow = AT.Stats.shouldSkip(qs);
       h.push(K.section('Every question', '<p class="sec-intro">Net score ' + esc(fmtScore(round.score)) + ': +1 for a right answer, −' + esc(String(round.settings.penalty)) +
-        ' for a wrong one, 0 for a skip.</p><div class="tbl-scroll"><table class="compact" data-testid="proba-all-questions"><tr><th scope="col" class="n">#</th><th scope="col">Question</th>' +
-        '<th scope="col">Your answer</th><th scope="col">Right answer</th><th scope="col">Result</th></tr>' + qs.map(function (q, i) {
-          return '<tr><td class="n">' + (i + 1) + '</td><td>' + rich(byId[q.id].prompt) + '</td><td class="mid">' + esc(q.given) + '</td><td>' + esc(q.answer) + '</td><td>' +
-            (q.skipped ? 'Skipped' : q.correct ? 'Right' : slow.indexOf(q) >= 0 ? 'Wrong, should have skipped' : 'Wrong') + '</td></tr>';
-        }).join('') + '</table></div>'));
+        ' for a wrong one, 0 for a skip.</p><ol class="pb-review" data-testid="proba-all-questions">' + qs.map(function (q) {
+          var c = byId[q.id], result = q.skipped ? 'Skipped' : q.correct ? 'Right' : slow.indexOf(q) >= 0 ? 'Wrong, should have skipped' : 'Wrong';
+          return '<li><p class="fq-r">' + result + '</p><p class="fq-prompt">' + rich(c.prompt) + '</p>' + plotHtml(c.plot) +
+            (q.skipped ? '' : '<p><b>Your answer.</b> ' + esc(q.given) + '</p>') +
+            '<p><b>Right answer.</b> ' + (PB.kind(c) === 'mcq' ? choiceHtml(c.answer) : PB.kind(c) === 'num' ? exactHtml(c) : esc(PB.answerText(c))) + '</p></li>';
+        }).join('') + '</ol>'));
     }
     // every card missed, skipped or hinted, once, worst result first
     var seen = {}, list = [];
@@ -453,7 +455,7 @@
       }).join('') + '</ol>' : '<p class="sec-intro" data-testid="proba-no-misses">Nothing missed or hinted.</p>'));
     h.push('</div>');
     K.main().innerHTML = h.join('');
-    var actions = inSession ? { again: function () { K.go('today'); } } : {
+    var actions = inSession ? { again: function () { K.continueToday(); } } : {
       again: function () { renderHub(); },
       l: function () { start('learn', null, cell); },
       s: function () { start('sprint', duration, cell); }

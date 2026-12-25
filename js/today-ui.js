@@ -22,6 +22,21 @@
     else K.playInterview({ count: step.count, duration: step.duration, questions: step.type === 'review' ? step.questions : null });
   }
 
+  // From a session round's end screen: Enter plays the next round straight away, or shows the summary.
+  function current() { return T.session(data.rounds, K.todayKey(), chosen()); }
+  K.todayNextLine = function () {
+    var state = current();
+    if (state.done) return 'That was the last block: Enter shows the summary.';
+    var b = state.blocks[state.next.block];
+    return 'Next: ' + b.label + (b.steps.length > 1 ? ', round ' + (state.next.step + 1) + ' of ' + b.steps.length : '') + '.';
+  };
+  K.continueToday = function () {
+    var state = current();
+    if (state.done) { K.go('today'); return; }
+    K.setHash('today');   // so Esc in the next round comes back here, not to the page the last one was on
+    run(state);
+  };
+
   function accuracy(rounds) {
     var done = [];   // answered questions; right means right first time, so a corrected typo counts against you
     rounds.forEach(function (r) { (r.questions || []).forEach(function (q) { if (!q.skipped && !q.unanswered && !q.learned) done.push(q); }); });

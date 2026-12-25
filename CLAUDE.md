@@ -25,7 +25,7 @@ website with optional accounts. Both ways of running it must keep working.
 - **Minimal, keyboard first.** System UI font for words and tabular numbers (mono only in `kbd`), soft grey panels to
   group, rounded corners by hierarchy (`--r-s/m/l/pill`, see `docs/design.md`; changed 11-09 on the owner's request), no shadows, no transitions or animations, sentence case (no `text-transform: uppercase`),
   no "a · b · c" dot-joined strings.
-- **The game screen shows only question, answer box, timer, score.** No flash on a correct answer
+- **The game screen shows only question, answer box, timer, score** (one exception: the accepted range under an estimate). No flash on a correct answer
   (it costs reaction time; removed on purpose). Zetamac modes auto-accept a correct answer with no Enter.
 - **Features, modes, keys and the saved-data format don't change casually.** Old exports must still
   import (`Storage.migrate`). If the schema must change, bump `SCHEMA` and migrate.

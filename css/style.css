@@ -765,3 +765,4 @@ svg.chart[data-picks] { cursor: pointer; }
 div.mode { cursor: default; }
 .rd-row { display: grid; grid-template-columns: minmax(120px, 190px) 1fr 8.5em; gap: 12px; align-items: center; padding: 3px 0; font-size: 14px; }
 @media (max-width: 500px) { .rd-row { grid-template-columns: 1fr auto; } .rd-row .ready { grid-column: 1 / -1; grid-row: 2; } }
+#game .g-center > .g-hint { padding: 0 16px; max-width: 34em; margin-left: auto; margin-right: auto; }
