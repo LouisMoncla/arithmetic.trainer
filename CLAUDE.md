@@ -50,7 +50,7 @@ js/finance-bank.js      the curated multiple-choice concept questions (right opt
 js/tex.js               LaTeX subset → MathML (screens) or plain text (storage, alttext); rich() for prose with $…$ maths
 js/taylor.js            Taylor lesson logic: the library (exact rational coefficients), rendering, 6-choice questions and their
                         wrong choices, estimation, settings, picking, mastery; pure, node-testable
-js/linalg.js, linalg-ui.js  Learn › Matrix reflexes (#learn/linalg): linear algebra drills (see item 31)
+js/linalg.js, linalg-ui.js  Learn › Matrix reflexes (#learn/linalg): linear algebra drills, exam chains, method sheet (items 31, 32)
 js/taylor-ui.js         Learn › Taylor expansions (#learn/taylor) on AT.UI.kit: lesson page, Learn and Sprint sessions
 js/proba-cards.js       the Probability bank: data only (AT.PROBA_META, AT.PROBA_CARDS), written by the course coach; format in its header
 js/expr.js              expression language (no eval): typed answers like pi/3, sqrt(3)/2, e^6 and the curves of plots
@@ -554,3 +554,34 @@ npm run test:e2e       # Playwright, uses the installed Google Chrome (channel: 
       of the prompt, exact fractions); `tests/e2e/linalg.spec.js` covers the 11 sections and tricks, Learn with no clock (a 10-minute
       jump), `H` and the saved `hinted`, a mixed sprint over every kind of drill, a wrong answer with its reason and methods,
       saving, Stats labels, and light/dark at 390 and 1100 px.
+
+32. Matrix reflexes v2 (the batch proposed after item 31): method sheet, exam chains, typed polynomials, mastery, theory deck.
+    - **Method sheet** `#learn/linalg/method` (key M): `SECTIONS[i].example` (the sheet's own worked exercises) + the trick, printable
+      (the `.mcard` / `@media print` styles shared with Finance's method sheet).
+    - **Exam chains** (`LA.chain(seed)`, key C, `settings.lesson` 'linalg-chain'): one matrix, 8 steps (diagonalisable) or 6 (Jordan
+      block), each a question like the others with `methods` and `q.chain = { step, of, known }` (what the earlier steps found, shown
+      as "So far on this matrix"). Questions are `{ drill: 'chain', seed, step }` and rebuild with `LA.make('chain', seed, step)`.
+      Not a toggle: stats keep them in `st.drill.chain`, apart from the 24 drills.
+    - **Typed polynomials**: answer kind `poly` (`charpoly` §5, `minpolytype` §4). `polyFn` turns the text into a function with
+      `Expr.fnOf` (X, ², ³, −, products); right when it equals the true polynomial at 8 integer points. 24 drills now.
+    - **Mastery**: `LA.TARGET[drill]` seconds; `LA.stats` adds `within` / `target`; `LA.states(rounds, dayKey)` gives unseen / weak /
+      learning / mastered (last 3 days with answers, ≥ 3, all clean, median within target); `LA.weakest(rounds, k)` and
+      `LA.misses(rounds, limit)` feed the two buttons (key W, R). A replay session has `queue` (the missed questions as they were),
+      ends when it is empty, saved `settings.replay`; the weakest session saves `settings.focus` and leaves the toggles alone.
+    - **Theory deck** `js/decks/la2.js` (id `la2`, prefix `LA`, section "Linear algebra II", 59 cards, 7 chapters), through the deck
+      engine: definitions, Test A / B, Cayley–Hamilton, kernel lemma, rank–nullity. Card text is data (docs/decks.md).
+    - Tests: `tests/linalg-chain.test.js`, `linalg-poly.test.js` (Faddeev–LeVerrier, minimal polynomial from which products of
+      A − λI vanish), `linalg-mastery.test.js`; e2e `linalg-chain.spec.js`, `linalg-practice.spec.js`, `la2-deck.spec.js`.
+
+33. Matrix reflexes v3: sections 12–14 of the updated LA2_Foundations.pdf (χ_A, Cayley–Hamilton, multiplicities).
+    - `SECTIONS` is 14 (tricks and a worked example each, from the sheet's answers); 33 drills. New: `chi3`, `chiblock`, `chicoef`,
+      `similar` (§12), `chred`, `inv3`, `ncand` (§13), `mult`, `splitfield` (§14). `chi3`/`chiblock` are typed polynomials (`poly`).
+    - What the first 24 lacked: matrices whose eigenvalues cannot be read off. `chred` reduces Aⁿ with A² = tr·A − det·I for ANY
+      2×2 (irrational roots allowed); `splitfield` decides split over R / diagonalisable over R and C from the cubic discriminant
+      (`cubicDisc`, `classify`) and, for a repeated root, the ranks; `mult` builds non-triangular 3×3 with a known Jordan structure by
+      `conj` (P J P⁻¹ with unimodular integer P, entries kept in −9..9). `charPolyN` is Faddeev–LeVerrier for any n.
+    - A third exam chain: a non-triangular 3×3 with a double eigenvalue (5 steps: χ, eigenvalues, (m, g), diagonalisable?, P_A).
+    - Theory deck: chapter 8 (12 cards: the forbidden "χ_A(A) = det(AI − A)", χ of block matrices, χ(0) = (−1)ⁿ det, similar matrices
+      and the false converse, candidates for P_A, reducing powers, g ≤ m, the split-field criterion); 71 cards.
+    - Tests: `tests/linalg-s12.test.js` (independent: Faddeev–LeVerrier, minors, discriminant, exact fractions), `linalg-chain3.test.js`.
+

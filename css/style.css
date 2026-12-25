@@ -745,3 +745,4 @@ svg.chart[data-picks] { cursor: pointer; }
 .la-methwrap[hidden] { display: none; }
 .la-methdet { margin: 12px 0 0; }
 .la-methdet summary { cursor: pointer; font-weight: 600; }
+.la-known { margin: 6px 0 0; padding: 8px 12px; border-radius: var(--r-m); background: var(--surface); font-size: var(--t-s); line-height: 1.5; max-width: 46em; }

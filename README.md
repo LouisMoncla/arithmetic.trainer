@@ -142,17 +142,33 @@ needed. **Road to 60** is the second tab; with no rounds yet it explains how a d
   statements, 15 s tools and proofs, 40 s computations). "Copy cheat-sheet list" puts the cards you miss on the
   clipboard as Markdown. Saved as `LEARN` rounds (`proba-learn`, `proba-sprint-60`, `proba-sprint-120`), which Stats
   ignores: they count as revision, not as mental-math practice.
-  **Matrix reflexes** (Learn › Linear algebra, `#learn/linalg`): one drill per method of the LA2 Foundations sheet, 22 drills
-  grouped under its 11 sections (matrix of a map and products · kernel, rank and a basis of Ker · P(A) · minimal polynomial ·
+  **Matrix reflexes** (Learn › Linear algebra, `#learn/linalg`): one drill per method of the LA2 Foundations sheet, 33 drills
+  grouped under its 14 sections (matrix of a map and products · kernel, rank and a basis of Ker · P(A) · minimal polynomial ·
   eigenvalues (2×2 from tr and det, tr and det, triangular and block, row sums, [[a, b], [b, a]]) · eigenvectors and eigenspaces
   · diagonalisable? · P and D · powers (Aⁿ and aₙA + bₙI) · inverse from a polynomial · Bézout, the kernel lemma and
-  symmetric + antisymmetric). Each section shows **the trick** in a few lines; each drill is a toggle (all on = mixed).
+  symmetric + antisymmetric · χ_A of 3×3 and block matrices, tr and det from χ, similar matrices · Cayley–Hamilton: Aⁿ for any 2×2, a 3×3
+  inverse, candidates for P_A · multiplicities m and g, split over R and over C). Each section shows **the trick** in a few lines; each drill is a toggle (all on = mixed).
   - **Learn (no clock, `Enter`)**: one question at a time, nothing counts down. **`H` shows the methods for this very
     question, best one first** (the first is tagged "best here", each line carries this question's numbers); the question then
     counts as helped. After every answer: the answer, a one-line reason and the methods (open after a miss, folded after a
     right answer). `Enter` next, `Esc` finishes. The weakest drills come up more often.
   - **Sprint (60 s `F`, 120 s `G`)**: speed only. A right answer is taken at once and the next one comes; a wrong `Enter` shows
     the answer and the reason; `Tab` skips. The methods of each miss are listed on the end screen.
+  - **Exam chain (`C`)**: the sheet repeats the same matrix from one section to the next, so an exam exercise is a chain: tr and
+    det → eigenvalues → an eigenvector of each → diagonalisable? → P and D → Aⁿ → A⁻¹ (or, for a Jordan block: eigenvalue → E_λ →
+    dim → not diagonalisable → P_A → an entry of Aⁿ; or, on a non-triangular 3×3 with a double eigenvalue: χ → eigenvalues → (m, g) →
+    diagonalisable? → P_A). Each step is a normal question with `H` and the methods, and shows what
+    you found so far on that matrix. A new matrix follows each finished chain.
+  - **Method sheet (`M`, `#learn/linalg/method`)**: the 14 boxes with one worked example each, printable.
+  - **Drill my 5 weakest (`W`)** and **Replay my misses (`R`)**: Learn on the 5 drills that need work most (not seen, then least
+    often right first try and slowest against the target), or on the exact questions you missed and have not answered right since
+    (oldest first; it ends after the last one).
+  Each drill has a **target time** (10 to 50 s); the table shows the share of answers within it and a **state**: not seen, weak
+  (under 70% right first try over the last 10), learning, or mastered (over the last 3 days with answers on it: at least 3, all
+  right without `H`, median time within the target). Typed polynomials (χ_A and P_A) take `x^2-7x+10`, `(x-2)(x-5)`, `X²−7X+10`:
+  they are compared with the true polynomial at 8 points.
+  The **Linear algebra II, theory** deck (Learn › Linear algebra II, `#learn/la2`, 71 cards in 8 chapters) covers the definitions,
+  tests and theorems behind the drills (kernel lemma, Test A and B, Cayley–Hamilton, rank–nullity…).
   Matrices are drawn large with round brackets. Type the answer: eigenvalues in any order (comma or space), a vector (any
   non-zero multiple of a kernel or eigenvector is right), fractions as `1/2` or `0.5`, `Y` / `N`, `1`–`4`, or `n` for "not an
   eigenvector". Saved as one `LEARN` round (`linalg-learn`, `linalg-sprint-60`, `-120`), questions as op `la` (with `hinted`

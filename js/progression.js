@@ -31,8 +31,8 @@
 
   // Name of a mode as S.effMode gives it, Learn rounds included ("LEARN-x11" → "Learn: × 11").
   function modeLabel(m) {
-    var la = /^LEARN-linalg-(learn|sprint-(\d+))$/.exec(m || '');   // Learn › Matrix reflexes: untimed Learn, and the sprints
-    if (la) return la[2] ? 'Learn: Matrix reflexes, ' + la[2] + ' s' : 'Learn: Matrix reflexes';
+    var la = /^LEARN-linalg-(learn|chain|sprint-(\d+))$/.exec(m || '');   // Learn › Matrix reflexes: untimed Learn, exam chains, the sprints
+    if (la) return la[2] ? 'Learn: Matrix reflexes, ' + la[2] + ' s' : la[1] === 'chain' ? 'Learn: Matrix reflexes, exam chains' : 'Learn: Matrix reflexes';
     var ty = /^LEARN-taylor-(learn|sprint-(\d+))$/.exec(m || '');   // the Taylor lesson: Learn sessions and sprints
     if (ty) return ty[2] ? 'Learn: Taylor sprint, ' + ty[2] + ' s' : 'Learn: Taylor expansions';
     var t = /^LEARN-(\w+)$/.exec(m || '');

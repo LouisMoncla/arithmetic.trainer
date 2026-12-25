@@ -11,7 +11,7 @@ async function current(page) {
   await expect(el).toBeVisible();
   return LA.make(await el.getAttribute('data-drill'), Number(await el.getAttribute('data-seed')));
 }
-const typed = (q) => (q.kind === 'rats' ? q.answer.map((r) => r[0] + '/' + r[1]).join(' ') : q.answer === 'n' ? 'n' : q.answer.join(' '));
+const typed = (q) => (q.kind === 'poly' ? q.answerText : q.kind === 'rats' ? q.answer.map((r) => r[0] + '/' + r[1]).join(' ') : q.answer === 'n' ? 'n' : q.answer.join(' '));
 // Answer the question on screen the way a person would: type it, or press its key.
 async function solve(page, q) {
   if (q.kind === 'yn') await page.keyboard.press(q.answer);
@@ -23,7 +23,7 @@ async function solveWrong(page, q) {
   if (q.kind === 'yn') await page.keyboard.press(q.answer === 'y' ? 'n' : 'y');
   else if (q.kind === 'choice') await page.keyboard.press(String(((q.answer + 1) % 4) + 1));
   else {
-    const wrong = q.kind === 'lam' ? (q.answer === 'n' ? '99' : 'n') : q.kind === 'vec' ? new Array(q.count).fill(0).join(' ') : q.kind === 'rats' ? new Array(q.count).fill('1/7').join(' ') : new Array(q.count).fill(9999).join(' ');
+    const wrong = q.kind === 'poly' ? '7' : q.kind === 'lam' ? (q.answer === 'n' ? '99' : 'n') : q.kind === 'vec' ? new Array(q.count).fill(0).join(' ') : q.kind === 'rats' ? new Array(q.count).fill('1/7').join(' ') : new Array(q.count).fill(9999).join(' ');
     await page.getByTestId('la-answer').fill(wrong);
     await page.getByTestId('la-answer').press('Enter');
   }
@@ -36,22 +36,22 @@ async function only(page, drill) {   // leave exactly one drill on ("Only the fi
 }
 const sprint = (page) => page.getByTestId('la-start-60').click();
 
-test('Learn lists Matrix reflexes; the page has the 11 sections of the sheet, each with its trick, and 22 drill toggles', async ({ page }) => {
+test('Learn lists Matrix reflexes; the page has the 14 sections of the sheet, each with its trick, and 33 drill toggles', async ({ page }) => {
   await openApp(page, 'learn');
   await expect(page.getByTestId('learn-lesson-linalg')).toContainText('Not started');
   await page.getByTestId('learn-lesson-linalg').click();
   await expect(page).toHaveURL(/#learn\/linalg$/);
   await expect(page.getByTestId('learn-title')).toHaveText('Matrix reflexes');
-  for (let n = 1; n <= 11; n++) { await expect(page.getByTestId('la-section-' + n)).toBeVisible(); await expect(page.getByTestId('la-trick-' + n)).toContainText('The trick'); }
+  for (let n = 1; n <= 14; n++) { await expect(page.getByTestId('la-section-' + n)).toBeVisible(); await expect(page.getByTestId('la-trick-' + n)).toContainText('The trick'); }
   await expect(page.getByTestId('la-trick-1')).toContainText('Column j');
   await expect(page.getByTestId('la-trick-11')).toContainText('Bézout');
-  await expect(page.locator('[data-la-drill]')).toHaveCount(22);
-  await expect(page.locator('[data-la-drill][aria-pressed="true"]')).toHaveCount(22);   // all on = mixed
-  await expect(page.getByTestId('la-table').locator('tr')).toHaveCount(23);
+  await expect(page.locator('[data-la-drill]')).toHaveCount(33);
+  await expect(page.locator('[data-la-drill][aria-pressed="true"]')).toHaveCount(33);   // all on = mixed
+  await expect(page.getByTestId('la-table').locator('tr')).toHaveCount(34);
   await page.getByTestId('la-drill-rank').click();
-  await expect(page.locator('[data-la-drill][aria-pressed="true"]')).toHaveCount(21);
+  await expect(page.locator('[data-la-drill][aria-pressed="true"]')).toHaveCount(32);
   await page.getByTestId('la-all').click();
-  await expect(page.locator('[data-la-drill][aria-pressed="true"]')).toHaveCount(22);
+  await expect(page.locator('[data-la-drill][aria-pressed="true"]')).toHaveCount(33);
   await expect(page.getByTestId('la-learn')).toContainText('no clock');
 });
 
@@ -127,12 +127,12 @@ test('a mixed sprint: every kind of drill answered right is taken at once, the s
     await expect(page.getByTestId('la-result')).toHaveCount(0);
     await expect(page.getByTestId('la-hint')).toHaveCount(0);   // the sprint is pure speed: no methods
   }
-  expect([...seen].sort()).toEqual(expect.arrayContaining(['nums', 'num', 'ordered', 'yn', 'rats', 'vec']));
+  expect([...seen].sort()).toEqual(expect.arrayContaining(['nums', 'num', 'ordered', 'yn', 'rats', 'vec', 'poly']));
   await endRound(page, 61000);
   await expect(page.getByTestId('end-score')).toHaveText('60');
   const r = (await rounds(page)).filter((x) => x.mode === 'LEARN')[0];
   expect(r.settings).toMatchObject({ lesson: 'linalg-sprint-60', duration: 60 });
-  expect(r.settings.drills).toHaveLength(22);
+  expect(r.settings.drills).toHaveLength(33);
   expect(r.score).toBe(60); expect(r.questions).toHaveLength(60);
   expect(r.questions.every((x) => x.op === 'la' && x.correct && x.wrongAttempts === 0 && x.timeMs > 0 && x.hinted === undefined)).toBe(true);
   for (const x of r.questions) expect(LA.make(x.drill, x.seed).answerText).toBe(x.answer);   // rebuilds from (drill, seed)

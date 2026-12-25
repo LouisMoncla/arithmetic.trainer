@@ -16,10 +16,11 @@
 (function () {
   'use strict';
   var AT = window.AT, LA = AT.Linalg, G = AT.Generator, TeX = AT.TeX;
-  var K = AT.UI.kit, esc = K.esc, $ = K.$, $$ = K.$$;
+  var K = AT.UI.kit, esc = K.esc, $ = K.$, $$ = K.$$, S = AT.Stats;
   var sess = null, timer = null;
 
   function now() { return Date.now(); }
+  function isLearn() { return !!sess && (sess.kind === 'learn' || sess.kind === 'chain'); }   // no clock: Learn and the exam chains
   function sg(x) { return String(x).replace('-', '−'); }
 
   // ---------- settings ----------
@@ -40,8 +41,9 @@
       m.rows.map(function (r) { return r.map(function (x) { return '<span class="la-c num">' + esc(sg(x)) + '</span>'; }).join(''); }).join('') + '</span></span>';
   }
   function questionHtml(q) {
-    return '<div class="la-q" data-testid="la-question" data-drill="' + q.drill + '" data-seed="' + q.seed + '">' +
-      '<p class="fq-meta">' + esc(q.name) + '</p>' +
+    return '<div class="la-q" data-testid="la-question" data-drill="' + q.drill + '" data-seed="' + q.seed + '"' + (q.chain ? ' data-step="' + q.chain.step + '"' : '') + '>' +
+      '<p class="fq-meta">' + (q.chain ? 'Exam chain, step ' + (q.chain.step + 1) + ' of ' + q.chain.of + ': ' : '') + esc(q.name) + '</p>' +
+      (q.chain && q.chain.known.length ? '<p class="la-known" data-testid="la-known"><b>So far on this matrix.</b> ' + esc(q.chain.known.join('; ')) + '</p>' : '') +
       (q.mats.length ? '<div class="la-mats">' + q.mats.map(gridHtml).join('') + '</div>' : '') +
       '<p class="fq-prompt" id="la-prompt">' + TeX.rich(q.prompt) + '</p></div>';
   }
@@ -67,7 +69,7 @@
     }
     var n = q.count;
     var hint = { nums: 'Type ' + n + ' numbers, any order, separated by a comma or a space', ordered: 'Type ' + n + ' numbers in order, separated by a space', lam: 'Type λ, or n if it is not an eigenvector', num: 'Type a number',
-      rats: 'Type ' + (n > 1 ? n + ' numbers in order' : 'a number') + ', fractions like 1/2 are fine', vec: 'Type ' + n + ' numbers: any non-zero multiple is fine' }[q.kind];
+      poly: 'Type a polynomial in x, like x^2-7x+10 (X, products and − are fine)', rats: 'Type ' + (n > 1 ? n + ' numbers in order' : 'a number') + ', fractions like 1/2 are fine', vec: 'Type ' + n + ' numbers: any non-zero multiple is fine' }[q.kind];
     return '<div class="fq-in"><label class="sr-only" for="la-in">Answer</label><input id="la-in" class="num la-in" name="answer" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-testid="la-answer"' +
       (r ? ' readonly value="' + esc(r.given) + '"' : '') + '><span class="small mid">' + esc(hint) + '</span></div>';
   }
@@ -84,13 +86,19 @@
     sess = null;
     var p = K.parts();
     if (p[2] === 'q' && LA.IDS.indexOf(p[3]) >= 0) { renderOne(p[3], Number(p[4]) >>> 0); return; }
-    var s = settings(), st = LA.stats(K.data().rounds);
+    if (p[2] === 'method') { renderSheet(); return; }
+    var s = settings(), st = LA.stats(K.data().rounds), states = LA.states(K.data().rounds, S.dayKey), missed = LA.misses(K.data().rounds, 20), STATE = { unseen: 'not seen', weak: 'weak', learning: 'learning', mastered: 'mastered' };
     var h = [K.pageHead('Matrix reflexes', '<a href="#learn">Learn</a>, linear algebra, one drill per method of the foundations sheet. ' + (st.n ? st.n + ' answered, ' + K.pct(st.right / st.n) + ' right first try.' : 'Nothing played yet.'),
       '<button type="button" id="la-learn" class="primary" data-testid="la-learn">Learn, no clock <kbd>Enter</kbd></button>' +
+      '<button type="button" id="la-chain" data-testid="la-chain">Exam chain <kbd>C</kbd></button>' +
       '<button type="button" id="la-s60" data-testid="la-start-60">Sprint 60 s <kbd>F</kbd></button>' +
-      '<button type="button" id="la-s120" data-testid="la-start-120">Sprint 120 s <kbd>G</kbd></button>', 'learn-title')];
+      '<button type="button" id="la-s120" data-testid="la-start-120">Sprint 120 s <kbd>G</kbd></button>' +
+      '<button type="button" id="la-method" data-testid="la-method">Method sheet <kbd>M</kbd></button>', 'learn-title')];
     h.push('<div class="row"><button type="button" id="la-all" data-testid="la-all">All drills on</button><button type="button" id="la-none" data-testid="la-none">Only the first</button>' +
       '<span class="small mid">Learn and the sprints draw from the drills that are on. In Learn, press H on a question to see its methods, best first.</span></div>');
+    h.push('<div class="row"><button type="button" id="la-weak" data-testid="la-weak">Drill my 5 weakest <kbd>W</kbd></button>' +
+      '<button type="button" id="la-replay" data-testid="la-replay"' + (missed.length ? '' : ' disabled') + '>Replay my misses (' + missed.length + ') <kbd>R</kbd></button>' +
+      '<span class="small mid">Weakest = not seen, then least often right first try and slowest against the target. Misses = what you got wrong and have not answered right since.</span></div>');
     LA.SECTIONS.forEach(function (sec) {
       h.push(K.section(sec.n + '. ' + sec.title, '<div class="la-trick" data-testid="la-trick-' + sec.n + '"><b>The trick</b><ul>' + sec.trick.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
         '<div class="seg la-drills" role="group" aria-label="Drills of section ' + sec.n + '">' + sec.drills.map(function (d) {
@@ -101,12 +109,12 @@
     h.push(K.stats([{ label: 'Best 60 s', value: st.best[60] === undefined ? '–' : String(st.best[60]), note: 'Right answers', key: 'la-best-60' },
       { label: 'Best 120 s', value: st.best[120] === undefined ? '–' : String(st.best[120]), note: 'Right answers', key: 'la-best-120' },
       { label: 'Right first try', value: st.n ? K.pct(st.right / st.n) : '–', note: K.plural(st.n, 'answer'), key: 'la-acc' }]));
-    h.push(K.section('Per drill', '<div class="tbl-scroll"><table data-testid="la-table"><tr><th scope="col">Drill</th><th scope="col" class="n">Answered</th><th scope="col" class="n">Right first try</th><th scope="col" class="n">Average time</th></tr>' +
+    h.push(K.section('Per drill', '<div class="tbl-scroll"><table data-testid="la-table"><tr><th scope="col">Drill</th><th scope="col" class="n">Answered</th><th scope="col" class="n">Right first try</th><th scope="col" class="n">Average time</th><th scope="col" class="n">Target</th><th scope="col" class="n">Within target</th><th scope="col">State</th></tr>' +
       LA.DRILLS.map(function (d) {
         var e = st.drill[d[0]];
-        return '<tr data-drill="' + d[0] + '"><td>' + d[3] + '. ' + esc(d[1]) + '<br><span class="small mid">' + esc(d[2]) + '</span></td><td class="n">' + e.n + '</td><td class="n">' + (e.n ? K.pct(e.acc) : '–') + '</td><td class="n">' + (e.avg ? K.sec(e.avg) : '–') + '</td></tr>';
-      }).join('') + '</table></div>'));
-    h.push(K.keys([['Enter', 'learn, no clock'], ['F  G', 'sprint 60 s, 120 s'], ['H', 'the methods (in Learn)'], ['Y  N  1–4', 'yes or no, a choice'], ['Tab', 'skip'], ['Esc', 'stop']]));
+        return '<tr data-drill="' + d[0] + '"><td>' + d[3] + '. ' + esc(d[1]) + '<br><span class="small mid">' + esc(d[2]) + '</span></td><td class="n">' + e.n + '</td><td class="n">' + (e.n ? K.pct(e.acc) : '–') + '</td><td class="n">' + (e.avg ? K.sec(e.avg) : '–') + '</td><td class="n">' + e.target + ' s</td><td class="n">' + (e.within === null ? '–' : K.pct(e.within)) + '</td><td data-testid="la-state-' + d[0] + '">' + STATE[states[d[0]]] + '</td></tr>';
+      }).join('') + (st.drill.chain.n ? '<tr data-drill="chain"><td>Exam chains<br><span class="small mid">every step of one matrix</span></td><td class="n">' + st.drill.chain.n + '</td><td class="n">' + K.pct(st.drill.chain.acc) + '</td><td class="n">' + (st.drill.chain.avg ? K.sec(st.drill.chain.avg) : '–') + '</td><td class="n">' + st.drill.chain.target + ' s</td><td class="n">' + (st.drill.chain.within === null ? '–' : K.pct(st.drill.chain.within)) + '</td><td>–</td></tr>' : '') + '</table></div>'));
+    h.push(K.keys([['Enter', 'learn, no clock'], ['C', 'exam chain'], ['W  R', 'my weakest, my misses'], ['F  G', 'sprint 60 s, 120 s'], ['H', 'the methods (in Learn)'], ['M', 'method sheet'], ['Y  N  1–4', 'yes or no, a choice'], ['Tab', 'skip'], ['Esc', 'stop']]));
     K.main().innerHTML = h.join('');
     bindPage();
   }
@@ -122,13 +130,21 @@
     $('#la-all').addEventListener('click', function () { upd(function (s) { s.drills = LA.IDS.slice(); }, '#la-all'); });
     $('#la-none').addEventListener('click', function () { upd(function (s) { s.drills = [LA.IDS[0]]; }, '#la-none'); });
     $('#la-learn').addEventListener('click', function () { start('learn'); });
+    $('#la-chain').addEventListener('click', function () { start('chain'); });
+    $('#la-weak').addEventListener('click', startWeak);
+    $('#la-replay').addEventListener('click', startReplay);
     $('#la-s60').addEventListener('click', function () { start('sprint', 60); });
     $('#la-s120').addEventListener('click', function () { start('sprint', 120); });
+    $('#la-method').addEventListener('click', function () { K.go('learn', 'linalg/method'); });
     K.setKeys(function (e) {
       var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (k === 'Enter' || k === ' ') { start('learn'); return true; }
+      if (k === 'c') { start('chain'); return true; }
+      if (k === 'w') { startWeak(); return true; }
+      if (k === 'r') { startReplay(); return true; }
       if (k === 'f') { start('sprint', 60); return true; }
       if (k === 'g') { start('sprint', 120); return true; }
+      if (k === 'm') { K.go('learn', 'linalg/method'); return true; }
       return false;
     });
   }
@@ -144,12 +160,36 @@
     K.setKeys(function (e) { if (e.key === 'Escape') { K.go('learn', 'linalg'); return true; } return false; });
   }
 
+  // ---------- the method sheet (#learn/linalg/method, key M): the 11 boxes with one worked example each, printable ----------
+
+  function renderSheet() {
+    var h = [K.pageHead('Method sheet', 'The method of each section of the foundations sheet, with one worked example. Print it, or keep it open.',
+      '<button type="button" id="ms-print" data-testid="la-sheet-print">Print</button><button type="button" id="ms-back" data-testid="la-sheet-back">Back <kbd>Esc</kbd></button>')];
+    h.push('<div class="mcards" data-testid="la-sheet">' + LA.SECTIONS.map(function (sec) {
+      return '<article class="mcard" data-testid="la-sheet-card" data-section="' + sec.n + '"><h3>' + sec.n + '. ' + esc(sec.title) + '</h3>' +
+        '<ul class="mc-legend">' + sec.trick.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+        '<p><span class="mid">Example</span> ' + esc(sec.example.q) + '</p><ol class="la-meth">' + sec.example.steps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
+        '<p class="small mid">Drills: ' + sec.drills.map(function (d) { return esc(LA.NAME[d]); }).join(', ') + '</p></article>';
+    }).join('') + '</div>');
+    K.main().innerHTML = h.join('');
+    function back() { K.go('learn', 'linalg'); }
+    $('#ms-back').addEventListener('click', back);
+    $('#ms-print').addEventListener('click', function () { window.print(); });
+    K.setKeys(function (e) { if (e.key === 'Escape') { back(); return true; } return false; });
+  }
+
   // ---------- sessions ----------
 
-  function start(kind, duration) {
+  // Learn on the 5 drills that need work most (this session only: the toggles are left as they are).
+  function startWeak() { start('learn', null, { drills: LA.weakest(K.data().rounds, 5) }); }
+  // Learn on the questions you missed, as they were (same matrices), oldest first; it ends when the last one is done.
+  function startReplay() { var q = LA.misses(K.data().rounds, 20); if (q.length) start('learn', null, { queue: q }); }
+
+  function start(kind, duration, opts) {
     var s = settings();
+    if (opts && opts.drills) s.drills = opts.drills;
     sess = { kind: kind, s: s, duration: kind === 'sprint' ? duration : null, deadline: kind === 'sprint' ? now() + duration * 1000 : null, rng: G.mulberry32(K.seed()), questions: [], score: 0,
-      startedAt: new Date(now()).toISOString(), saved: false, q: null, result: null, last: null, hinted: false };
+      startedAt: new Date(now()).toISOString(), saved: false, q: null, result: null, last: null, hinted: false, queue: opts && opts.queue ? opts.queue.slice() : null, replay: !!(opts && opts.queue), focus: !!(opts && opts.drills) };
     K.onLeave(leave);
     if (kind === 'sprint') startTimer();
     next();
@@ -167,6 +207,21 @@
     return drills[i];
   }
   function next() {
+    if (sess.queue) {   // replaying misses: the questions as they were
+      if (!sess.queue.length) { finish(); return; }
+      var m = sess.queue.shift();
+      sess.q = LA.make(m.drill, m.seed, m.step);
+      sess.result = null; sess.hinted = false; sess.t0 = now();
+      draw();
+      return;
+    }
+    if (sess.kind === 'chain') {
+      if (!sess.cs || sess.ci >= sess.cs.length) { sess.cs = LA.chain(Math.floor(sess.rng() * 4294967296) >>> 0); sess.ci = 0; }
+      sess.q = sess.cs[sess.ci++];
+      sess.result = null; sess.hinted = false; sess.t0 = now();
+      draw();
+      return;
+    }
     var d = pickDrill();
     sess.last = d;
     sess.q = LA.make(d, Math.floor(sess.rng() * 4294967296) >>> 0);
@@ -177,10 +232,10 @@
   function cleanCount() { return sess.questions.filter(function (x) { return x.correct && !x.hinted; }).length; }
 
   function draw() {
-    var q = sess.q, r = sess.result, learn = sess.kind === 'learn', h = [];
-    var sub = learn ? (sess.questions.length ? cleanCount() + ' right first try of ' + sess.questions.length + '. No clock.' : 'No clock. H shows the methods for a question, best first.')
+    var q = sess.q, r = sess.result, learn = isLearn(), h = [];
+    var sub = sess.queue ? 'Replaying your misses, ' + (sess.queue.length + 1) + ' left. No clock.' : learn ? (sess.questions.length ? cleanCount() + ' right first try of ' + sess.questions.length + '. No clock.' : 'No clock. H shows the methods for a question, best first.')
       : 'Score <b class="num" data-testid="la-score">' + sess.score + '</b>, <span class="num" data-testid="la-timer">' + secondsLeft() + '</span> s left';
-    h.push(K.pageHead(learn ? 'Matrix reflexes: learn' : 'Matrix reflexes, ' + sess.duration + ' s', sub,
+    h.push(K.pageHead(sess.kind === 'chain' ? 'Matrix reflexes: exam chain' : learn ? 'Matrix reflexes: learn' : 'Matrix reflexes, ' + sess.duration + ' s', sub,
       '<button type="button" id="la-done" data-testid="la-done">' + (learn ? 'Done' : 'Stop') + ' <kbd>Esc</kbd></button>'));
     h.push(questionHtml(q));
     h.push(answerBlock(q, r));
@@ -195,7 +250,7 @@
   }
 
   function showMethods() {
-    if (!sess || sess.result || sess.kind !== 'learn') return;
+    if (!isLearn() || sess.result) return;
     sess.hinted = true;
     var w = $('#la-methwrap'); if (w) w.hidden = false;
     var b = $('#la-hint'); if (b) b.disabled = true;
@@ -216,7 +271,7 @@
           if (e.key === 'Enter') { e.preventDefault(); if (inp.value.trim()) answer(inp.value); }
           else if (e.key === 'Tab') { e.preventDefault(); skip(); }
           else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); }
-          else if ((e.key === 'h' || e.key === 'H') && sess.kind === 'learn') { e.preventDefault(); showMethods(); }
+          else if ((e.key === 'h' || e.key === 'H') && isLearn()) { e.preventDefault(); showMethods(); }
         });
       }
     }
@@ -225,7 +280,7 @@
       if (k === 'Escape') { finish(); return true; }
       if (sess.result) { if (k === 'Enter') { next(); return true; } return false; }
       if (k === 'Tab') { skip(); return true; }
-      if (k === 'h' && sess.kind === 'learn') { showMethods(); return true; }
+      if (k === 'h' && isLearn()) { showMethods(); return true; }
       if (q.kind === 'yn' && (k === 'y' || k === 'n')) { answer(k); return true; }
       if (q.kind === 'choice' && /^[1-4]$/.test(k)) { answer(k); return true; }
       return false;
@@ -236,6 +291,7 @@
     var q = sess.q;
     var rec = { op: 'la', drill: q.drill, seed: q.seed, shown: q.shown, answer: q.answerText, given: skipped ? '' : String(given).trim(), correct: ok, timeMs: Math.max(1, now() - sess.t0), wrongAttempts: ok || skipped ? 0 : 1 };
     if (sess.hinted) rec.hinted = true;
+    if (q.chain) rec.step = q.chain.step;
     if (skipped) { rec.skipped = true; rec.unanswered = true; }
     sess.questions.push(rec);
   }
@@ -272,8 +328,8 @@
   function save() {
     if (!sess || sess.saved || !sess.questions.length) return null;
     sess.saved = true;
-    var learn = sess.kind === 'learn';
-    var round = { id: AT.Storage.uuid(), startedAt: sess.startedAt, mode: 'LEARN', settings: learn ? { lesson: 'linalg-learn', drills: sess.s.drills.slice() } : { lesson: 'linalg-sprint-' + sess.duration, duration: sess.duration, drills: sess.s.drills.slice() },
+    var learn = isLearn();
+    var round = { id: AT.Storage.uuid(), startedAt: sess.startedAt, mode: 'LEARN', settings: learn ? { lesson: sess.kind === 'chain' ? 'linalg-chain' : 'linalg-learn', drills: sess.kind === 'chain' ? [] : sess.s.drills.slice(), replay: sess.replay || undefined, focus: sess.focus || undefined } : { lesson: 'linalg-sprint-' + sess.duration, duration: sess.duration, drills: sess.s.drills.slice() },
       score: cleanCount(), questions: sess.questions };
     K.data().rounds.push(round);
     K.save();
@@ -288,21 +344,21 @@
     K.onLeave(null);
     sess = null;
     if (!round) { render(); return; }
-    var learn = kind === 'learn', title = learn ? 'Matrix reflexes: learn' : 'Matrix reflexes, ' + duration + ' s';
+    var learn = kind !== 'sprint', title = kind === 'chain' ? 'Matrix reflexes: exam chain' : learn ? 'Matrix reflexes: learn' : 'Matrix reflexes, ' + duration + ' s';
     var right = qs.filter(function (x) { return x.correct && !x.hinted; }).length, wrong = qs.filter(function (x) { return !x.correct && !x.skipped; }).length;
     var helped = qs.filter(function (x) { return x.hinted; }).length, skipped = qs.filter(function (x) { return x.skipped; }).length;
     var h = ['<div class="end">', '<h1 class="sr-only">' + esc(title) + ' finished</h1>'];
     h.push(K.endHead(String(round.score), title, right + ' right' + (learn ? ' first try' : '') + ', ' + wrong + ' wrong' + (helped ? ', ' + helped + ' with the methods' : '') + (skipped ? ', ' + skipped + ' skipped' : '')));
-    h.push(K.endButtons([['again', learn ? 'Learn again' : 'Sprint again', 'Enter'], ['l', 'Back to the drills', 'L'], ['a', 'See today’s analysis', 'A']]));
+    h.push(K.endButtons([['again', kind === 'chain' ? 'Another chain' : learn ? 'Learn again' : 'Sprint again', 'Enter'], ['l', 'Back to the drills', 'L'], ['a', 'See today’s analysis', 'A']]));
     var per = {};
     qs.forEach(function (x) { var e = per[x.drill] = per[x.drill] || { n: 0, right: 0, t: 0 }; if (x.skipped) return; e.n++; if (x.correct && !x.hinted) e.right++; e.t += x.timeMs; });
     h.push(K.section('By drill', '<div class="tbl-scroll"><table data-testid="la-end-drills"><tr><th scope="col">Drill</th><th scope="col" class="n">Answered</th><th scope="col" class="n">Right first try</th><th scope="col" class="n">Average time</th></tr>' +
       Object.keys(per).map(function (d) { var e = per[d]; return '<tr><td>' + esc(LA.NAME[d]) + '</td><td class="n">' + e.n + '</td><td class="n">' + e.right + '</td><td class="n">' + (e.n ? K.sec(e.t / e.n) : '–') + '</td></tr>'; }).join('') + '</table></div>'));
     var misses = qs.filter(function (x) { return !x.correct; });
     h.push(K.section('Misses and skips', misses.length ? '<ol class="fq-review" data-testid="la-review">' + misses.map(function (x) {
-      var q = LA.make(x.drill, x.seed);
+      var q = LA.make(x.drill, x.seed, x.step);
       return '<li><details open><summary><span class="fq-r">' + (x.skipped ? 'Skipped' : 'Wrong') + ', ' + esc(q.name) + '</span> ' + esc(x.shown) + '</summary><div class="fq-rd"><div class="la-mats">' + q.mats.map(gridHtml).join('') + '</div>' +
-        '<p>' + (x.given ? 'You answered <b class="num">' + esc(x.given) + '</b>. ' : '') + 'Answer: <b class="num">' + esc(x.answer) + '</b>. ' + esc(q.reason) + '. <a href="#learn/linalg/q/' + x.drill + '/' + x.seed + '">Open</a></p>' +
+        '<p>' + (x.given ? 'You answered <b class="num">' + esc(x.given) + '</b>. ' : '') + 'Answer: <b class="num">' + esc(x.answer) + '</b>. ' + esc(q.reason) + '.' + (x.drill === 'chain' ? '' : ' <a href="#learn/linalg/q/' + x.drill + '/' + x.seed + '">Open</a>') + '</p>' +
         '<h3 class="sub-h">Methods, best first</h3>' + methodsHtml(q) + '</div></details></li>';
     }).join('') + '</ol>' : '<p class="mid">None. Clean round.</p>'));
     h.push('</div>');

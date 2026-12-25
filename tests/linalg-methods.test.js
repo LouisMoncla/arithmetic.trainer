@@ -229,6 +229,6 @@ test('stats: a hinted answer is not right first try; best scores come from timed
     { mode: 'LEARN', settings: { lesson: 'linalg-sprint-60', duration: 60 }, score: 7, questions: [{ op: 'la', drill: 'kerbasis', correct: true, timeMs: 1000 }] }];
   const s = L.stats(rounds);
   assert.equal(s.drill.eig2.n, 3); assert.equal(s.drill.eig2.right, 1); assert.equal(s.drill.eig2.hinted, 1); assert.equal(s.drill.kerbasis.acc, 1);
-  assert.deepEqual(s.best, { 60: 7 }); assert.equal(L.DRILLS.length, 22); assert.equal(L.SECTIONS.length, 11);
+  assert.deepEqual(s.best, { 60: 7 }); assert.equal(L.DRILLS.length, 33); assert.equal(L.SECTIONS.length, 14);
   assert.deepEqual([...new Set(L.SECTIONS.flatMap((x) => x.drills))].sort(), [...L.IDS].sort());   // every drill sits in a section
 });
