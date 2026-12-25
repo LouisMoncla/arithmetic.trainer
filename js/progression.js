@@ -96,9 +96,9 @@
   var REPORT_MODES = ['TABLES', 'WTABLES', 'P2', 'P3', 'NORMAL120', 'DRILL', 'INTERVIEW', 'CUSTOM', 'SQUARES', 'PERCENT', 'TRICKS', 'COMBI'];
   // REPORT_MODES plus every matrix variant played ("MATRIX-N9-60", …), in a stable order.
   function reportModes(rounds) {
-    var mx = {}, fin = {};
-    rounds.forEach(function (r) { if (r.mode === 'MATRIX') mx[S.effMode(r)] = 1; if (r.mode === 'FINANCE') fin[S.effMode(r)] = 1; });
-    return REPORT_MODES.concat(Object.keys(mx).sort()).concat(Object.keys(fin).sort());
+    var mx = {}, fin = {}, iv = {};
+    rounds.forEach(function (r) { if (r.mode === 'MATRIX') mx[S.effMode(r)] = 1; if (r.mode === 'FINANCE') fin[S.effMode(r)] = 1; if (r.mode === 'INTERVIEW' && S.effMode(r) !== 'INTERVIEW') iv[S.effMode(r)] = 1; });
+    return REPORT_MODES.concat(Object.keys(iv).sort()).concat(Object.keys(mx).sort()).concat(Object.keys(fin).sort());
   }
   var OP_SYM = { add: '+', sub: '−', mul: '×', div: '÷', iv: 'interview sim', tr: 'tricks', mx: 'matrices', fin: 'finance' };
 

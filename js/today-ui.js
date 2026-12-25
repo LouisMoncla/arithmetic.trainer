@@ -23,9 +23,9 @@
   }
 
   function accuracy(rounds) {
-    var right = 0, wrong = 0;
-    rounds.forEach(function (r) { var t = S.tally(r, r.settings && r.settings.negMark); if (t) { right += t.right; wrong += t.wrong; } });
-    return right + wrong ? Math.round(right / (right + wrong) * 100) + '%' : '–';
+    var done = [];   // answered questions; right means right first time, so a corrected typo counts against you
+    rounds.forEach(function (r) { (r.questions || []).forEach(function (q) { if (!q.skipped && !q.unanswered && !q.learned) done.push(q); }); });
+    return done.length ? Math.round(done.filter(function (q) { return !S.isWrong(q); }).length / done.length * 100) + '%' : '–';
   }
   // One round in a line: its score, and accuracy when wrong answers cost.
   function line(r) {
@@ -66,6 +66,7 @@
         { label: 'Next time', value: esc(nextSkill.name), note: 'The skill most in need', key: 'today-next-skill' }
       ]), null, 'today-summary'));
     }
+    var backup = K.backupNote(); if (backup) h.push('<div class="notices">' + backup + '</div>');
     main.innerHTML = h.join('');
     $$('[data-budget]').forEach(function (btn) {
       btn.addEventListener('click', function () {

@@ -1,5 +1,7 @@
 # Finance tab
 
+Now inside Train (`#train/fin…`; `#finance…` links redirect, `Q` still opens it). "Tab" and `#finance` below mean that page.
+
 Item numbers are the ones used across these notes.
 
 16. Finance tab (key Q, `#finance`, `js/finance-*.js`), built to a long spec in 3 reviewed steps (engine + quant, finance

@@ -14,15 +14,11 @@ Item numbers are the ones used across these notes.
     to Settings › Backup. Today/Progress/Log panes, `PANES`, `paneLine` and statsOpen are gone.
 
 26. Stats in three levels, one definition per idea (owner's spec, 11-12, from the report "How stats are built in 103").
-    - Overview `#stats` (`statsOverview`): exactly six blocks (test ids `overview-*`), one 1366 × 768 screen. Headline =
-      `CO.headline`: mean of the last 3 complete sessions' benchmarks (block 6); without one, Zetamac 120 s day averages of
-      the last 7 days (`source: 'fallback'`). Arrows everywhere = `S.arrow` over `S.weekWindows` (last 7 calendar days vs
-      the 7 before, ±0.5; accuracy ±0.5 points). Status from `S.trend` on that series: improving (slope > 0.2 and slope − SE
-      > 0), plateau for N calendar days (since the last day ≥ the best before it + 1), or not enough data. Tiles: Zetamac 60 s,
-      Foundations (mean round score), Accuracy (`S.accuracy` over `CO.isNormal` rounds). Costs = `CO.costs` (top 3 of the
-      families and accuracy, Road to 60's numbers; × ÷ big name their 3 worst multipliers). Activity = `S.activity`,
-      `S.streak` (ends today, or yesterday while today is empty). `D` opens level 2 (shadows the global D only there).
-      Every number is a `.def` with a `.tip` (hover and focus).
+    - Overview `#stats` (`statsOverview`, test ids `overview-*`), changed by the interview hub: readiness bar per live skill
+      (`Skills.readiness`, over every round), accuracy with penalties (numerical test rounds, last 7 days against the 7
+      before), one benchmark line (`CO.headline`: last 3 complete Road to 60 sessions, else Zetamac 120 s days of the last 7),
+      activity and streak, `D` opens level 2. The milestones, three tiles and "what costs you most" are gone (Road to 60
+      still shows them). Level 2 has a skill filter above the mode picker. Arrows = `S.arrow` over `S.weekWindows`.
     - Mode `#stats/mode/<mode>` (`statsModePage`): picker from `P.modeGroups` (Zetamac modes; Road to 60 drills, now in
       `logModes()`; other modes; matrices, Finance, Learn and × ÷ mixes one entry each with a select), tiles (last 7 days,
       best of all time, trend word), the progress chart (goal 18 / 25 / 60; `picks` makes a click or Enter open the day via

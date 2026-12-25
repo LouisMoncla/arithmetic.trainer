@@ -51,7 +51,7 @@
     if (!d || !PB.bank().cards.length) { renderEmpty(d); return; }
     if (parts[2] === 'graphs' && PB.bank().reference.length) { renderGraphs(); return; }
     renderHub();
-    if (K.ui.autoSprint) { var secs = K.ui.autoSprint; K.ui.autoSprint = null; start('sprint', secs); }   // from Today
+    if (K.ui.autoSprint) { var secs = K.ui.autoSprint; K.ui.autoSprint = null; start('sprint', secs, null, true); }   // from Today
   }
 
   function renderEmpty(d) {
@@ -178,8 +178,10 @@
 
   // ---------- sessions ----------
 
-  function start(kind, duration, cell) {
+  // `always` (Today's block): if your saved filters leave no card, use the default ones for this sprint.
+  function start(kind, duration, cell, always) {
     var b = PB.bank(), s = st(), pool = PB.pool(b.cards, s, cell);
+    if (!pool.length && always) { s = PB.settings({}); pool = PB.pool(b.cards, s, cell); }
     if (!pool.length) return;
     sess = { kind: kind, duration: duration || null, cell: cell || null, s: s, cards: b.cards, byId: b.byId, pool: pool, rng: G.mulberry32(K.seed()),
       L: PB.learnQueue(), hist: [], questions: [], n: 0, score: 0, startedAt: new Date(now()).toISOString(), saved: false, card: null, result: null };

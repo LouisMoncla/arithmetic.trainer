@@ -166,8 +166,6 @@
     h.push(keys([['↑ ↓', 'move'], ['Enter', 'open a lesson'], ['N', 'back here from a lesson']]));
     main.innerHTML = h.join('');
     K.screenKeys = function (e) {
-      var trick = { 1: 'SQUARES', 2: 'PERCENT', 3: 'TRICKS', k: 'COMBI', K: 'COMBI' }[e.key];
-      if (trick) { K.playStandard(trick); return true; }
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return false;
       var links = $$('a.lesson'), i = links.indexOf(document.activeElement);
       var j = i < 0 ? 0 : (i + (e.key === 'ArrowDown' ? 1 : links.length - 1)) % links.length;

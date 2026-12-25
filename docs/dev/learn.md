@@ -2,7 +2,7 @@
 
 Item numbers are the ones used across these notes.
 
-13. Trick modes (played from Learn › Play the tricks, keys 1, 2, 3): Squares, % and fractions (id PERCENT), Mixed tricks. Questions are op `tr` with a `type`
+13. Trick modes (played from Train › Mental tricks): Squares, % and fractions (id PERCENT), Mixed tricks. Questions are op `tr` with a `type`
     (sqmem sq5 sq50 sq100 diff x11 x25 near100 pct pctswap frac dec2frac fracadd fracsub), fact key `tr-<type>`,
     settings `{ types, duration }`. Fraction answers (`q.frac = [n, d]`, lowest terms) get two boxes in game.js:
     numerator, then denominator, each auto-accepted; fracadd/fracsub store a and b as [n, d] pairs.
@@ -34,7 +34,7 @@ Item numbers are the ones used across these notes.
     cleared on edit), Tab skips. Each option combination is its own mode in Log/Progress/report (`logModes()`,
     `reportModes()`); "Drill these slow questions" on a matrix end screen replays matrices (`playMatrix(settings, replay)`).
 
-25. Combinatorics (11-10): trick mode `COMBI` (Learn › Play the tricks, key K; `learn-play-COMBI`), trick types `fact`
+25. Combinatorics (11-10): trick mode `COMBI` (Train › Mental tricks), trick types `fact`
     (n!, n 3–10, shown `7!`) and `binom` (n choose k, n 4–10, k 2…n−2, shown `10 choose 3`), built by `makeTrick` with
     `factorial`/`choose` in generator.js. Advice works binom with the smaller k (8 choose 5 = 8 choose 3 = (8 × 7 × 6) ÷
     (3 × 2 × 1)). Lessons group "Combinatorics" in lessons.js (so Learn has both). Outside the steps like the other tricks;

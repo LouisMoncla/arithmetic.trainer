@@ -151,12 +151,7 @@
       var ss = S.sessionsForMode(rounds, m).filter(function (s) { return s.day === today; });
       if (ss.length && S.fatigue(ss[0].scores)) notes.push('<p class="notice strong">Your ' + label(m) + ' scores are dropping. Stop here or take a 10-minute break.</p>');
     });
-    // Old saves hold 8 seeded zetamac rounds. Ask for a backup once there is something worth keeping.
-    var own = rounds.filter(function (r) { return r.id.indexOf('seed-') !== 0; }).length;
-    if (st.lastExport && !signedIn()) {
-      var days = Math.floor((Date.now() - Date.parse(st.lastExport)) / 86400000);
-      if (days >= 7) notes.push('<p class="notice quiet">Your last backup is ' + days + ' days old. Export a new one in Settings.</p>');
-    } else if (own >= 10 && !signedIn()) notes.push('<p class="notice quiet">You have ' + own + ' rounds and no backup yet. Export one in Settings.</p>');
+    var backup = K.backupNote(); if (backup) notes.push(backup);
     if (notes.length) h.push('<div class="notices">' + notes.join('') + '</div>');
 
     var body = ROWS.map(function (row, i) {

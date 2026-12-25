@@ -1,5 +1,7 @@
 # Road to 60, the warm-up switch, the accuracy round
 
+The older Play page is now Train › Arithmetic.
+
 Item numbers are the ones used across these notes.
 
 17. Warm-up switches to Weighted tables (`P.recommend` → `warmMode`): plain Tables until 150 of the 187 table facts (66 × pairs,
@@ -7,7 +9,7 @@ Item numbers are the ones used across these notes.
     then Weighted tables. History only grows, so it never switches back. Road to 60 only: Play has its own
     Weighted / Not weighted toggle on the Tables row, off until chosen.
 
-18. Road to 60 (key C, `#road`, `renderRoad` in road-ui.js, logic in `js/coach.js`), from the coach spec with the user's changes:
+18. Road to 60 (key C, `#train/arith/road`, old `#road` redirects; `renderRoad` in road-ui.js, logic in `js/coach.js`), from the coach spec with the user's changes:
     its own page (Play, Learn, Matrices, Finance unchanged, nothing locked); benchmark = coach block 6 only. `G.classify(q)` gives
     one category per question (units-only carry/borrow, sub-cross100 when a+b ≥ 100, mul/div-table, mul/div-big-N, comp-100/ten).
     Category medians: Foundations/Speed/Normal 120 rounds only (coach or not, extra included), last 3 days with such rounds,

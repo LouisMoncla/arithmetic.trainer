@@ -57,7 +57,8 @@
       if (daysBetween(S.dayKey(r.startedAt), day) > REVIEW_DAYS) return;
       (r.questions || []).forEach(function (q) {
         if (!/^(add|sub|mul|div|iv|tr)$/.test(q.op) || q.skipped || q.unanswered || !S.isWrong(q)) return;
-        if (!q.shown || q.answer === undefined || seen[q.shown]) return;
+        if (!q.shown || typeof q.answer !== 'number' || seen[q.shown]) return;
+        if (q.op === 'tr' && /^(dec2frac|fracadd|fracsub|fd|df)$/.test(q.type)) return;   // answered as a fraction or rounded: a typed check would be wrong
         if (q.op === 'iv' && q.type === 'mag' && !q.rel) return;   // an old estimate: its accepted range was not saved
         seen[q.shown] = 1;
         out.push({ op: 'iv', type: q.op === 'iv' ? q.type : 'int', shown: q.shown, answer: q.answer,

@@ -114,8 +114,7 @@ Every 7th session is a test day: the warm-up, then 4 benchmark rounds, no drills
 ## Screens
 
 The top bar has four tabs: **Today**, **Train**, **Learn** and **Stats**. Road to 60 and Finance are inside Train. **Settings** is the gear at the top right, next to the light/dark toggle (`I`); Settings is `,`.
-The site opens on **Today**: a first visit is one real round, no plan
-needed. **Road to 60** is the second tab; with no rounds yet it explains how a day works instead of showing empty numbers.
+The site opens on **Today**. **Road to 60** is inside Train › Arithmetic; with no rounds yet it explains how a day works instead of showing empty numbers.
 
 - **Arithmetic** (Train): five rows, the last opens Road to 60. A click starts a mode (Custom opens its form); or choose with `1–5` or `↑ ↓` and press `Enter`.
 - **End of round**: a summary first: score, vs your average over your last 7 days played (and the step threshold),

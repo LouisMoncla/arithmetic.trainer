@@ -24,7 +24,7 @@
   var LOG_MODES = ['TABLES', 'WTABLES', 'P2', 'P3', 'NORMAL120', 'DRILL', 'INTERVIEW', 'CUSTOM', 'SQUARES', 'PERCENT', 'TRICKS', 'COMBI'];
   // LOG_MODES, then one entry per lesson played as a Learn timed round ("LEARN-x11", "LEARN-fractions"),
   function logModes() {
-    var played = {};
+    var played = {}, iv = {};
     var mx = {}, fin = {}, r60 = {}, ty = {}, la = {};   // one per matrix variant ("MATRIX-m9_9-60"), Finance kind ("FINANCE-sprint-120") and Road to 60 drill ("R60-borrow")
     data.rounds.forEach(function (r) {
       if (r.mode === 'LEARN') played[S.effMode(r)] = 1;
@@ -33,11 +33,12 @@
       if (r.mode === 'MATRIX') mx[S.effMode(r)] = 1;
       if (r.mode === 'FINANCE') fin[S.effMode(r)] = 1;
       if (r.mode === 'R60') r60[S.effMode(r)] = 1;
+      if (r.mode === 'INTERVIEW' && S.effMode(r) !== 'INTERVIEW') iv[S.effMode(r)] = 1;
     });
     var drillAt = function (m) { var i = ROAD_DRILLS.indexOf(m.split('-')[1]); return i < 0 ? 99 : i; };
     var drills = Object.keys(r60).sort(function (a, b) { return drillAt(a) - drillAt(b) || (a < b ? -1 : 1); });
     return LOG_MODES.concat(Object.keys(G.trickNames()).concat(['fractions']).map(function (t) { return 'LEARN-' + t; }).filter(function (m) { return played[m]; }))
-      .concat(Object.keys(ty).sort()).concat(Object.keys(la).sort()).concat(Object.keys(mx).sort()).concat(Object.keys(fin).sort()).concat(drills);
+      .concat(Object.keys(iv).sort()).concat(Object.keys(ty).sort()).concat(Object.keys(la).sort()).concat(Object.keys(mx).sort()).concat(Object.keys(fin).sort()).concat(drills);
   }
   var THRESHOLDS = { P2: 18, P3: 25, NORMAL120: 60 };
   var OP_SYM = { add: '+', sub: '−', mul: '×', div: '÷' };
@@ -154,8 +155,6 @@
 
   function route() {
     if (Game.active) return;
-    // A screen with unsaved work (a Finance practice session) saves it before the next screen draws.
-    if (leaveHook) { var leave = leaveHook; leaveHook = null; leave(); }
     kit.screenKeys = null;
     var tip = document.querySelector('.chart-tip'); if (tip) tip.hidden = true;
     var hash = location.hash.slice(1), moved = canonical(hash);
@@ -163,6 +162,8 @@
     var parts = moved.split('/'), name = parts[0] || HOME;
     if (!SCREENS[name]) name = HOME;
     if (expected && name !== expected.screen) expected = null;   // wandered off: the next round is not a session round
+    // A screen with unsaved work (a Finance practice session) saves it before the next screen draws.
+    if (leaveHook) { var leave = leaveHook; leaveHook = null; leave(); }
     Array.prototype.forEach.call(document.querySelectorAll('nav a, #settings-link'), function (a) {
       if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -277,7 +278,7 @@
     pageHead: pageHead, section: section, stats: stats, facts: facts, keys: keys, frow: frow,
     sec: sec, pct: pct, plural: plural, f1: f1, label: label, todayKey: todayKey, fmtDate: fmtDate, seed: seed,
     setKeys: function (fn) { kit.screenKeys = fn; }, screenKeys: null,
-    bind: function (fn) { binds.push(fn); }, assign: assign, ui: ui, openScreen: openScreen, expectRound: expectRound, addRound: addRound,
+    bind: function (fn) { binds.push(fn); }, assign: assign, ui: ui, openScreen: openScreen, expectRound: expectRound, addRound: addRound, backupNote: backupNote,
     onLeave: function (fn) { leaveHook = fn; },
     logModes: logModes,
     THRESHOLDS: THRESHOLDS,
@@ -297,7 +298,21 @@
   // Every finished round goes through here (then save()).
   function addRound(round) {
     if (expected) { round.today = expected.tag; expected = null; setTimeout(function () { go('today'); }, 0); }
+    else if (!round.coach) {   // played after today's session was finished
+      var s = AT.Today.session(data.rounds, S.dayKey(round.startedAt));
+      if (s.started && s.done) round.extra = true;
+    }
     data.rounds.push(round);
+  }
+  // Ask for a backup once there is something worth keeping. (Old saves hold seeded zetamac rounds: not yours.)
+  function backupNote() {
+    var st = data.settings, own = data.rounds.filter(function (r) { return r.id.indexOf('seed-') !== 0; }).length;
+    if (kit.signedIn && kit.signedIn()) return '';
+    if (st.lastExport) {
+      var days = Math.floor((Date.now() - Date.parse(st.lastExport)) / 86400000);
+      return days >= 7 ? '<p class="notice quiet">Your last backup is ' + days + ' days old. Export a new one in Settings.</p>' : '';
+    }
+    return own >= 10 ? '<p class="notice quiet">You have ' + own + ' rounds and no backup yet. Export one in Settings.</p>' : '';
   }
   function addScreen(name, render) { SCREENS[name] = render; }
   // Train shows some screens inside itself: `parts` is what that screen reads as its own route.
