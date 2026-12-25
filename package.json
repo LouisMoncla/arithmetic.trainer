@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test",
     "test:e2e": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
     "samples": "node tools/finance-samples.js"
   },
   "devDependencies": {

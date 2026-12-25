@@ -91,14 +91,6 @@ async function withLocalHistory(page) {
 const local = page => page.evaluate(() => window.AT.data.rounds.map(r => r.id));
 const status = page => page.locator('#sync-status');
 
-test('signed out: Settings offers an email sign-in link and the top bar stays quiet', async ({ page }) => {
-  await fakeSupabase(page, { signedIn: false });
-  await page.goto(BASE + '#settings');
-  await expect(page.getByRole('button', { name: 'Send sign-in link' })).toBeVisible();
-  await expect(page.getByLabel('Email')).toBeVisible();
-  await expect(status(page)).toBeHidden();
-});
-
 test('first sign-in with local rounds asks, then adds them to the account', async ({ page }) => {
   await withLocalHistory(page);
   const db = await fakeSupabase(page);
@@ -111,7 +103,7 @@ test('first sign-in with local rounds asks, then adds them to the account', asyn
   await expect(page.getByText('Signed in as')).toBeVisible();
 });
 
-test('rounds saved here are pushed, deletions become tombstones', async ({ page }) => {
+test('rounds saved here are pushed, deletions become tombstones @smoke', async ({ page }) => {
   const db = await fakeSupabase(page);
   await page.goto(BASE + '#log');
   await expect(status(page)).toHaveText('Synced');

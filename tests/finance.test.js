@@ -313,3 +313,9 @@ test('finance stats, mode keys, labels and report section', () => {
   assert.match(rep, /Banks and ALM 0% of 2/);
   assert.match(rep, /Weakest templates: fin\.nii 0% of 2/);
 });
+
+test('thin spaces group 10 000 or more on screen; the question itself, which is saved, has none', () => {
+  assert.equal(F.group('P&L of 1250000 on 9999 shares, 0.123456'), 'P&L of 1' + F.THIN + '250' + F.THIN + '000 on 9999 shares, 0.123456');
+  assert.equal(F.groupRich('$x = 25000$'), '$x = 25\\,000$');
+  for (const s of SEEDS.slice(0, 50)) assert.ok(!F.make('units.bp.pnl', s).prompt.includes(F.THIN));
+});

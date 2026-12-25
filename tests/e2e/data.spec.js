@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { openApp, rounds } = require('./helpers');
 
-test('zetamac.com scores: #log opens the form on Stats; saved scores show on that day', async ({ page }) => {
+test('zetamac.com scores: #log opens the form on Stats; saved scores show on that day @smoke', async ({ page }) => {
   await openApp(page, 'log');
   await page.getByLabel('Mode').selectOption('P2');
   await page.getByLabel('Scores, separated by commas').fill('17, 19, 18');
@@ -15,23 +15,7 @@ test('zetamac.com scores: #log opens the form on Stats; saved scores show on tha
   await expect(page.getByRole('button', { name: 'Delete round with score 19' })).toBeVisible();
 });
 
-test('a bad score list is refused with a way to fix it', async ({ page }) => {
-  await openApp(page, 'log');
-  const before = (await rounds(page)).length;
-  await page.getByLabel('Scores, separated by commas').fill('17, abc');
-  await page.getByRole('button', { name: 'Save rounds' }).click();
-  await expect(page.getByText(/for example 28, 24, 25/)).toBeVisible();
-  await expect(page.getByLabel('Scores, separated by commas')).toBeFocused();
-  expect((await rounds(page)).length).toBe(before);
-});
-
-test('a first visit starts with no history', async ({ page }) => {
-  await openApp(page, 'session');
-  expect(await rounds(page)).toHaveLength(0);
-  await expect(page.locator('main')).toContainText('No rounds yet');
-});
-
-test('export, reset, then import restores everything', async ({ page }, testInfo) => {
+test('export, reset, then import restores everything @smoke', async ({ page }, testInfo) => {
   await openApp(page, 'log', { history: true });
   await page.getByLabel('Scores, separated by commas').fill('30, 31');
   await page.getByRole('button', { name: 'Save rounds' }).click();

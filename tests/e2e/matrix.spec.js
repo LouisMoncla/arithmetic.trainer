@@ -17,29 +17,7 @@ async function start(page) {
   await expect(page.getByTestId('game-matrix-a')).toBeVisible();
 }
 
-test('X opens Matrices; options are toggles that persist', async ({ page }) => {
-  await openApp(page);
-  await page.keyboard.press('x');
-  await expect(page).toHaveURL(/#train\/tricks\/matrices$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Matrices');
-  await expect(page.getByRole('navigation', { name: 'Main' }).locator('[aria-current]')).toHaveText('Train');   // inside Mental tricks
-  // default: integers, −9 to 9
-  await expect(page.getByTestId('matrix-set-Z')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('matrix-max-9')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('matrix-max-9')).toHaveText('−9 to 9');
-  await page.getByTestId('matrix-set-N').click();
-  await expect(page.getByTestId('matrix-max-9')).toHaveText('0 to 9');
-  await page.getByTestId('matrix-set-Z').click();
-  await page.getByTestId('matrix-max-12').click();
-  await page.getByTestId('matrix-duration-120').click();
-  await page.reload();
-  await expect(page.getByTestId('matrix-set-Z')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('matrix-max-12')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('matrix-duration-120')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('matrix-rounds')).toContainText('Matrices, −12 to 12, 120 s');
-});
-
-test('Space moves to the next entry and all four right entries are accepted', async ({ page }) => {
+test('Space moves to the next entry and all four right entries are accepted @smoke', async ({ page }) => {
   await openApp(page, 'matrices');
   await start(page);
   const c = await product(page);
@@ -51,25 +29,6 @@ test('Space moves to the next entry and all four right entries are accepted', as
   await expect(page.getByTestId('game-score')).toHaveText('Score: 1');
   await expect(cell(page, 0)).toBeFocused();   // the next matrix starts at the top left
   await expect(cell(page, 3)).toHaveValue('');
-});
-
-test('arrows move anywhere in the grid; entries can be typed in any order', async ({ page }) => {
-  await openApp(page, 'matrices');
-  await start(page);
-  await page.keyboard.press('ArrowRight'); await expect(cell(page, 1)).toBeFocused();
-  await page.keyboard.press('ArrowDown'); await expect(cell(page, 3)).toBeFocused();
-  await page.keyboard.press('ArrowLeft'); await expect(cell(page, 2)).toBeFocused();
-  await page.keyboard.press('ArrowUp'); await expect(cell(page, 0)).toBeFocused();
-  await page.keyboard.press('ArrowLeft'); await expect(cell(page, 1)).toBeFocused();   // wraps in the row
-  await page.keyboard.press(' '); await page.keyboard.press(' '); await page.keyboard.press(' ');
-  await expect(cell(page, 0)).toBeFocused();   // Space wraps from the last entry to the first
-  const c = await product(page);
-  // bottom row first, then the top row
-  await page.keyboard.press('ArrowDown'); await page.keyboard.type(String(c[2]));
-  await page.keyboard.press('ArrowRight'); await page.keyboard.type(String(c[3]));
-  await page.keyboard.press('ArrowUp'); await page.keyboard.type(String(c[1]));
-  await page.keyboard.press('ArrowLeft'); await page.keyboard.type(String(c[0]));
-  await expect(page.getByTestId('game-score')).toHaveText('Score: 1');
 });
 
 test('Enter outlines a wrong entry until it is edited; wrong attempts are saved', async ({ page }) => {

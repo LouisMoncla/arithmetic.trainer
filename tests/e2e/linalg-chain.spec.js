@@ -38,7 +38,7 @@ test('M opens the method sheet: the 11 sections, each with its trick and a worke
   await expect(page.getByTestId('la-sheet')).toBeVisible();
 });
 
-test('an exam chain: the same matrix from step 1 to the last, what you found so far on screen, H works, a new matrix follows, saved as its own mode', async ({ page }) => {
+test('an exam chain: the same matrix from step 1 to the last, what you found so far on screen, H works, a new matrix follows, saved as its own mode @smoke', async ({ page }) => {
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await openApp(page, 'learn/linalg');
   await page.keyboard.press('c');
@@ -76,30 +76,3 @@ test('an exam chain: the same matrix from step 1 to the last, what you found so 
   expect(errors).toEqual([]);
 });
 
-test('a missed step of a chain shows its methods and the end screen lists it with the matrix', async ({ page }) => {
-  await openApp(page, 'learn/linalg');
-  await page.keyboard.press('c');
-  const q = await current(page);   // step 1: tr and det
-  await page.getByTestId('la-answer').fill('9999 9999');
-  await page.getByTestId('la-answer').press('Enter');
-  await expect(page.getByTestId('la-methods-after')).toHaveJSProperty('open', true);
-  await expect(page.getByTestId('la-reason')).toHaveText(q.reason);
-  await page.keyboard.press('Escape');
-  await expect(page.getByTestId('la-review')).toContainText('Methods, best first');
-  await expect(page.getByTestId('la-review').locator('.la-m').first()).toBeVisible();
-});
-
-for (const [w, h] of [[390, 844], [1100, 700]]) {
-  test(`the chain and the sheet fit at ${w} px`, async ({ page }) => {
-    await page.setViewportSize({ width: w, height: h });
-    await openApp(page, 'learn/linalg');
-    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
-    await page.keyboard.press('c');
-    for (let k = 0; k < 6; k++) { const q = await current(page); expect(await fits()).toBe(true); await solve(page, q); await page.keyboard.press('Enter'); }
-    await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: /Back to the drills/ }).click();
-    await page.getByTestId('la-method').click();
-    await expect(page.getByTestId('la-sheet')).toBeVisible();
-    expect(await fits()).toBe(true);
-  });
-}

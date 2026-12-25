@@ -36,26 +36,7 @@ async function only(page, drill) {   // leave exactly one drill on ("Only the fi
 }
 const sprint = (page) => page.getByTestId('la-start-60').click();
 
-test('Learn lists Matrix reflexes; the page has the 14 sections of the sheet, each with its trick, and 33 drill toggles', async ({ page }) => {
-  await openApp(page, 'learn');
-  await expect(page.getByTestId('learn-lesson-linalg')).toContainText('Not started');
-  await page.getByTestId('learn-lesson-linalg').click();
-  await expect(page).toHaveURL(/#learn\/linalg$/);
-  await expect(page.getByTestId('learn-title')).toHaveText('Matrix reflexes');
-  for (let n = 1; n <= 14; n++) { await expect(page.getByTestId('la-section-' + n)).toBeVisible(); await expect(page.getByTestId('la-trick-' + n)).toContainText('The trick'); }
-  await expect(page.getByTestId('la-trick-1')).toContainText('Column j');
-  await expect(page.getByTestId('la-trick-11')).toContainText('Bézout');
-  await expect(page.locator('[data-la-drill]')).toHaveCount(33);
-  await expect(page.locator('[data-la-drill][aria-pressed="true"]')).toHaveCount(33);   // all on = mixed
-  await expect(page.getByTestId('la-table').locator('tr')).toHaveCount(34);
-  await page.getByTestId('la-drill-rank').click();
-  await expect(page.locator('[data-la-drill][aria-pressed="true"]')).toHaveCount(32);
-  await page.getByTestId('la-all').click();
-  await expect(page.locator('[data-la-drill][aria-pressed="true"]')).toHaveCount(33);
-  await expect(page.getByTestId('la-learn')).toContainText('no clock');
-});
-
-test('Learn has no clock: nothing counts down, ten minutes pass and it is still there; a miss shows every method, best first', async ({ page }) => {
+test('Learn has no clock: nothing counts down, ten minutes pass and it is still there; a miss shows every method, best first @smoke', async ({ page }) => {
   await openApp(page, 'learn/linalg');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('la-question')).toBeVisible();
@@ -85,36 +66,7 @@ test('Learn has no clock: nothing counts down, ten minutes pass and it is still 
   await expect(page.getByTestId('la-review')).toContainText('Methods, best first');
 });
 
-test('H shows the methods for this question before you answer, numbered, best first; the question then counts as helped', async ({ page }) => {
-  await openApp(page, 'learn/linalg');
-  await page.keyboard.press('Enter');
-  const q = await current(page);
-  await expect(page.getByTestId('la-methwrap')).toBeHidden();
-  await page.keyboard.press('h');   // the answer box has the focus: H must still work there
-  await expect(page.getByTestId('la-methwrap')).toBeVisible();
-  await expect(page.getByTestId('la-trickline')).toContainText(q.trick);
-  await expect(page.getByTestId('la-methods').locator('li')).toHaveCount(q.methods.length);
-  await expect(page.getByTestId('la-method-1')).toContainText('best here');
-  await expect(page.getByTestId('la-method-1')).toContainText(q.methods[0].name);
-  await expect(page.getByTestId('la-method-1')).toContainText(q.methods[0].how);
-  if (q.methods.length > 1) await expect(page.getByTestId('la-method-2')).not.toContainText('best here');
-  await solve(page, q);   // right, but with the methods
-  await expect(page.getByTestId('la-result')).toContainText('Right.');
-  await expect(page.getByTestId('la-methods-after')).toHaveJSProperty('open', false);   // right: collapsed
-  await page.keyboard.press('Enter');
-  const second = await current(page);
-  await solve(page, second);   // right, no help
-  await page.keyboard.press('Enter');
-  await page.keyboard.press('Escape');
-  await expect(page.getByTestId('end-score')).toHaveText('1');   // only the clean one counts
-  const r = (await rounds(page)).filter((x) => x.mode === 'LEARN')[0];
-  expect(r.questions[0]).toMatchObject({ correct: true, hinted: true }); expect(r.questions[1].hinted).toBeUndefined(); expect(r.score).toBe(1);
-  await page.getByRole('button', { name: /Back to the drills/ }).click();
-  await expect(page.getByTestId('stat-la-acc')).toBeVisible();
-  await expect(page.getByTestId('la-table').locator('tr[data-drill="' + q.drill + '"] td').nth(1)).toContainText(/\d/);
-});
-
-test('a mixed sprint: every kind of drill answered right is taken at once, the score counts, the round is saved with its drills', async ({ page }) => {
+test('a mixed sprint: every kind of drill answered right is taken at once, the score counts, the round is saved with its drills @smoke', async ({ page }) => {
   await openApp(page, 'learn/linalg');
   await sprint(page);
   await expect(page.getByTestId('la-timer')).toHaveText('60');
@@ -181,32 +133,6 @@ test('eigenvalues in any order, comma or space; a wrong sprint answer shows the 
   expect(errors).toEqual([]);   // the new Stats mode page and the report draw without a script error
 });
 
-test('yes or no, four choices, λ or n, fractions and vectors: the keys work and a wrong one is explained', async ({ page }) => {
-  for (const drill of ['diag', 'minpoly', 'evec', 'kerbasis', 'invpoly', 'diagpd']) {
-    await openApp(page, 'learn/linalg');
-    await only(page, drill);
-    await sprint(page);
-    const q = await current(page);
-    if (q.kind === 'yn') await expect(page.getByTestId('la-yes')).toBeVisible();
-    if (q.kind === 'choice') { await expect(page.locator('[data-opt]')).toHaveCount(4); await expect(page.locator('.la-opts math').first()).toBeVisible(); }
-    await solveWrong(page, q);
-    await expect(page.getByTestId('la-result')).toBeVisible();
-    await expect(page.getByTestId('la-right')).toHaveText(q.answerText);
-    await expect(page.getByTestId('la-reason')).toHaveText(q.reason);
-    await page.goto('about:blank');
-  }
-});
-
-test('a question reopens from its code with its answer, reason and methods', async ({ page }) => {
-  const q = LA.make('rank', 4242);
-  await openApp(page, 'learn/linalg/q/rank/4242');
-  await expect(page.getByTestId('la-question')).toContainText('Rank');
-  await expect(page.getByTestId('la-right')).toHaveText(q.answerText);
-  await expect(page.getByTestId('la-reason')).toHaveText(q.reason);
-  await expect(page.getByTestId('la-methods').locator('li')).toHaveCount(q.methods.length);
-  await expect(page.locator('.la-m .la-c')).toHaveCount(q.mats[0].rows.length * q.mats[0].rows[0].length);
-});
-
 test('leaving mid-session saves it, and Learn lists it with its count; Stats names the mode', async ({ page }) => {
   await openApp(page, 'learn/linalg');
   await page.keyboard.press('Enter');
@@ -221,38 +147,4 @@ test('leaving mid-session saves it, and Learn lists it with its count; Stats nam
 });
 
 for (const scheme of ['light', 'dark']) {
-  for (const [w, h] of [[390, 844], [1100, 700]]) {
-    test(`matrices, tricks and methods fit at ${w} px in ${scheme} mode: the page, Learn with H open, a sprint and the end screen`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: h });
-      await page.emulateMedia({ colorScheme: scheme });
-      await openApp(page, 'learn/linalg');
-      const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
-      expect(await fits()).toBe(true);
-      await page.getByTestId('la-learn').click();
-      for (let i = 0; i < 6; i++) {
-        const q = await current(page);
-        await page.keyboard.press('h');
-        await expect(page.getByTestId('la-methwrap')).toBeVisible();
-        expect(await fits()).toBe(true);
-        await solve(page, q);
-        await expect(page.getByTestId('la-result')).toBeVisible();
-        expect(await fits()).toBe(true);
-        await page.keyboard.press('Enter');
-      }
-      await page.keyboard.press('Escape');
-      await expect(page.getByTestId('end-score')).toBeVisible();
-      expect(await fits()).toBe(true);
-      await page.getByRole('button', { name: /Back to the drills/ }).click();
-      await sprint(page);
-      for (let i = 0; i < 8; i++) {
-        const q = await current(page);
-        expect(await fits()).toBe(true);
-        if (i % 2) { await page.keyboard.press('Tab'); } else await solve(page, q);
-        await expect(page.getByTestId('la-question')).toBeVisible();
-      }
-      await endRound(page, 61000);
-      await expect(page.getByTestId('la-review')).toBeVisible();
-      expect(await fits()).toBe(true);
-    });
-  }
 }

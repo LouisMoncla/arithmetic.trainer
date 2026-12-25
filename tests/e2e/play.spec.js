@@ -1,6 +1,6 @@
 // The Play page (free play) and the double-Esc regression.
 const { test, expect } = require('@playwright/test');
-const { openApp, tick, jump, rounds, NOW } = require('./helpers');
+const { openApp, tick, jump, rounds, answerCurrent, NOW } = require('./helpers');
 
 test('a round started on Play is never Today’s and never extra, and Play again stays free', async ({ page }) => {
   // a finished 10-minute session today: any other round would be tagged extra
@@ -32,4 +32,37 @@ test('Esc pressed twice at once climbs two levels', async ({ page }) => {
   });
   await expect(page.getByTestId('overview-headline')).toBeVisible();
   await expect(page).toHaveURL(/#stats$/);
+});
+
+test('every Play row and every trick plays a round that is saved under its own mode @smoke', async ({ page }) => {
+  await openApp(page, 'play');
+  // the trick rounds are left to run out: an unanswered round is saved too, and their questions are not plain sums
+  const playOne = async (launch, answer = true) => {
+    await launch();
+    await tick(page, 3100);
+    if (answer) await answerCurrent(page);
+    await jump(page, 481000); await tick(page, 500);
+    await expect(page.getByTestId('end-score')).toBeVisible();
+  };
+  // by way of another tab, so the page is drawn afresh even when the last round left the same address
+  // by clicking tabs: the end screen's keys arm after a moment, so a key press could be swallowed
+  const goto = async (hash) => {
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Stats' }).click();
+    await expect(page.locator('main h1')).toHaveText('Stats');
+    await page.goto(page.url().replace(/#.*$/, '') + '#' + hash);
+  };
+  // Zetamac, Tables (both), Foundations, Custom
+  for (const [row, choice] of [['zetamac'], ['weighted'], ['weighted', 'WTABLES'], ['P2'], ['CUSTOM']]) {
+    await goto('play');
+    if (choice) await page.locator(`[data-choice="${choice}"]`).click();
+    await playOne(async () => {
+      await page.locator(`button.mode[data-key="${row}"]`).click();
+      if (row === 'CUSTOM') await page.getByRole('button', { name: 'Start custom round' }).click();
+    });
+  }
+  for (const id of ['squares', 'percent', 'mixed', 'combi']) {
+    await goto('train/tricks');
+    await playOne(() => page.locator(`[data-open="${id}"]`).click(), false);
+  }
+  expect((await rounds(page)).map((r) => r.mode)).toEqual(['NORMAL120', 'TABLES', 'WTABLES', 'P2', 'CUSTOM', 'SQUARES', 'PERCENT', 'TRICKS', 'COMBI']);
 });

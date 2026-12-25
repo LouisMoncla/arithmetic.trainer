@@ -105,9 +105,23 @@ Script order matters (see index.html): logic files (skills before progression), 
 
 ```
 npm ci                 # Playwright + Supabase client, dev only
-npm test               # node --test: logic + sync pure functions
-npm run test:e2e       # Playwright, uses the installed Google Chrome (channel: 'chrome')
+npm test               # node --test: logic + sync pure functions (under 15 s)
+npm run test:smoke     # Playwright, the @smoke journeys (under 2 min)
+npm run test:e2e       # Playwright, everything (under 6 min); both use the installed Google Chrome
+FULL=1 npm test        # every random seed (PowerShell: $env:FULL=1; npm test)
 ```
+
+**When to run what**
+- After each change: `npm test` and `npm run test:smoke`.
+- Once before a merge: `FULL=1 npm test` and `npm run test:e2e`. Once, not three times.
+- Repeat runs only for a test that just failed or was just changed.
+
+**What gets a test**
+- A browser test is a real user journey (a screen or mode played end to end, import/export/reset, sync, old data, Today,
+  keys, the one 390 px sweep in `hub.spec.js`). Logic (scoring, generators, levels, readiness, parsing, stats) is unit-tested.
+- No tests of wording or exact layout, and no near-duplicates. One test per fixed bug, as a unit test when possible.
+- Flaky: fix the cause or delete it. No retries. Tag a new journey `@smoke` if it is the only one for its tab or mode.
+- Unit sweeps take their seeds from `tests/seeds.js`; bounds on how often a case appears use `atLeast`.
 
 - E2E opens `index.html` from `file://` with a fake clock: `openApp` in `tests/e2e/helpers.js` installs
   `page.clock`, then `pauseAt`; advance with `tick` (`runFor`). Never `waitForTimeout` (that raced and was flaky).

@@ -402,3 +402,11 @@ test('a hand-made export may carry a deck setting for a deck that is gone: it is
   assert.deepStrictEqual(Object.keys(d.settings.decks), ['vanished', 'series']);
   assert.strictEqual(SE.settings(Decks.getSettings(d, series)).game, 'all');
 });
+
+test('the Linear algebra II theory deck holds its 71 cards', () => {
+  const file = path.join(__dirname, '..', 'js', 'decks', 'la2.js'), saved = global.AT.registerDeck;
+  let deck = null;
+  global.AT.registerDeck = (d) => { deck = d; return null; };
+  try { delete require.cache[require.resolve(file)]; require(file); } finally { global.AT.registerDeck = saved; }
+  assert.strictEqual(deck.cards.length, 71);
+});

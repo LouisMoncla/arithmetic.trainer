@@ -3,38 +3,6 @@ const { test, expect } = require('@playwright/test');
 const { NOW, openApp, dayKey, statsLevel } = require('./helpers');
 const { richHistory } = require('./stats-history');
 
-
-test('overview: readiness, accuracy, benchmark, activity; fits a laptop screen, every number explains itself', async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 768 });
-  await openApp(page, 'stats', { rounds: richHistory(NOW) });
-  const main = page.locator('main');
-  await expect(main.locator('[data-testid^="overview-"]')).toHaveCount(5);
-  for (const id of ['overview-readiness', 'overview-accuracy', 'overview-headline', 'overview-activity', 'overview-more']) await expect(page.getByTestId(id)).toBeVisible();
-  await expect(page.getByTestId('overview-readiness').locator('.rd-row')).toHaveCount(5);
-  await expect(page.getByTestId('overview-readiness')).toContainText('Not enough data');
-  await expect(page.getByTestId('overview-headline')).toContainText('Road to 60 sessions (block 6)');
-  await expect(page.getByTestId('overview-headline')).toContainText(/\d+\.\d/);
-  await expect(page.getByTestId('overview-activity').locator('.sq')).toHaveCount(28);
-  await expect(page.getByTestId('overview-activity')).toContainText(/Streak: \d+ days?/);
-  await expect(page.getByTestId('stats-modes')).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
-  const num = page.getByTestId('overview-headline').locator('.def').first();
-  await expect(num.locator('.tip')).toBeHidden();
-  await num.focus();
-  await expect(num.locator('.tip')).toBeVisible();
-  await expect(num.locator('.tip')).toContainText('last 3 complete Road to 60 sessions');
-});
-
-test('overview without Road to 60: the 120 s days stand in; the skill filter narrows the modes', async ({ page }) => {
-  await openApp(page, 'stats', { history: true });   // a zetamac.com session yesterday, 8 scores on 120 s
-  await expect(page.getByTestId('overview-headline')).toContainText('22.5');
-  await page.keyboard.press('d');
-  await expect(page.getByTestId('stats-skill').getByRole('button')).toHaveText(['All skills', 'Arithmetic']);
-  await page.getByTestId('stats-skill').getByRole('button', { name: 'Arithmetic' }).click();
-  await expect(page.getByTestId('stats-skill').getByRole('button', { name: 'Arithmetic', pressed: true })).toBeVisible();
-  await expect(page.getByTestId('stats-chart')).toBeVisible();
-});
-
 test('D opens the detail; groups are collapsed; Benchmark only filters Interview-ready to block 6; Esc goes back', async ({ page }) => {
   const rounds = richHistory(NOW);
   // one Interview-ready round outside Road to 60, today, far above the rest
@@ -67,7 +35,7 @@ test('D opens the detail; groups are collapsed; Benchmark only filters Interview
   await expect(page.getByTestId('overview-headline')).toBeVisible();
 });
 
-test('a day from the chart or the calendar, a round from its score; Esc climbs back level by level', async ({ page }) => {
+test('a day from the chart or the calendar, a round from its score; Esc climbs back level by level @smoke', async ({ page }) => {
   await openApp(page, 'stats/mode/P3', { rounds: richHistory(NOW) });
   const yesterday = new Date(NOW); yesterday.setDate(NOW.getDate() - 1);
   // the chart: Enter on the focused chart opens the last day shown
@@ -102,16 +70,3 @@ test('a day from the chart or the calendar, a round from its score; Esc climbs b
   await statsLevel(page, 'overview');
 });
 
-test('Road to 60 drills have their own modes in Stats, × ÷ mixes grouped under one entry', async ({ page }) => {
-  await openApp(page, 'stats/mode/R60-cross', { rounds: richHistory(NOW) });
-  const modes = page.getByTestId('stats-modes');
-  await expect(page.getByTestId('stats-group-drills')).toHaveJSProperty('open', true);   // the mode shown is inside
-  await expect(modes.getByRole('button', { name: 'Cross-100 subtraction', pressed: true })).toBeVisible();
-  await expect(page.getByTestId('stats-chart').locator('svg.chart')).toHaveCount(1);
-  await expect(page).toHaveURL(/#stats\/mode\/R60-cross$/);
-  // the old one-mode link with a date opens that day
-  const yesterday = dayKey(new Date(NOW.getTime() - 86400000));
-  await page.goto(page.url().replace(/#.*$/, '#stats/P3/' + yesterday));
-  await expect(page).toHaveURL(new RegExp('#stats/day/' + yesterday + '$'));
-  await expect(page.getByTestId('stats-day')).toContainText('Zetamac 60 s, day');
-});

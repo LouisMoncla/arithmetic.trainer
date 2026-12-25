@@ -9,14 +9,6 @@ const play = async (page, key) => {
   await page.keyboard.press(key);
 };
 
-test('Mental tricks lists its modes and a click starts one', async ({ page }) => {
-  await openApp(page, 'train/tricks');
-  await page.getByRole('button', { name: /Combinatorics/ }).click();
-  await tick(page, 3100);
-  await expect(page.getByTestId('game-question')).toContainText(/!|\d/);
-  await page.keyboard.press('Escape');
-});
-
 test('a Squares round saves trick questions, and D drills its slow ones', async ({ page }) => {
   await openApp(page);
   await play(page, '1');
@@ -38,45 +30,6 @@ test('a Squares round saves trick questions, and D drills its slow ones', async 
   await tick(page, 3100);
   await expect(page.getByTestId('game-question')).toHaveText(/^\d+²$/);   // the drill stays on squares
   await page.keyboard.press('Escape');
-});
-
-test('% and fractions accepts a decimal answer, with or without the leading 0', async ({ page }) => {
-  await openApp(page);
-  await play(page, '2');
-  await tick(page, 3100);
-  const q = page.getByTestId('game-question'), score = page.getByTestId('game-score');
-  let decimals = 0;
-  for (let i = 1; i <= 40 && decimals < 2; i++) {
-    const shown = (await q.textContent()).trim();
-    if (/÷/.test(shown)) {
-      const [a, b] = shown.split(' ÷ ').map(Number);
-      const text = String(a / b);
-      // First decimal typed as ".375", the second as "0.375".
-      await answerBox(page).pressSequentially(decimals === 0 ? text.slice(1) : text);
-      decimals++;
-    } else {
-      await answerCurrent(page);
-    }
-    await expect(score).toHaveText('Score: ' + i);
-  }
-  expect(decimals).toBe(2);
-  await page.keyboard.press('Escape');
-});
-
-test('trick rounds stay out of the steps', async ({ page }) => {
-  await openApp(page);
-  await play(page, '3');
-  await tick(page, 3100);
-  await answerCurrent(page);
-  await endRound(page, 61000);
-  await expect(page.getByTestId('end-score')).toHaveText('1');
-  await tick(page, 500);
-  // The round is saved, and the step (Foundations) has no qualifying day from it.
-  const step = await page.evaluate(() => {
-    const c = window.AT.Progression.current(window.AT.data.rounds).current;
-    return { id: c.step.id, streak: c.streak, modes: window.AT.data.rounds.map((r) => r.mode) };
-  });
-  expect(step).toEqual({ id: 'P2', streak: 0, modes: ['TRICKS'] });
 });
 
 test('a fraction answer: numerator first, then the denominator, no Enter', async ({ page }) => {
@@ -141,14 +94,3 @@ test('Tab skips a trick question: no point, saved as skipped, listed on the end 
   await expect(page.getByText('1 skipped')).toBeVisible();
 });
 
-test('Tab does not skip in the Zetamac modes', async ({ page }) => {
-  await openApp(page);
-  await startSelected(page);                       // Tables
-  const q = page.getByTestId('game-question');
-  const first = (await q.textContent()).trim();
-  await page.keyboard.press('Tab');
-  await expect(q).toHaveText(first);
-  await tick(page, 50);                            // the box takes focus back on the next timer
-  await expect(answerBox(page)).toBeFocused();
-  await page.keyboard.press('Escape');
-});

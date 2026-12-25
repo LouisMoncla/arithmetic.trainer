@@ -304,7 +304,7 @@
   // Every finished round goes through here (then save()).
   // `free` marks a round started on Play: it is never Today's, and never "extra".
   function addRound(round, free) {
-    if (free) { expected = null; continuing = false; data.rounds.push(round); return; }
+    if (free && !expected) { continuing = false; data.rounds.push(round); return; }
     var tag = expected ? expected.tag : null;
     expected = null;
     AT.Today.stamp(round, data.rounds, tag);

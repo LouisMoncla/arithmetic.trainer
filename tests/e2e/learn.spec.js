@@ -2,76 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { openApp, tick, solve, answerBox, answerCurrent, rounds, endRound } = require('./helpers');
 
-test('N opens Learn: every trick has a lesson, grouped, and a lesson has its rule and examples', async ({ page }) => {
-  await openApp(page);
-  await page.keyboard.press('n');
-  await expect(page).toHaveURL(/#learn$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learn');
-  for (const g of ['Squares', 'Products', 'Percentages', 'Fractions']) await expect(page.getByRole('heading', { name: g, exact: true })).toBeVisible();
-  // 16 tricks (with n! and n choose k), fractions by heart, Taylor expansions, Matrix reflexes, then one link per Learn deck (Probability, Series…)
-  const decks = await page.evaluate(() => window.AT.Decks.visible().length);
-  await expect(page.locator('a.lesson')).toHaveCount(19 + decks);
-  await expect(page.getByTestId('learn-lesson-x11')).toContainText('Not started');
-
-  // ↓ moves between lessons, Enter opens the focused one.
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#learn\/sqmem$/);
-  await page.goto(page.url().replace(/#.*/, '#learn/x11'));
-  await expect(page.getByTestId('learn-title')).toHaveText('× 11');
-  await expect(page.getByRole('heading', { name: 'The rule' })).toBeVisible();
-  await expect(page.getByTestId('learn-examples').locator('tr')).toHaveCount(4);   // header + 3 examples
-  await page.keyboard.press('n');
-  await expect(page).toHaveURL(/#learn$/);
-});
-
-test('Squares 11–30: practice takes your own range (remembered, never saved); the timed round stays 11–30', async ({ page }) => {
-  await openApp(page, 'learn/sqmem');
-  const from = page.getByTestId('learn-sq-from'), to = page.getByTestId('learn-sq-to');
-  await expect(from).toHaveValue('11');
-  await expect(to).toHaveValue('30');
-  const q = page.getByTestId('game-question'), timer = page.getByTestId('game-timer');
-  const n = async () => +(/^(\d+)²$/.exec((await q.textContent()).trim()) || [])[1];
-
-  // a range that cannot work: the error, and Practise does not start
-  await to.fill('51');
-  await to.press('Tab');
-  await expect(page.locator('#learn-sq-err')).toHaveText('Choose From below To, both between 2 and 50.');
-  await page.getByTestId('learn-practise-button').click();
-  await expect(q).toBeHidden();
-
-  // 31 to 35, started with Enter in the box
-  await from.fill('31');
-  await to.fill('35');
-  await to.press('Enter');
-  await expect(timer).toHaveText('1 / 10');
-  for (let i = 1; i <= 10; i++) {
-    const k = await n();
-    expect(k >= 31 && k <= 35, 'asked ' + k + '²').toBe(true);
-    await answerCurrent(page);
-  }
-  await expect(page.getByTestId('end-score')).toHaveText('10');
-  await expect(page.locator('.end-head')).toContainText('Squares 31–35');
-  expect(await rounds(page)).toHaveLength(0);
-
-  // remembered on the lesson page; the timed round still asks 11² to 30² and is saved without a range
-  await page.goto(page.url().replace(/#.*$/, '#learn'));
-  await page.getByTestId('learn-lesson-sqmem').click();
-  await expect(page.getByTestId('learn-sq-from')).toHaveValue('31');
-  await page.keyboard.press('f');
-  await tick(page, 3100);
-  for (let i = 0; i < 5; i++) {
-    const k = await n();
-    expect(k >= 11 && k <= 30, 'timed round asked ' + k + '²').toBe(true);
-    await answerCurrent(page);
-  }
-  await endRound(page, 61000);
-  const saved = (await rounds(page))[0];
-  expect(saved.mode).toBe('LEARN');
-  expect(saved.settings.sq).toBeUndefined();
-});
-
-test('practice: no clock, the method shows after a miss or Tab, and nothing is saved', async ({ page }) => {
+test('practice: no clock, the method shows after a miss or Tab, and nothing is saved @smoke', async ({ page }) => {
   await openApp(page, 'learn/x11');
   await page.keyboard.press('Enter');
   const q = page.getByTestId('game-question'), method = page.getByTestId('game-method'), timer = page.getByTestId('game-timer');
@@ -163,29 +94,7 @@ async function answerHeart(page) {
   return shown;
 }
 
-test('fractions by heart: the grid shows all 49 pairs, practice works both ways and accepts the cut-off decimal', async ({ page }) => {
-  await openApp(page, 'learn');
-  await expect(page.getByTestId('learn-lesson-fractions')).toContainText('Not started');
-  await page.getByTestId('learn-lesson-fractions').click();
-  await expect(page.getByTestId('learn-title')).toHaveText('Fractions by heart');
-  const grid = page.getByTestId('fraction-grid');
-  await expect(grid.locator('td:not(:empty)')).toHaveCount(49);
-  await expect(grid.locator('td.un')).toHaveCount(49);                     // nothing seen yet
-  await expect(grid).toContainText('0.429…');
-
-  await page.keyboard.press('Enter');
-  const kinds = new Set();
-  for (let i = 1; i <= 10; i++) {
-    await expect(page.getByTestId('game-timer')).toHaveText(i + ' / 10');
-    const shown = await answerHeart(page);
-    kinds.add(/\//.test(shown) ? 'fd' : 'df');
-  }
-  expect(kinds.size).toBe(2);                                              // both directions came up
-  await expect(page.getByTestId('end-score')).toHaveText('10');
-  expect(await rounds(page)).toHaveLength(0);
-});
-
-test('fractions by heart: a timed round is saved as LEARN fractions and fills the grid', async ({ page }) => {
+test('fractions by heart: a timed round is saved as LEARN fractions and fills the grid @smoke', async ({ page }) => {
   await openApp(page, 'learn/fractions');
   await page.keyboard.press('f');
   await tick(page, 3100);

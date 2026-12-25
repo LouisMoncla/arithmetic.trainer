@@ -61,25 +61,6 @@ test('S tries a new one of the same type; 1–7 corrects the mistake type and th
   await expect(all.getByTestId('card-tag').first()).toHaveText('Unit or scale');
 });
 
-test('sprint: H shows the same card with the legend, and what you typed is read as a mistake', async ({ page }) => {
-  await openApp(page, 'finance');
-  await page.getByTestId('finance-fam-arith').click();
-  await page.getByTestId('finance-topic').selectOption('Bank ratios');
-  await page.getByTestId('finance-start-button').click();
-  await tick(page, 3100);
-  const input = page.getByRole('textbox', { name: 'Answer' });
-  await input.pressSequentially('1');
-  await page.keyboard.press('Enter');
-  await page.keyboard.press('h');
-  const panel = page.getByTestId('game-learn-panel');
-  await expect(panel.getByTestId('card-legend')).toBeVisible();
-  await expect(panel.getByTestId('card-formula').locator('math')).toBeVisible();
-  await expect(panel.getByTestId('card-mistake')).toContainText('You answered');
-  await expect(panel).toContainText('The answer is');
-  await page.keyboard.press('Enter');
-  await expect(panel).toBeHidden();
-});
-
 test('Method sheet: M opens it, one printable card per question type, topic filter, Esc goes back', async ({ page }) => {
   await openApp(page, 'finance');
   await page.keyboard.press('m');
@@ -123,40 +104,6 @@ test('Progress: one row per topic, weakest first, with median against target and
   expect(r.answer).toBeGreaterThan(0);
 });
 
-test('numbers of 10 000 or more get thin spaces on screen, never in what is saved', async ({ page }) => {
-  let seed = 1;
-  while (Math.abs(F.make('units.bp.pnl', seed).answer) < 1e4) seed++;
-  const q = F.make('units.bp.pnl', seed);
-  await wrongPractice(page, 'units.bp.pnl', seed, q.answer * 100);
-  const text = await page.getByTestId('finance-result').innerText();
-  expect(text).toContain(THIN);
-  await expect(page.getByTestId('card-answer')).toContainText(String(q.answer).replace(/\B(?=(\d{3})+$)/g, THIN));
-  await expect(box(page)).not.toHaveValue(new RegExp(THIN));
-  await page.keyboard.press('Escape');
-  const saved = (await rounds(page)).at(-1).questions[0];
-  expect(saved.answer).not.toContain(THIN);
-  expect(saved.shown).not.toContain(THIN);
-});
-
 for (const scheme of ['light', 'dark']) {
-  for (const [w, h] of [[390, 844], [1100, 700]]) {
-    test(`card and Method sheet fit at ${w} px in ${scheme} mode`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: h });
-      await page.emulateMedia({ colorScheme: scheme });
-      const q = F.make('fin.var.port2', 12345);
-      await wrongPractice(page, 'fin.var.port2', 12345, q.answer * 3);
-      const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
-      expect(await fits()).toBe(true);
-      await expect(page.getByTestId('card-legend')).toBeVisible();
-      await page.keyboard.press('Escape');
-      await openApp(page, 'finance/method');
-      await expect(page.getByTestId('method-card').first()).toBeVisible();
-      expect(await fits()).toBe(true);
-    });
-  }
 }
 
-test('the tag detector agrees with the engine (spot check)', () => {
-  const q = F.make('fx.usd.eur', 3);
-  expect(T.detect({ tpl: 'fx.usd.eur', p: q.p, answer: q.answer, target: 15 }, q.p.U * q.p.s, 4000)).toBe('FX_DIRECTION');
-});

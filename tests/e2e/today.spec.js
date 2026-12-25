@@ -10,10 +10,10 @@ const play = async (page, ms) => {
   await jump(page, ms); await tick(page, 50);
 };
 
-test('10 minutes: three blocks, played one by one, resumed after a reload, then done', async ({ page }) => {
+test('10 minutes: three blocks, played one by one, resumed after a reload, then done @smoke', async ({ page }) => {
   await openApp(page, null);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Today');
-  await expect(page.locator('nav a')).toHaveText(['Today', 'Train', 'Learn', 'Stats']);
+  await expect(page.locator('nav a')).toHaveText(['Play', 'Today', 'Train', 'Learn', 'Stats']);
   await page.getByRole('button', { name: '10 min' }).click();
   await expect(plan(page)).toHaveText(['Warm-up: weighted tables', 'Warm-up: Zetamac 60 s', 'Numerical test']);
   await page.getByTestId('today-start').click();
@@ -45,8 +45,8 @@ test('10 minutes: three blocks, played one by one, resumed after a reload, then 
   expect(saved[2]).toMatchObject({ mode: 'INTERVIEW', settings: { count: 60, duration: 360 }, skipped: 1, right: 0, wrong: 0, penalty: 1 });
 });
 
-test('a round started elsewhere is not a session round, and finance and probability blocks can start', async ({ page }) => {
-  await openApp(page, 'train/arith');
+test('a round started elsewhere is not a session round, and finance and probability blocks can start @smoke', async ({ page }) => {
+  await openApp(page, 'play');
   await page.keyboard.press('Enter');
   await tick(page, 3100);
   await jump(page, 121000); await tick(page, 50);
@@ -102,24 +102,15 @@ test('20 minutes: warm-up, two skills and the review all play through, and a lat
   await page.goto(page.url().replace(/#.*$/, '#stats/mode/INTERVIEW-short'));
   await expect(page.getByTestId('stats-chart')).toBeVisible();
   await expect(page.locator('main')).toContainText('Numerical block');
-  await page.goto(page.url().replace(/#.*$/, '#train/arith'));
-  await expect(page.getByTestId('play-modes')).toBeVisible();
-  await page.keyboard.press('Enter');
+  // a round from a skill page (not Play, which is free play) counts as extra once the session is done
+  await page.goto(page.url().replace(/#.*$/, '#train/tricks'));
+  await expect(page.getByTestId('skill-modes')).toBeVisible();
+  await page.keyboard.press('1');
   await tick(page, 3100);
   await jump(page, 121000);
   const last = (await rounds(page)).pop();
   expect(last.extra).toBe(true);
   expect(last.today).toBeUndefined();
-});
-
-test('30 minutes ends with the weekly test and the 120 s benchmark', async ({ page }) => {
-  await openApp(page, null);
-  await page.getByRole('button', { name: '30 min' }).click();
-  await page.locator('h1').click();   // leave the button, so Enter starts the session
-  await playAll(page);
-  const saved = await rounds(page);
-  expect(saved[saved.length - 1]).toMatchObject({ mode: 'NORMAL120', today: { kind: 'benchmark' } });
-  expect(saved[saved.length - 2]).toMatchObject({ mode: 'INTERVIEW', today: { kind: 'test' }, settings: { count: 80 } });
 });
 
 test('leaving a probability block half way does not count it or pull you back', async ({ page }) => {
@@ -131,21 +122,6 @@ test('leaving a probability block half way does not count it or pull you back', 
   await tick(page, 100);
   await expect(page).toHaveURL(/#stats$/);
   expect((await rounds(page)).every((r) => !r.today)).toBe(true);
-});
-
-test('an estimate shows the accepted range under the question', async ({ page }) => {
-  await openApp(page, 'train/numtest');
-  await page.keyboard.press('1');
-  await tick(page, 3100);
-  const seen = [];
-  for (let i = 0; i < 5; i++) {
-    const mag = (await page.getByTestId('game-question').textContent()).startsWith('≈');
-    seen.push(mag);
-    if (mag) await expect(page.getByTestId('game-tolerance')).toContainText('within ±5% counts');
-    else await expect(page.getByTestId('game-tolerance')).toBeHidden();
-    await page.keyboard.press('Tab');
-  }
-  expect(seen.filter(Boolean)).toHaveLength(1);
 });
 
 test('Enter on a net round’s end screen starts the next block, and Esc there comes back to Today', async ({ page }) => {

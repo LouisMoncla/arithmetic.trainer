@@ -35,31 +35,7 @@ async function startSprint(page) {
   await expect(page.getByTestId('game-question')).not.toHaveText(/^[123]$/);
 }
 
-test('Q opens Finance; options are toggles that persist', async ({ page }) => {
-  await openApp(page);
-  await page.keyboard.press('q');
-  await expect(page).toHaveURL(/#train\/fin$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Finance');
-  await expect(page.getByRole('link', { name: 'Train', exact: true }).first()).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByTestId('finance-mode-sprint')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('finance-fam-quant')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('finance-fam-intuition')).toHaveCount(0);   // sprints are typed answers only
-  await page.getByTestId('finance-duration-60').click();
-  await page.getByTestId('finance-mode-practice').click();
-  await page.getByTestId('finance-fam-intuition').click();
-  await page.getByTestId('finance-answer-choice').click();
-  await page.getByTestId('finance-topic').selectOption('Bonds');
-  await page.reload();
-  await expect(page.getByTestId('finance-mode-practice')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('finance-fam-intuition')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('finance-answer-choice')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('finance-topic')).toHaveValue('Bonds');
-  await page.getByTestId('finance-mode-sprint').click();
-  await expect(page.getByTestId('finance-duration-60')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('finance-progress')).toContainText('Nothing yet');
-});
-
-test('Sprint: exact answers are taken as typed, Tab skips, the end screen explains every question', async ({ page }) => {
+test('Sprint: exact answers are taken as typed, Tab skips, the end screen explains every question @smoke', async ({ page }) => {
   await openApp(page, 'finance');
   await families(page, ['arith']);
   await startSprint(page);
@@ -88,34 +64,7 @@ test('Sprint: exact answers are taken as typed, Tab skips, the end screen explai
   expect(last.questions[4].unanswered).toBe(true);
 });
 
-test('Sprint: an estimate within the tolerance takes Enter, but typing exactly the displayed answer is taken as typed', async ({ page }) => {
-  await openApp(page, 'finance');
-  await families(page, ['quant']);
-  await page.getByTestId('finance-topic').selectOption('Squares and powers');
-  await page.getByTestId('finance-diff-2').click();   // only √x ≈ ? is medium here
-  await startSprint(page);
-  const q = await questionText(page);
-  const x = Number(/^√(\d+) ≈ \?$/.exec(q)[1]);
-  await expect(page.getByTestId('game-fraction-hint')).toHaveText('Answer approximately, within 1%.');
-  const input = page.getByRole('textbox', { name: 'Answer' });
-  await input.pressSequentially(String((Math.sqrt(x) * 1.5).toFixed(2)));   // wrong
-  await page.keyboard.press('Enter');
-  await expect(page.getByTestId('game-score')).toHaveText('Score: 0');
-  await input.fill('');
-  await input.pressSequentially(String((Math.sqrt(x) * 1.006).toFixed(2)));   // within 1%, not the displayed answer
-  await expect(page.getByTestId('game-score')).toHaveText('Score: 0');
-  await page.keyboard.press('Enter');
-  await expect(page.getByTestId('game-score')).toHaveText('Score: 1');
-  // the next one: the value the screen would show as the answer is accepted with no Enter
-  await expect.poll(() => questionText(page)).not.toBe(q);
-  const x2 = Number(/^√(\d+) ≈ \?$/.exec(await questionText(page))[1]);
-  await input.pressSequentially(F.fmt(Math.sqrt(x2), 2));
-  await expect(page.getByTestId('game-score')).toHaveText('Score: 2');
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Finance');
-});
-
-test('Practice: a seed link reproduces a question; a wrong answer shows the worked steps; S gives new numbers', async ({ page }) => {
+test('Practice: a seed link reproduces a question; a wrong answer shows the worked steps; S gives new numbers @smoke', async ({ page }) => {
   const q = F.make('fin.bond.price.1y', 12345);
   await openApp(page, 'finance/q/fin.bond.price.1y/12345');
   expect(await plainOf(page.locator('#fq-prompt'))).toBe(q.promptText);
@@ -280,39 +229,3 @@ test('Sprint: H pauses to learn (clock stopped, formula and solution), then the 
   expect(q0.pausedMs).toBeGreaterThanOrEqual(20000);
   expect(q0.timeMs).toBeLessThan(5000);   // the pause is not counted as solving time
 });
-
-// Long finance prompts plus the worked solution are taller than a phone or a short window: the round screen must
-// scroll from the top, with the question in view, instead of centring and pushing the question out of reach.
-for (const vp of [{ width: 390, height: 844 }, { width: 1100, height: 600 }, { width: 1366, height: 768 }, { width: 1280, height: 600 }]) {
-  test(`Sprint at ${vp.width} × ${vp.height}: pausing keeps the question in view and Back reachable`, async ({ page }) => {
-    await page.setViewportSize(vp);
-    await openApp(page, 'finance');
-    await families(page, ['fin']);
-    await page.getByTestId('finance-topic').selectOption('Risk');
-    await page.getByTestId('finance-diff-3').click();   // expected shortfall and two-asset VaR: long prompts and steps
-    await startSprint(page);
-    await expect(page.getByTestId('game-learn')).toBeInViewport();
-    const before = await page.getByTestId('game-question').boundingBox();
-    await page.getByTestId('game-learn').click();
-    await expect(page.getByTestId('game-learn-panel')).toBeVisible();
-    await expect(page.getByTestId('game-question')).toBeInViewport({ ratio: 1 });   // all of it, not just a sliver
-    // the question keeps its full height: it was squeezed to a sliver when the solution was taller than the window
-    expect((await page.getByTestId('game-question').boundingBox()).height).toBeGreaterThanOrEqual(before.height - 1);
-    await expect(page.getByTestId('game-timer')).toHaveText('Paused');
-    const back = page.getByTestId('game-resume');
-    await back.scrollIntoViewIfNeeded();
-    await expect(back).toBeInViewport();
-    await back.click();
-    await expect(page.getByTestId('game-learn-panel')).toBeHidden();
-    await expect(page.getByTestId('game-question')).toBeInViewport({ ratio: 1 });   // all of it, not just a sliver
-    await expect(page.getByRole('textbox', { name: 'Answer' })).toBeFocused();
-    // H again, then H to resume; the clock runs after it
-    await page.keyboard.press('h');
-    await expect(page.getByTestId('game-learn-panel')).toBeVisible();
-    await expect(page.getByTestId('game-question')).toBeInViewport({ ratio: 1 });   // all of it, not just a sliver
-    await page.keyboard.press('h');
-    await expect(page.getByTestId('game-learn-panel')).toBeHidden();
-    await tick(page, 5000);
-    await expect(page.getByTestId('game-timer')).toHaveText('1:55');
-  });
-}

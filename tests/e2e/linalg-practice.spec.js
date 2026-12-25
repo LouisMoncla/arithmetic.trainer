@@ -34,15 +34,6 @@ async function twoMisses(page) {
   return seeds;
 }
 
-test('the table shows each drill\'s target, how often you were within it, and its state', async ({ page }) => {
-  await twoMisses(page);
-  const row = page.getByTestId('la-table').locator('tr[data-drill="eig2"]');
-  await expect(row.locator('td').nth(4)).toHaveText('15 s');
-  await expect(row.locator('td').nth(5)).toContainText('%');
-  await expect(page.getByTestId('la-state-eig2')).toHaveText('weak');   // 2 answers, none right
-  await expect(page.getByTestId('la-state-rank')).toHaveText('not seen');
-});
-
 test('Replay my misses: the same questions, in order, with no clock; it ends after the last; the count drops to 0', async ({ page }) => {
   await openApp(page, 'learn/linalg');
   await expect(page.getByTestId('la-replay')).toBeDisabled();

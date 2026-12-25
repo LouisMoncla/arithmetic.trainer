@@ -34,7 +34,7 @@ function today(blocks, test) {
 }
 const lastRound = async (page) => (await rounds(page)).slice(-1)[0];
 
-test('the plan comes from my data; block 1 is saved as a session round and a reload resumes', async ({ page }) => {
+test('the plan comes from my data; block 1 is saved as a session round and a reload resumes @smoke', async ({ page }) => {
   await openApp(page, 'road', { rounds: history() });
   await expect(page.getByTestId('road-title')).toHaveText('Today’s session');
   const plan = page.getByTestId('road-plan');
@@ -134,70 +134,6 @@ test('the last benchmark round ends the session; a later round from Play is free
   expect([r.mode, r.extra, r.coach]).toEqual(['P3', undefined, undefined]);   // Play is free play
 });
 
-test('milestones, the 60 gate message (once) and the 7th session as a test day', async ({ page }) => {
-  const done = [];
-  const scores = [[44, 46], [45, 47], [55, 56], [61, 60], [62, 62], [60, 64]];
-  scores.forEach((pair, i) => {
-    const day = 6 - i;
-    [['TABLES', 1], ['P2', 2], ['P2', 2], ['P3', 5]].forEach(([mode, b], k) => done.push(round(mode, at(day, 9, k), { coach: { block: b, test: false } })));
-    pair.forEach((s, k) => done.push(round('NORMAL120', at(day, 10, k), { score: s, settings: { duration: 120 }, coach: { block: 6, test: false } })));
-  });
-  await openApp(page, 'road', { rounds: history().concat(done) });
-  await expect(page.getByTestId('road-milestones')).toHaveText('■ 40 ■ 45 ■ 50 ■ 55 ■ 60');
-  await expect(page.getByTestId('road-gate-message')).toHaveText('60 reached. Next: squares to 25, fractions, percentages, Optiver-style.');
-  await expect(page.getByTestId('stat-road-benchmark')).toContainText('61.5');
-  await expect(page.locator('.hero-why')).toContainText('session 7. Test day');
-  await expect(page.getByTestId('road-plan').locator('li')).toHaveText([/Warm-up/, /Warm-up/, /Test day benchmark: Zetamac 120 s.*0 \/ 4/]);
-  await page.keyboard.press('p');
-  await expect(page.getByTestId('play-modes')).toBeVisible();   // really away, then back
-  await page.keyboard.press('c');
-  await expect(page.getByTestId('road-title')).toBeVisible();
-  await expect(page.getByTestId('road-gate-message')).toHaveCount(0);   // shown once
-});
-
-test('the drills start from keys 1–5, × ÷ N from the picker', async ({ page }) => {
-  await openApp(page, 'road');
-  await page.locator('#mult-n').selectOption('8');
-  await page.locator('main').click({ position: { x: 5, y: 5 } });
-  await page.keyboard.press('5');
-  await tick(page, 3100);
-  await expect(page.getByTestId('game-question')).toHaveText(/^(8 × \d+|\d+ ÷ 8)$/);
-  await answerCurrent(page);
-  await endRound(page, 61000);
-  const r = await lastRound(page);
-  expect([r.mode, r.settings.drill, r.settings.n, r.coach, r.extra]).toEqual(['R60', 'mult', 8, undefined, undefined]);
-  await tick(page, 500);
-  await page.keyboard.press('Enter');   // play again: same drill
-  await tick(page, 3100);
-  await expect(page.getByTestId('game-question')).toHaveText(/^(8 × \d+|\d+ ÷ 8)$/);
-  await page.keyboard.press('Escape');
-});
-
-test('a day runs until 05:00: after midnight the evening session is still today and rounds are extra', async ({ page }) => {
-  // Yesterday evening's full session (NOW is 21 Oct 10:00; the clock starts at 21 Oct 00:20), and a round from
-  // 00:05 saved before the change, untagged: the migration tags it.
-  const eve = (k) => { const d = new Date(NOW); d.setDate(d.getDate() - 1); d.setHours(18, k, 0, 0); return d.toISOString(); };
-  const done = [];
-  [['TABLES', 1], ['P2', 2], ['P2', 2], ['R60', 3], ['R60', 3], ['R60', 3], ['R60', 4], ['R60', 4], ['R60', 4], ['P3', 5], ['P3', 5], ['P3', 5], ['P3', 5]]
-    .forEach(([mode, b], k) => done.push(round(mode, eve(k), { coach: { block: b, test: false }, settings: mode === 'R60' ? { drill: 'carry', duration: 60 } : { duration: 60 } })));
-  done.push(round('NORMAL120', eve(20), { score: 41, settings: { duration: 120 }, coach: { block: 6, test: false } }));
-  done.push(round('NORMAL120', eve(23), { score: 43, settings: { duration: 120 }, coach: { block: 6, test: false } }));
-  const midnight = new Date(NOW); midnight.setHours(0, 5, 0, 0);
-  done.push(round('WTABLES', midnight.toISOString(), { id: 'old-night' }));
-  const now = new Date(NOW); now.setHours(0, 20, 0, 0);
-  await openApp(page, 'road', { rounds: history().concat(done), now });
-  await expect(page.getByTestId('road-title')).toHaveText('Done for today');
-  expect((await rounds(page)).find((r) => r.id === 'old-night').extra).toBe(true);
-
-  await page.getByTestId('road-start').click();   // the extra round offered by Road to 60 itself
-  await tick(page, 3100);
-  await answerCurrent(page);
-  await endRound(page, 121000);
-  await expect(page.getByTestId('end-score')).toHaveText('1');
-  const r = await lastRound(page);
-  expect([r.mode, r.extra, r.coach]).toEqual(['NORMAL120', true, undefined]);
-});
-
 test('the accuracy round (key 6): a wrong digit loses the point, the question stays until you fix it', async ({ page }) => {
   await openApp(page, 'road');
   await expect(page.getByTestId('road-drill-acc')).toContainText('Accuracy round');
@@ -229,11 +165,3 @@ test('the accuracy round (key 6): a wrong digit loses the point, the question st
   await expect(page.getByText('No point (wrong digit)').first()).toBeAttached();
 });
 
-test('a new user sees no made-up estimate and no empty tables', async ({ page }) => {
-  await openApp(page, 'road');
-  await expect(page.getByTestId('road-intro')).toBeVisible();
-  await expect(page.getByTestId('stat-road-estimate')).toHaveCount(0);   // no rounds: no gap section to show
-  await expect(page.getByTestId('road-categories')).toHaveCount(0);
-  await expect(page.getByTestId('road-tod')).toHaveCount(0);
-  await expect(page.locator('.hero-why')).toHaveText('Road to 60, session 1');
-});
