@@ -113,7 +113,8 @@ FULL=1 npm test        # every random seed (PowerShell: $env:FULL=1; npm test)
 
 **When to run what**
 - After each change: `npm test` and `npm run test:smoke`.
-- Once before a merge: `FULL=1 npm test` and `npm run test:e2e`. Once, not three times.
+- **Before every merge**: the unit tests once with all seeds (`FULL=1 npm test`) and the full browser suite once
+  (`npm run test:e2e`). Once each, not three times.
 - Repeat runs only for a test that just failed or was just changed.
 
 **What gets a test**

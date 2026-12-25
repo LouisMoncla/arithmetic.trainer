@@ -83,7 +83,11 @@ const playAll = async (page) => {
     await tick(page, 3100);
     await page.keyboard.press('Tab');
     await jump(page, 481000); await tick(page, 500);
-    if (await page.getByRole('button', { name: /Continue the session/ }).count()) await page.keyboard.press('Enter');
+    if (await page.getByRole('button', { name: /Continue the session/ }).count()) {
+      await page.keyboard.press('Enter');
+      // a probability sprint is on another page and starts a moment later: wait for it, or for the summary
+      await expect.poll(async () => (await running(page)) || (await page.getByTestId('today-summary').count()) > 0).toBe(true);
+    }
   }
   throw new Error('the session never finished');
 };
