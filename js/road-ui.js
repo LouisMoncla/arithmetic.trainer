@@ -156,7 +156,7 @@
       '60 or more is a strong score.</p>' +
       '<p>Each day, press Enter for today’s session: a warm-up, two focus drills, Zetamac 60 s rounds and two benchmark rounds, about 20 minutes. ' +
       'Answers go in as soon as they are right, no Enter. Every answer is timed, and from your times the coach picks what to drill next.</p>' +
-      '<p>Want a single round instead? Every mode is in <a href="#train/arith">Arithmetic</a>.</p></div>'));
+      '<p>Want a single round instead? Every mode is in <a href="#play">Play</a>.</p></div>'));
 
     // Gap to 60.
     var done = prog.sessions, real = done.slice(-3).map(function (s) { return s.avg; });

@@ -211,7 +211,7 @@ test('leaving mid-session saves it, and Learn lists it with its count; Stats nam
   await openApp(page, 'learn/linalg');
   await page.keyboard.press('Enter');
   await solve(page, await current(page));
-  await page.keyboard.press('p');   // leave for Play: the session is saved on the way out
+  await page.keyboard.press('r');   // leave for Train: the session is saved on the way out
   await expect(page.getByTestId('train-cards')).toBeVisible();
   expect((await rounds(page)).filter((x) => x.mode === 'LEARN')).toHaveLength(1);
   await page.keyboard.press('n');

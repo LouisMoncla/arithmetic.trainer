@@ -103,7 +103,7 @@ test('Focus A is a × ÷ mix of the worst multipliers with the method after 5 s;
   await page.keyboard.press('Escape');
 });
 
-test('the last benchmark round ends the session; later rounds are extra and get no hints', async ({ page }) => {
+test('the last benchmark round ends the session; a later round from Play is free and gets no hints', async ({ page }) => {
   test.setTimeout(90000);
   await openApp(page, 'road', { rounds: history().concat(today({ 1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 1 })) });
   await page.keyboard.press('Enter');
@@ -121,10 +121,6 @@ test('the last benchmark round ends the session; later rounds are extra and get 
 
   // A Speed round from Play: no method line, saved as extra
   await page.keyboard.press('p');
-  await expect(page).toHaveURL(/#train$/);
-  // The hash changes at once but Play draws on hashchange; a key before that would start Road drill 3.
-  await expect(page.getByTestId('train-cards')).toBeVisible();
-  await page.keyboard.press('1');
   await expect(page.getByTestId('play-modes')).toBeVisible();
   await page.keyboard.press('ArrowLeft');   // Zetamac, 60 s
   await page.keyboard.press('Enter');
@@ -135,7 +131,7 @@ test('the last benchmark round ends the session; later rounds are extra and get 
   await endRound(page, 61000);
   await expect(page.getByTestId('end-score')).toHaveText('1');
   const r = await lastRound(page);
-  expect([r.mode, r.extra, r.coach]).toEqual(['P3', true, undefined]);
+  expect([r.mode, r.extra, r.coach]).toEqual(['P3', undefined, undefined]);   // Play is free play
 });
 
 test('milestones, the 60 gate message (once) and the 7th session as a test day', async ({ page }) => {
@@ -153,7 +149,7 @@ test('milestones, the 60 gate message (once) and the 7th session as a test day',
   await expect(page.locator('.hero-why')).toContainText('session 7. Test day');
   await expect(page.getByTestId('road-plan').locator('li')).toHaveText([/Warm-up/, /Warm-up/, /Test day benchmark: Zetamac 120 s.*0 \/ 4/]);
   await page.keyboard.press('p');
-  await expect(page.getByTestId('train-cards')).toBeVisible();   // really away, then back
+  await expect(page.getByTestId('play-modes')).toBeVisible();   // really away, then back
   await page.keyboard.press('c');
   await expect(page.getByTestId('road-title')).toBeVisible();
   await expect(page.getByTestId('road-gate-message')).toHaveCount(0);   // shown once
@@ -193,18 +189,13 @@ test('a day runs until 05:00: after midnight the evening session is still today 
   await expect(page.getByTestId('road-title')).toHaveText('Done for today');
   expect((await rounds(page)).find((r) => r.id === 'old-night').extra).toBe(true);
 
-  await page.keyboard.press('p');
-  await expect(page.getByTestId('train-cards')).toBeVisible();   // Play draws on hashchange
-  await page.keyboard.press('1');
-  await expect(page.getByTestId('play-modes')).toBeVisible();
-  await page.keyboard.press('ArrowLeft');   // Zetamac, 60 s
-  await page.keyboard.press('Enter');
+  await page.getByTestId('road-start').click();   // the extra round offered by Road to 60 itself
   await tick(page, 3100);
   await answerCurrent(page);
-  await endRound(page, 61000);
+  await endRound(page, 121000);
   await expect(page.getByTestId('end-score')).toHaveText('1');
   const r = await lastRound(page);
-  expect([r.mode, r.extra, r.coach]).toEqual(['P3', true, undefined]);
+  expect([r.mode, r.extra, r.coach]).toEqual(['NORMAL120', true, undefined]);
 });
 
 test('the accuracy round (key 6): a wrong digit loses the point, the question stays until you fix it', async ({ page }) => {

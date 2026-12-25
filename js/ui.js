@@ -123,8 +123,9 @@
 
   // The first page: the bare URL, unknown hashes and the logo go here.
   var HOME = 'today';
+  var drawn = null;   // the hash of the page on screen: the address changes before `hashchange` redraws it
   // The top bar, in order: [screen, label, key]. Add, remove or reorder a tab here only.
-  var TABS = [['today', 'Today', 'T'], ['train', 'Train', 'P'], ['learn', 'Learn', 'L'], ['stats', 'Stats', 'S']];
+  var TABS = [['play', 'Play', 'P'], ['today', 'Today', 'T'], ['train', 'Train', 'R'], ['learn', 'Learn', 'L'], ['stats', 'Stats', 'S']];
   function drawTabs() {
     document.querySelector('nav[aria-label="Main"]').innerHTML = TABS.map(function (t) {
       return '<a href="#' + t[0] + '" title="' + t[1] + ' (' + t[2] + ')">' + t[1] + '</a>';
@@ -135,8 +136,8 @@
   var SCREENS = {};   // filled by each screen file through addScreen
   // Old links keep working: these hash prefixes moved (Session became Day, inside Stats).
   // Stats was three sections (Today, Progress, Log); their links land on the one page, #log on the zetamac form.
-  // Play, Road to 60, Finance and Matrices live inside Train now.
-  var MOVED = { play: 'train/arith', road: 'train/arith/road', finance: 'train/fin', matrices: 'train/tricks/matrices', session: 'stats/day', progress: 'stats', log: 'stats/add', 'stats/session': 'stats/day', 'stats/review': 'stats/facts', review: 'stats/facts', drill: 'stats/facts',
+  // Road to 60, Finance and Matrices live inside Train now.
+  var MOVED = { road: 'train/arith/road', finance: 'train/fin', matrices: 'train/tricks/matrices', session: 'stats/day', progress: 'stats', log: 'stats/add', 'stats/session': 'stats/day', 'stats/review': 'stats/facts', review: 'stats/facts', drill: 'stats/facts',
     'stats/progress': 'stats', 'stats/log': 'stats/add' };
 
   function canonical(hash) {
@@ -151,7 +152,7 @@
     if (location.hash === h) route(); else location.hash = h;
   }
   // Update the hash for in-page state without re-rendering or scrolling.
-  function setHash(name, arg) { history.replaceState(null, '', '#' + canonical(name + (arg ? '/' + arg : ''))); }
+  function setHash(name, arg) { history.replaceState(null, '', '#' + canonical(name + (arg ? '/' + arg : ''))); drawn = location.hash; }
 
   function route() {
     if (Game.active) return;
@@ -159,6 +160,7 @@
     var tip = document.querySelector('.chart-tip'); if (tip) tip.hidden = true;
     var hash = location.hash.slice(1), moved = canonical(hash);
     if (moved !== hash) history.replaceState(null, '', '#' + moved);
+    drawn = location.hash;
     var parts = moved.split('/'), name = parts[0] || HOME;
     if (!SCREENS[name]) name = HOME;
     if (expected && name !== expected.screen) expected = null;   // wandered off: the next round is not a session round
@@ -167,7 +169,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('nav a, #settings-link'), function (a) {
       if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    if (name === 'train') ui.sel = null; // fresh default selection each visit
+    if (name === 'play') ui.sel = null; // fresh default selection each visit
     if (name === 'learn') ui.lesson = parts[1] || null;
     ui.parts = parts;
     if (name === 'stats') statsRoute(parts);
@@ -184,6 +186,8 @@
   function onKey(e) {
     // defaultPrevented: a control already used the key (arrows on a focused chart must not also switch days).
     if (Game.active || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    // A quick second key (Esc, Esc) must reach the page the address already names, not the one still drawn.
+    if (location.hash !== drawn) route();
     var t = e.target, tag = t.tagName, type = (t.type || '').toLowerCase();
     if (!document.getElementById('help').hidden) {
       if (e.key === 'Escape' || e.key === '?') { e.preventDefault(); setHelp(false); }
@@ -196,7 +200,7 @@
     if (kit.screenKeys && kit.screenKeys(e) === true) { e.preventDefault(); return; }
     // E opens Stats on today (G and L opened Stats sections that are gone).
     // C, Q, N, A and X are the keys of the older layout: they still go to the same content.
-    var map = { x: ['train', 'tricks/matrices'], r: ['stats', 'facts'], c: ['train', 'arith/road'], q: ['train', 'fin'], n: ['learn'], a: ['stats'], ',': ['settings'] };
+    var map = { x: ['train', 'tricks/matrices'], c: ['train', 'arith/road'], q: ['train', 'fin'], n: ['learn'], a: ['stats'], ',': ['settings'] };
     TABS.forEach(function (t) { map[t[2].toLowerCase()] = [t[0]]; });
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (map[k]) { e.preventDefault(); go(map[k][0], map[k][1]); }
@@ -260,7 +264,7 @@
     document.getElementById('help-close').addEventListener('click', function () { setHelp(false); });
     // Skip link: focus the content without touching the hash router.
     document.getElementById('skip-link').addEventListener('click', function (e) { e.preventDefault(); main.focus(); });
-    window.addEventListener('hashchange', route);
+    window.addEventListener('hashchange', function () { if (location.hash !== drawn) route(); });
     document.addEventListener('keydown', onKey);
     route();
     if (AT.Sync) {
@@ -298,7 +302,9 @@
   function takeContinue() { var c = continuing; continuing = false; return c; }
   function expectRound(tag, screen) { expected = tag ? { tag: tag, screen: screen } : null; }
   // Every finished round goes through here (then save()).
-  function addRound(round) {
+  // `free` marks a round started on Play: it is never Today's, and never "extra".
+  function addRound(round, free) {
+    if (free) { expected = null; continuing = false; data.rounds.push(round); return; }
     var tag = expected ? expected.tag : null;
     expected = null;
     AT.Today.stamp(round, data.rounds, tag);

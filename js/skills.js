@@ -18,10 +18,7 @@
 
   var SKILLS = [
     { id: 'arith', name: 'Arithmetic', blurb: 'Zetamac, tables and Road to 60.', interviewWhy: 'Online assessments open with timed arithmetic.', status: 'live', modes: [
-      { id: 'zetamac', label: 'Zetamac', desc: '60 s or 120 s, all four operations', kind: 'practice', scoring: 'auto', route: 'train/arith' },
-      { id: 'tables', label: 'Tables', desc: 'Weighted or not', kind: 'practice', scoring: 'auto', route: 'train/arith' },
-      { id: 'foundations', label: 'Foundations', desc: '× and ÷, one number up to 100', kind: 'practice', scoring: 'auto', launch: 'P2' },
-      { id: 'custom', label: 'Custom', desc: 'Your own operations and ranges', kind: 'practice', scoring: 'auto', route: 'train/arith' },
+      { id: 'play', label: 'Free play', desc: 'Zetamac, Tables, Foundations, Interview sim, Custom', kind: 'practice', scoring: 'auto', route: 'play' },
       { id: 'road', label: 'Road to 60', desc: 'A planned session towards 60 on 120 s', kind: 'practice', scoring: 'auto', route: 'train/arith/road' }] },
     { id: 'numtest', name: 'Numerical test', blurb: 'Decimals, fractions, percentages and estimates, with penalties.', interviewWhy: 'Trading firms score wrong answers against you.', status: 'live', modes: [
       { id: 'sim', label: 'Interview sim', desc: '80 questions in 8 minutes, penalty for a wrong answer', kind: 'test', scoring: 'net', launch: 'INTERVIEW' }] },

@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { NOW, openApp, tick, startSelected, answerCurrent, dayKey, endRound, jump, statsLevel } = require('./helpers');
 
-test('the site is 103 and has four tabs; Train shows four skills live, three coming, Settings behind the gear', async ({ page }) => {
+test('the site is 103 and has five tabs; Train shows four skills live, three coming, Settings behind the gear', async ({ page }) => {
   await openApp(page, 'train');
   await expect(page).toHaveTitle('103 Mental Math');
   await expect(page.locator('.brand')).toHaveText('103');
@@ -11,7 +11,7 @@ test('the site is 103 and has four tabs; Train shows four skills live, three com
   await expect(page.locator('.brand')).toHaveAttribute('aria-label', 'There is a unique 103, home');
   expect(await page.locator('.brand-num').evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBe(30);   // the name, bigger than the tabs
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Train');
-  await expect(page.locator('nav a')).toHaveText(['Today', 'Train', 'Learn', 'Stats']);
+  await expect(page.locator('nav a')).toHaveText(['Play', 'Today', 'Train', 'Learn', 'Stats']);
   await expect(page.locator('.card h2')).toHaveCount(8);
   await expect(page.locator('.card.soon')).toHaveCount(3);
   await expect(page.getByTestId('train-card-numtest')).toContainText('Not enough data (0 of 3 rounds)');
@@ -25,13 +25,13 @@ test('the site is 103 and has four tabs; Train shows four skills live, three com
 
 test('old links and keys land inside Train', async ({ page }) => {
   await openApp(page, null);
-  for (const [from, to] of [['play', 'train/arith'], ['road', 'train/arith/road'], ['finance', 'train/fin'], ['finance/practice', 'train/fin/practice'],
+  for (const [from, to] of [['road', 'train/arith/road'], ['finance', 'train/fin'], ['finance/practice', 'train/fin/practice'],
     ['finance/method', 'train/fin/method'], ['matrices', 'train/tricks/matrices']]) {
     await page.goto(page.url().replace(/#.*$/, '') + '#' + from);
     await expect(page).toHaveURL(new RegExp('#' + to + '$'));
     await expect(page.getByRole('link', { name: 'Train', exact: true }).first()).toHaveAttribute('aria-current', 'page');
   }
-  for (const [key, to] of [['c', 'train/arith/road'], ['q', 'train/fin'], ['x', 'train/tricks/matrices'], ['n', 'learn'], ['a', 'stats'], ['s', 'stats'], ['l', 'learn'], ['p', 'train'], ['t', 'today']]) {
+  for (const [key, to] of [['c', 'train/arith/road'], ['q', 'train/fin'], ['x', 'train/tricks/matrices'], ['n', 'learn'], ['a', 'stats'], ['s', 'stats'], ['l', 'learn'], ['p', 'play'], ['r', 'train'], ['t', 'today']]) {
     await page.goto(page.url().replace(/#.*$/, '') + '#train');
     await page.keyboard.press(key);
     await expect(page, key).toHaveURL(new RegExp('#' + to + '$'));
@@ -40,7 +40,7 @@ test('old links and keys land inside Train', async ({ page }) => {
 
 test('play: only the modes, no recommendation; number keys and arrows choose, Enter starts', async ({ page }) => {
   await openApp(page);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Arithmetic');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Play');
   await expect(page.locator('.mode .tag:not(:empty)')).toHaveCount(0);
   await expect(page.getByText(/Warm up first|Recommended|Step 1/)).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Zetamac/, pressed: true })).toBeVisible();   // row 1 selected
@@ -58,15 +58,20 @@ test('play: only the modes, no recommendation; number keys and arrows choose, En
   await page.keyboard.press('Escape');
 });
 
-test('arithmetic: five rows; a click starts a mode, the last opens Road to 60', async ({ page }) => {
+test('play: five rows; a click starts a mode; Arithmetic links here and to Road to 60', async ({ page }) => {
   await openApp(page);
   const rows = page.locator('[data-testid="play-modes"] .mode');
-  await expect(rows.locator('.nm')).toHaveText(['Zetamac', 'Tables', 'Foundations', 'Custom', 'Road to 60']);
+  await expect(rows.locator('.nm')).toHaveText(['Zetamac', 'Tables', 'Foundations', 'Interview sim', 'Custom']);
   await page.locator('.mode[data-mode="P2"]').click();
   await tick(page, 3100);
   await expect(page.getByTestId('game-question')).not.toHaveText(/^[123]$/);
   await page.keyboard.press('Escape');
-  await page.locator('.mode[data-mode="ROAD"]').click();
+  await page.keyboard.press('r');
+  await page.goto(page.url().replace(/#.*$/, '#train/arith'));
+  await expect(page.getByTestId('skill-modes').locator('.nm')).toHaveText(['Free play', 'Road to 60']);
+  await page.getByRole('button', { name: /Free play/ }).click();
+  await expect(page).toHaveURL(/#play$/);
+  await page.getByRole('link', { name: 'Road to 60' }).click();
   await expect(page).toHaveURL(/#train\/arith\/road$/);
   await expect(page.getByTestId('road-title')).toHaveText('Today’s session');
 });
@@ -165,8 +170,6 @@ test('stats: a day link (old session link too), A from the end screen, and arrow
 
   // Play one Interview-ready round today, then A on the end screen opens today in that mode.
   await page.keyboard.press('p');
-  await expect(page.getByTestId('train-cards')).toBeVisible();
-  await page.keyboard.press('1');
   await expect(page.getByTestId('play-modes')).toBeVisible();
   await startSelected(page);
   await answerCurrent(page);
@@ -254,7 +257,7 @@ test('stats: old links and keys land on the right level', async ({ page }) => {
   await page.goto(page.url().replace(/#.*$/, '#stats/NORMAL120'));   // the old one-mode link
   await expect(page).toHaveURL(/#stats\/mode\/NORMAL120$/);
 
-  await page.keyboard.press('p');
+  await page.keyboard.press('r');
   await expect(page.getByTestId('train-cards')).toBeVisible();
   await page.keyboard.press('e');
   await expect(page).toHaveURL(/#stats\/day\/\d{4}-\d{2}-\d{2}$/);
@@ -264,11 +267,8 @@ test('stats: old links and keys land on the right level', async ({ page }) => {
   await page.goto(page.url().replace(/#.*$/, '#stats/review/div'));
   await expect(page).toHaveURL(/#stats\/facts\/div$/);
   await expect(page.getByRole('button', { name: 'Division', pressed: true })).toBeVisible();
-  await page.keyboard.press('p');
-  await expect(page).toHaveURL(/#train$/);
   await page.keyboard.press('r');
-  await expect(page).toHaveURL(/#stats\/facts$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Facts' })).toBeVisible();
+  await expect(page).toHaveURL(/#train$/);
 });
 
 test('settings: Copy report for Claude is in Backup', async ({ page }) => {
@@ -289,7 +289,7 @@ test('phone width: every tab is on screen, the nav does not scroll sideways', as
   await openApp(page);
   const nav = page.getByRole('navigation', { name: 'Main' });
   await expect(page.getByRole('link', { name: 'Settings' })).toBeInViewport({ ratio: 1 });
-  for (const name of ['Today', 'Train', 'Learn', 'Stats']) {
+  for (const name of ['Play', 'Today', 'Train', 'Learn', 'Stats']) {
     await expect(nav.getByRole('link', { name })).toBeInViewport({ ratio: 1 });
   }
 });

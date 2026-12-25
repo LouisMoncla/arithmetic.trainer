@@ -2,9 +2,12 @@
 
 The app is built around interview skills (owner's spec "interview hub", 2026-12-25). Zetamac is the warm-up and the weekly benchmark.
 
-- **Tabs** (`TABS` in ui.js): Today `T` (first page), Train `P`, Learn `L`, Stats `S`. Theme is `I`, Settings `,`. `C Q N A X R E`
-  still work. Old hashes redirect (`MOVED`): `#play` → `#train/arith`, `#road` → `#train/arith/road`, `#finance…` → `#train/fin…`,
-  `#matrices` → `#train/tricks/matrices`. `go` and `setHash` rewrite them too.
+- **Tabs** (`TABS` in ui.js): Play `P`, Today `T` (first page), Train `R`, Learn `L`, Stats `S`. Theme is `I`, Settings `,`.
+  `C Q N A X E` still work. Old hashes redirect (`MOVED`): `#road` → `#train/arith/road`, `#finance…` → `#train/fin…`,
+  `#matrices` → `#train/tricks/matrices`, `#review…` → `#stats/facts…`. `go` and `setHash` rewrite them too.
+- **Play** (`#play`, js/play-ui.js) is free play: `baseOpts` marks a round started there, and `K.addRound(round, true)` saves
+  it with no Today tag and no `extra`. It counts in Stats and readiness as usual. Train › Arithmetic holds Road to 60 and a
+  link to Play.
 - **Registry** (`js/skills.js`, pure): `SKILLS` (status `live` or `soon`; each mode has `launch` = a startMode id, or `route`),
   `TARGETS`, `skillOf(round)` (null for study rounds: Taylor, linear algebra, other decks) and `readiness(rounds, id, today)`.
 - **Readiness** 0–100, null below 3 rounds. Arithmetic: last 10 `NORMAL120` rounds against 60, any age. Numerical test: 60% accuracy +

@@ -23,8 +23,8 @@
     { key: 'weighted', label: 'Tables', desc: '× and ÷ up to 12 × 12', name: 'Tables weighting',
       choices: [{ v: false, label: 'Not weighted', id: 'TABLES' }, { v: true, label: 'Weighted', id: 'WTABLES', desc: 'Your slow facts more often' }] },
     { key: 'P2', label: 'Foundations', desc: '× and ÷, one number up to 100' },
-    { key: 'CUSTOM', label: 'Custom', desc: 'Your own operations and ranges' },
-    { key: 'ROAD', label: 'Road to 60', desc: 'A planned session towards 60 on 120 s', to: 'arith/road' }
+    { key: 'INTERVIEW', label: 'Interview sim', desc: '80 questions in 8 minutes' },
+    { key: 'CUSTOM', label: 'Custom', desc: 'Your own operations and ranges' }
   ];
   function chosen(row) {
     var v = data.settings.play && data.settings.play[row.key];
@@ -39,12 +39,14 @@
 
   // `tag` marks a Road to 60 session round ({ block, test }); any other round finished once today's session is done is extra.
   function baseOpts(mode, settings, onEnd, tag) {
+    // Decided when the round starts, so "Play again" and "Drill these slow questions" from Play count as free play too.
+    var free = !tag && location.hash.split('/')[0] === '#play';
     return {
       mode: mode, settings: settings, duration: settings.duration, countdown: data.settings.countdown,
       onEnd: function (round) {
         if (tag) round.coach = tag;
-        else if (CO.isExtraNow(data.rounds, S.dayKey(round.startedAt))) round.extra = true;
-        K.addRound(round); save(); onEnd(round);
+        else if (!free && CO.isExtraNow(data.rounds, S.dayKey(round.startedAt))) round.extra = true;
+        K.addRound(round, free); save(); onEnd(round);
       },
       onAbort: function () { route(); }
     };
@@ -118,7 +120,6 @@
   }
 
   function startMode(id) {
-    if (id === 'ROAD') { K.go('train', 'arith/road'); return; }
     if (id === 'INTERVIEW') playInterview();
     else if (id === 'CUSTOM') submitCustom();
     else if (id === 'WTABLES') playWeightedTables();
@@ -134,7 +135,7 @@
     var today = todayKey();
     // Play is the list of modes, nothing recommended; Road to 60 is where the day is planned.
     if (!ROWS.some(function (r) { return r.key === ui.sel; })) ui.sel = ROWS[0].key;
-    var h = [pageHead('Arithmetic', '<a href="#train">← Train</a> <kbd>Esc</kbd>')];
+    var h = [pageHead('Play', 'One round of any mode. For a plan, use <a href="#train/arith/road">Road to 60</a>.')];
 
     // Notices: step completion (once), fatigue, backup reminder.
     var notes = [];
@@ -187,7 +188,6 @@
     if (ui.sel === 'CUSTOM') bindCustom();
 
     K.screenKeys = function (e) {
-      if (e.key === 'Escape') { K.go('train'); return true; }
       var keys = ROWS.map(function (r) { return r.key; }), i = keys.indexOf(ui.sel), row = ROWS[i];
       if (/^[1-9]$/.test(e.key) && ROWS[+e.key - 1]) { ui.sel = keys[+e.key - 1]; renderPlay(); return true; }
       if (e.key === 'ArrowDown') { ui.sel = keys[(i + 1) % keys.length]; renderPlay(); return true; }

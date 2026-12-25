@@ -202,7 +202,7 @@ test('Leaving mid-session saves it; progress, weak spots and Log show finance ro
   await box(page).fill('1');
   await box(page).press('Enter');
   await expect(page.getByTestId('finance-result')).toContainText('Not quite.');
-  await page.keyboard.press('p');   // leave for Play: the session is saved on the way out
+  await page.keyboard.press('r');   // leave for Train: the session is saved on the way out
   await expect(page).toHaveURL(/#train$/);
   // The hash changes at once; the save runs when hashchange routes, so wait for Play to draw.
   await expect(page.getByTestId('train-cards')).toBeVisible();

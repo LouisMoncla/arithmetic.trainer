@@ -41,21 +41,22 @@ Every round is saved automatically on this computer, inside the browser's own st
 
 | Tab | Key | What it is |
 |---|---|---|
+| **Play** | `P` | Free play: Zetamac, Tables, Foundations, Interview sim, Custom. One round of anything, whenever you like. |
 | **Today** | `T` | One session of 10, 20 or 30 minutes: a warm-up, your weakest skills, a review of what you missed, and once a week a test and a benchmark. |
-| **Train** | `P` | One card per skill with a readiness score: Arithmetic, Numerical test, Probability and EV, Finance maths, Mental tricks. Sequences, Estimation and Market making are coming. |
+| **Train** | `R` | One card per skill with a readiness score: Arithmetic, Numerical test, Probability and EV, Finance maths, Mental tricks. Sequences, Estimation and Market making are coming. |
 | **Learn** | `L` | Lessons, Taylor expansions, decks, Matrix reflexes. |
 | **Stats** | `S` | Readiness by skill, accuracy with penalties, then modes, days and rounds. |
 
 ## Modes
 
-**Arithmetic** (Train › Arithmetic):
+**Play**:
 
 | # | Mode | What it's for |
 |---|------|---------------|
 | 1 | **Zetamac** `60 s \| 120 s` | All four operations, as zetamac.com. 120 s is the real benchmark (step 3), 60 s is step 2. The toggle (or `←` `→`) picks one and is remembered; each length keeps its own stats. |
 | 2 | **Tables** `Not weighted \| Weighted` | ×÷ (2–12)×(2–12), 60 s. Weighted: every × fact and every ÷ (each direction on its own) comes up in proportion to (your median time on it)², so slow facts appear far more often; facts with no data count as slowest until seen. Starts not weighted; the choice is remembered. |
 | 3 | **Foundations** | ×÷ (2–12)×(2–100), 60 s. One-digit × two-digit and big divisions (637 ÷ 7). |
-| 4 | **Interview sim** (Train › Numerical test) | Optiver-style: 80 questions in 8 min. Integers, decimals, fractions, percentages, estimates. Type and press Enter (`0.5`, `.5`, `1/2` all accepted); Tab skips; +1 / −1 (penalty set in Settings) / 0. |
+| 4 | **Interview sim** (also in Train › Numerical test) | Optiver-style: 80 questions in 8 min. Integers, decimals, fractions, percentages, estimates. Type and press Enter (`0.5`, `.5`, `1/2` all accepted); Tab skips; +1 / −1 (penalty set in Settings) / 0. |
 | 5 | **Custom** | Every Zetamac setting: operations, 4 ranges, 30/60/120/300 s. Save named presets. |
 
 **Mental tricks** (Train › Mental tricks):
@@ -113,10 +114,10 @@ Every 7th session is a test day: the warm-up, then 4 benchmark rounds, no drills
 
 ## Screens
 
-The top bar has four tabs: **Today**, **Train**, **Learn** and **Stats**. Road to 60 and Finance are inside Train. **Settings** is the gear at the top right, next to the light/dark toggle (`I`); Settings is `,`.
+The top bar has five tabs: **Play**, **Today**, **Train**, **Learn** and **Stats**. Road to 60 and Finance are inside Train. **Settings** is the gear at the top right, next to the light/dark toggle (`I`); Settings is `,`.
 The site opens on **Today**. **Road to 60** is inside Train › Arithmetic; with no rounds yet it explains how a day works instead of showing empty numbers.
 
-- **Arithmetic** (Train): five rows, the last opens Road to 60. A click starts a mode (Custom opens its form); or choose with `1–5` or `↑ ↓` and press `Enter`.
+- **Play**: five rows. A click starts a mode (Custom opens its form); or choose with `1–5` or `↑ ↓` and press `Enter`.
 - **End of round**: a summary first: score, vs your average over your last 7 days played (and the step threshold),
   median time vs usual, first-try accuracy, rank among all your rounds in that mode, and up to 3
   takeaways (personal best, the operation that cost you most, freezes, a slowdown, wrong attempts).

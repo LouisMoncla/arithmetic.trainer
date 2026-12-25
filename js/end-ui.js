@@ -73,7 +73,7 @@
     h.push(endHead(round.score, label(mode), round.coach ? 'Road to 60, block ' + round.coach.block : 'Round ' + nToday + ' today' + (round.extra ? ', extra' : '')));
     if (cn) h.push('<p class="notice strong coach-next" data-testid="coach-next">' + esc(cn.line) + '</p>');
     h.push(endButtons([['again', cn ? cn.label : 'Play again', 'Enter']].concat(slowQs.length && !cn ? [['d', 'Drill these slow questions', 'D']] : [])
-      .concat([['a', 'See today’s analysis', 'A'], ['h', 'Train', 'H']])));
+      .concat([['a', 'See today’s analysis', 'A'], ['h', homeLabel(), 'H']])));
 
     h = h.concat(endBody(round, rep, true));
     h.push('</div>');
@@ -180,7 +180,13 @@
   }
 
   // H on an end screen: the Train page of the skill you just played.
-  function trainHome() { var r = data.rounds[data.rounds.length - 1]; go('train', (r && AT.Skills.skillOf(r)) || undefined); }
+  // After a round started on Play, H goes back there.
+  function onPlay() { return location.hash.split('/')[0] === '#play'; }
+  function homeLabel() { return onPlay() ? 'Play' : 'Train'; }
+  function trainHome() {
+    if (onPlay()) { go('play'); return; }
+    var r = data.rounds[data.rounds.length - 1]; go('train', (r && AT.Skills.skillOf(r)) || undefined);
+  }
 
   var IV_TYPES = { int: 'Integers', dec: 'Decimals', frac: 'Fractions', pct: 'Percentages', mag: 'Estimates' };
 
@@ -189,7 +195,7 @@
     var h = ['<div class="end">', '<h1 class="sr-only">Interview sim finished</h1>'];
     h.push(endHead(round.score, 'Interview sim', 'Net score. ' + round.right + ' right, ' + round.wrong + ' wrong, ' + round.skipped + ' skipped, ' +
       qs.length + ' of ' + (round.settings.count || 80) + ' questions reached'));
-    h.push(endButtons(inSession ? [['again', 'Continue the session', 'Enter']] : [['again', 'Play again', 'Enter'], ['a', 'See today’s analysis', 'A'], ['h', 'Train', 'H']]));
+    h.push(endButtons(inSession ? [['again', 'Continue the session', 'Enter']] : [['again', 'Play again', 'Enter'], ['a', 'See today’s analysis', 'A'], ['h', homeLabel(), 'H']]));
     if (inSession) h.push('<p data-testid="end-next">' + esc(K.todayNextLine()) + '</p>');
     h = h.concat(interviewBody(round));
     h.push('</div>');

@@ -109,7 +109,7 @@ test('Progress: one row per topic, weakest first, with median against target and
   const q = F.make('bank.cet1', 12345), r = F.make('bank.roe', 7);
   await openApp(page, 'finance/q/bank.cet1/12345');
   await box(page).fill(String(q.p.R / q.p.C * 100)); await box(page).press('Enter');
-  await page.keyboard.press('p');        // leave for Train: the session is saved on the way out
+  await page.keyboard.press('r');   // leave for Train: the session is saved on the way out
   await expect(page.getByTestId('train-cards')).toBeVisible();
   await page.keyboard.press('q');
   await expect(page.getByTestId('finance-start-button')).toBeVisible();

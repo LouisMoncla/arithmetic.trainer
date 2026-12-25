@@ -133,7 +133,7 @@
 
   function statsOverview(rounds) {
     var today = todayKey(), hl = CO.headline(rounds, today, CO.snapshot(rounds, today)), w = S.weekWindows(today);
-    var h = ['<div class="page-head ov-top"><div><h1>Stats</h1></div><div class="actions"><a href="#stats/facts" data-testid="stats-facts-link">Facts heatmap</a> <kbd>R</kbd></div></div>', '<div class="ov">'];
+    var h = ['<div class="page-head ov-top"><div><h1>Stats</h1></div><div class="actions"><a href="#stats/facts" data-testid="stats-facts-link">Facts heatmap</a></div></div>', '<div class="ov">'];
 
     // 1. Readiness per skill.
     h.push('<section class="ov-panel" data-testid="overview-readiness" aria-labelledby="ov-r"><h2 class="ov-lab" id="ov-r">Readiness by skill</h2>' +

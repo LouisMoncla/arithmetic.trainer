@@ -1,6 +1,6 @@
 /*
  * train-ui.js — Train: one card per skill (#train), a page per skill (#train/<id>), and the screens that live inside
- * one: arithmetic (Play's rows and Road to 60), finance, and matrices under tricks. The list of skills is js/skills.js.
+ * one: Road to 60, finance, and matrices under tricks. The list of skills is js/skills.js.
  */
 (function () {
   'use strict';
@@ -93,7 +93,7 @@
   function render() {
     var parts = K.parts(), id = parts[1], skill = id && Skills.get(id);
     if (!skill || skill.status !== 'live') return renderCards();
-    if (id === 'arith') return K.openScreen(parts[2] === 'road' ? 'road' : 'play', ['play']);
+    if (id === 'arith' && parts[2] === 'road') return K.openScreen('road', ['road']);
     if (id === 'fin') return K.openScreen('finance', ['finance'].concat(parts.slice(2)));
     if (id === 'tricks' && parts[2] === 'matrices') return K.openScreen('matrices', ['matrices']);
     renderSkill(skill);
