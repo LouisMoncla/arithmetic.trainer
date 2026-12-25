@@ -12,3 +12,6 @@
 - **Freeze:** answer > 3× the round median and > 1.5 s. Fatigue: last 3 rounds all ≥ 15% below first 3.
 - **Report for Claude** (Log → "Copy report for Claude", `Progression.summary`): self-explanatory
   sectioned text (rules, every session, steps/trends, per-op speed, facts, grid, latest session, fatigue).
+- **Net score** (`S.tally(round, penalty)`, no screen uses it yet): right − penalty × wrong by each question's final outcome
+  (`S.outcome`: right, wrong, skipped, open). `skipped: true` on a question is valid for every round type; `round.score` is
+  never recomputed. Accuracy elsewhere still uses `S.isWrong`, which also counts a corrected typo.

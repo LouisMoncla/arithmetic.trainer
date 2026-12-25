@@ -158,6 +158,26 @@ ef = my median time per
   // Wrong: a wrong attempt, or (where they exist) a wrong final answer or a skip. Every stat that counts mistakes uses this.
   function isWrong(q) { return q.wrongAttempts > 0 || q.correct === false || !!q.skipped; }
 
+  // Net score (right − penalty × wrong), for rounds where guessing should cost. By the final outcome of each question:
+  // skipped (or paused to learn the answer) costs and earns nothing; so does one the clock cut off (open). Wrong = a wrong
+  // final answer or a lost point (accuracy round). A typo fixed before the answer went in still counts as right, which
+  // isWrong above (used for accuracy) does not. Never changes round.score.
+  function outcome(q) {
+    if (q.skipped || q.learned) return 'skipped';
+    if (q.missed) return 'wrong';            // old accuracy rounds: the first wrong digit ended the question
+    if (q.unanswered) return 'open';
+    return q.correct === false || q.noPoint ? 'wrong' : 'right';
+  }
+  // { right, wrong, skipped, open, net } of a round, or null when it has no questions (typed in from zetamac.com).
+  function tally(round, penalty) {
+    var qs = round.questions || [];
+    if (!qs.length) return null;
+    var t = { right: 0, wrong: 0, skipped: 0, open: 0 };
+    qs.forEach(function (q) { t[outcome(q)]++; });
+    t.net = t.right - (penalty === undefined ? 1 : penalty) * t.wrong;
+    return t;
+  }
+
   // A day key moved by n days (local noon, so DST never shifts it).
   function shiftDay(key, n) {
     var p = key.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2] + n, 12);
@@ -894,7 +914,7 @@ ef = my median time per
     isWrong: isWrong, shiftDay: shiftDay, dayDiff: dayDiff, weekWindows: weekWindows, arrow: arrow, accuracy: accuracy, activity: activity, streak: streak, opMedians: opMedians,
     fractionCells: fractionCells, fractionPool: fractionPool,
     slowest: slowest, freezes: freezes, paceThirds: paceThirds, roundReport: roundReport, factStats: factStats, drillTargets: drillTargets,
-    weakLines: weakLines, drillPool: drillPool, tableCells: tableCells, tableWeights: tableWeights, tableCoverage: tableCoverage, mistakes: mistakes, wrongRateByOp: wrongRateByOp, sessionReport: sessionReport
+    weakLines: weakLines, outcome: outcome, tally: tally, drillPool: drillPool, tableCells: tableCells, tableWeights: tableWeights, tableCoverage: tableCoverage, mistakes: mistakes, wrongRateByOp: wrongRateByOp, sessionReport: sessionReport
   };
   AT.Stats = api;
   if (typeof module !== 'undefined') module.exports = api;
