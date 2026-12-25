@@ -278,7 +278,7 @@
     pageHead: pageHead, section: section, stats: stats, facts: facts, keys: keys, frow: frow,
     sec: sec, pct: pct, plural: plural, f1: f1, label: label, todayKey: todayKey, fmtDate: fmtDate, seed: seed,
     setKeys: function (fn) { kit.screenKeys = fn; }, screenKeys: null,
-    bind: function (fn) { binds.push(fn); }, assign: assign, ui: ui, openScreen: openScreen, expectRound: expectRound, addRound: addRound, backupNote: backupNote,
+    bind: function (fn) { binds.push(fn); }, assign: assign, ui: ui, openScreen: openScreen, expectRound: expectRound, addRound: addRound, takeContinue: takeContinue, backupNote: backupNote,
     onLeave: function (fn) { leaveHook = fn; },
     logModes: logModes,
     THRESHOLDS: THRESHOLDS,
@@ -293,15 +293,18 @@
   // The one place the data object is replaced (first load, import, sync): every screen file is told.
   function assign(d) { data = AT.data = d; binds.forEach(function (fn) { fn(data, main); }); }
   // A round started by Today carries its tag, and brings you back there when it is saved.
-  var expected = null;
+  var expected = null, continuing = false;
+  // True once, on the end screen of a net round that belongs to today's session.
+  function takeContinue() { var c = continuing; continuing = false; return c; }
   function expectRound(tag, screen) { expected = tag ? { tag: tag, screen: screen } : null; }
   // Every finished round goes through here (then save()).
   function addRound(round) {
-    if (expected) { round.today = expected.tag; expected = null; setTimeout(function () { go('today'); }, 0); }
-    else if (!round.coach) {   // played after today's session was finished
-      var s = AT.Today.session(data.rounds, S.dayKey(round.startedAt));
-      if (s.started && s.done) round.extra = true;
-    }
+    var tag = expected ? expected.tag : null;
+    expected = null;
+    AT.Today.stamp(round, data.rounds, tag);
+    // A net round shows its end screen first (Enter there continues); the others go straight back to Today.
+    continuing = !!tag && S.isNet(round);
+    if (tag && !continuing) setTimeout(function () { go('today'); }, 0);
     data.rounds.push(round);
   }
   // Ask for a backup once there is something worth keeping. (Old saves hold seeded zetamac rounds: not yours.)

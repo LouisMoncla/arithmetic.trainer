@@ -71,6 +71,8 @@
       if (!Array.isArray(out.settings.coach.announced)) out.settings.coach.announced = [];
     }
     out.rounds.sort(byStart);
+    // Session rounds saved on 2026-12-25 could carry Road to 60's `extra`: a Today round is never extra.
+    out.rounds.forEach(function (r) { if (r.today) delete r.extra; });
     if (v < 3) CO.tagExtras(out.rounds);
     out.schemaVersion = SCHEMA;
     return out;
@@ -117,6 +119,8 @@
     out.presets.forEach(function (p) { names[p.name] = true; });
     incoming.presets.forEach(function (p) { if (!names[p.name]) out.presets.push(p); });
     out.rounds.sort(byStart);
+    // Session rounds saved on 2026-12-25 could carry Road to 60's `extra`: a Today round is never extra.
+    out.rounds.forEach(function (r) { if (r.today) delete r.extra; });
     return out;
   }
 

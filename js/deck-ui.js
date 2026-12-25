@@ -202,7 +202,11 @@
     if (sess.kind === 'learn' && sess.n && sess.n % PB.LEARN_BLOCK === 0 && sess.checked !== sess.n) { sess.checked = sess.n; checkpoint(); return; }
     var id;
     if (sess.kind === 'learn') { var p = PB.nextLearn(sess.L, sess.pool, sess.st, sess.rng, now()); id = p.id; sess.again = p.again; }
-    else { id = PB.nextSprint(sess.hist, sess.pool, sess.st, sess.rng); sess.again = false; }
+    else {   // a sprint never asks the same question twice; when the cards run out, it ends
+      var left = PB.unasked(sess.pool, sess.hist, sess.byId);
+      if (!left.length) { finish(); return; }
+      id = PB.nextSprint(sess.hist, left, sess.st, sess.rng); sess.again = false;
+    }
     sess.card = sess.byId[id];
     sess.choices = PB.choices(sess.card, sess.rng);
     sess.result = null; sess.hinted = false; sess.err = ''; sess.t0 = now();
@@ -417,7 +421,18 @@
     var skipped = qs.filter(function (q) { return q.skipped; }).length, acc = Math.round(100 * right / qs.length);
     var h = ['<div class="end">', '<h1 class="sr-only">' + esc(title) + ' finished</h1>'];
     h.push(K.endHead(fmtScore(round.score), title, right + ' of ' + qs.length + ' right, ' + acc + '%' + (hinted ? ', ' + hinted + ' with a hint' : '') + (skipped ? ', ' + skipped + ' skipped' : '')));
-    h.push(K.endButtons([['again', 'Back to ' + deck.title, 'Enter'], [kind === 'learn' ? 'l' : 's', kind === 'learn' ? 'Learn again' : 'Sprint again', kind === 'learn' ? 'L' : 'S']]));
+    var inSession = K.takeContinue();
+    h.push(K.endButtons(inSession ? [['again', 'Continue the session', 'Enter']]
+      : [['again', 'Back to ' + deck.title, 'Enter'], [kind === 'learn' ? 'l' : 's', kind === 'learn' ? 'Learn again' : 'Sprint again', kind === 'learn' ? 'L' : 'S']]));
+    if (kind === 'sprint') {   // net scored: every question, in order, with what you answered
+      var slow = AT.Stats.shouldSkip(qs);
+      h.push(K.section('Every question', '<p class="sec-intro">Net score ' + esc(fmtScore(round.score)) + ': +1 for a right answer, −' + esc(String(round.settings.penalty)) +
+        ' for a wrong one, 0 for a skip.</p><div class="tbl-scroll"><table class="compact" data-testid="proba-all-questions"><tr><th scope="col" class="n">#</th><th scope="col">Question</th>' +
+        '<th scope="col">Your answer</th><th scope="col">Right answer</th><th scope="col">Result</th></tr>' + qs.map(function (q, i) {
+          return '<tr><td class="n">' + (i + 1) + '</td><td>' + rich(byId[q.id].prompt) + '</td><td class="mid">' + esc(q.given) + '</td><td>' + esc(q.answer) + '</td><td>' +
+            (q.skipped ? 'Skipped' : q.correct ? 'Right' : slow.indexOf(q) >= 0 ? 'Wrong, should have skipped' : 'Wrong') + '</td></tr>';
+        }).join('') + '</table></div>'));
+    }
     // every card missed, skipped or hinted, once, worst result first
     var seen = {}, list = [];
     qs.forEach(function (q) {
@@ -438,7 +453,7 @@
       }).join('') + '</ol>' : '<p class="sec-intro" data-testid="proba-no-misses">Nothing missed or hinted.</p>'));
     h.push('</div>');
     K.main().innerHTML = h.join('');
-    var actions = {
+    var actions = inSession ? { again: function () { K.go('today'); } } : {
       again: function () { renderHub(); },
       l: function () { start('learn', null, cell); },
       s: function () { start('sprint', duration, cell); }

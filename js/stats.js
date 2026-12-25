@@ -172,6 +172,12 @@ ef = my median time per
     if (q.unanswered) return 'open';
     return q.correct === false || q.noPoint ? 'wrong' : 'right';
   }
+  // Rounds where a wrong answer costs: the interview sim and deck sprints. Their end screen is worth reading.
+  function isNet(round) {
+    if (round.mode === 'INTERVIEW') return true;
+    return round.mode === 'LEARN' && /(^|-)sprint-\d+$/.test((round.settings && round.settings.lesson) || '') &&
+      (round.questions || []).some(function (q) { return q.op === 'pb'; });
+  }
   // Right out of those you answered; answered out of all you reached. null with nothing to divide by.
   function accuracyRate(t) { return t && t.right + t.wrong ? t.right / (t.right + t.wrong) : null; }
   function attemptRate(t) { var all = t ? t.right + t.wrong + t.skipped + t.open : 0; return all ? (t.right + t.wrong) / all : null; }
@@ -928,7 +934,7 @@ ef = my median time per
     isWrong: isWrong, shiftDay: shiftDay, dayDiff: dayDiff, weekWindows: weekWindows, arrow: arrow, accuracy: accuracy, activity: activity, streak: streak, opMedians: opMedians,
     fractionCells: fractionCells, fractionPool: fractionPool,
     slowest: slowest, freezes: freezes, paceThirds: paceThirds, roundReport: roundReport, factStats: factStats, drillTargets: drillTargets,
-    weakLines: weakLines, outcome: outcome, tally: tally, accuracyRate: accuracyRate, attemptRate: attemptRate, shouldSkip: shouldSkip, drillPool: drillPool, tableCells: tableCells, tableWeights: tableWeights, tableCoverage: tableCoverage, mistakes: mistakes, wrongRateByOp: wrongRateByOp, sessionReport: sessionReport
+    weakLines: weakLines, outcome: outcome, tally: tally, isNet: isNet, accuracyRate: accuracyRate, attemptRate: attemptRate, shouldSkip: shouldSkip, drillPool: drillPool, tableCells: tableCells, tableWeights: tableWeights, tableCoverage: tableCoverage, mistakes: mistakes, wrongRateByOp: wrongRateByOp, sessionReport: sessionReport
   };
   AT.Stats = api;
   if (typeof module !== 'undefined') module.exports = api;

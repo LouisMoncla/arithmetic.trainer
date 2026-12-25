@@ -444,14 +444,18 @@
     return q;
   }
 
-  function interviewQuestion(rng) {
-    var r = rng(), a, b, d, k, num, den;
-    if (r < 0.3) { // integers larger than Zetamac
+  var IV_KINDS = ['int', 'dec', 'frac', 'pct', 'mag'];   // equally often
+  // Shown under an estimate, so the accepted range and the format are clear. The example is outside what gets asked.
+  var ESTIMATE_HINT = 'Any answer within ±5% counts. Type a plain number: for 101 × 9, anything from 864 to 954.';
+
+  function interviewQuestion(rng, kind) {
+    var t = kind || IV_KINDS[Math.floor(rng() * IV_KINDS.length)], a, b, d, k, num, den;
+    if (t === 'int') { // integers larger than Zetamac
       if (rng() < 0.6) { a = randInt(rng, 11, 99); b = randInt(rng, 11, 99); return iv('int', a + ' × ' + b, a * b); }
       d = randInt(rng, 3, 19); b = randInt(rng, 12, 99);
       return iv('int', (d * b) + ' ÷ ' + d, b);
     }
-    if (r < 0.5) { // decimals
+    if (t === 'dec') { // decimals
       if (rng() < 0.5) {
         var dm = DEC_MULTS[randInt(rng, 0, DEC_MULTS.length - 1)];
         k = randInt(rng, 2, 20);
@@ -460,7 +464,7 @@
       b = randInt(rng, 2, 12); d = randInt(rng, 2, 9); // d is in tenths
       return iv('dec', tenths(b * d) + ' ÷ ' + tenths(d), b);
     }
-    if (r < 0.7) { // fractions
+    if (t === 'frac') { // fractions
       if (rng() < 0.5) {
         var dens = [3, 4, 5, 6, 8, 9, 12];
         den = dens[randInt(rng, 0, dens.length - 1)];
@@ -474,14 +478,14 @@
       var plus = rng() < 0.6;
       if (!plus && n1 * d2 < n2 * d1) { var t = n1; n1 = n2; n2 = t; t = d1; d1 = d2; d2 = t; }
       var pn = plus ? n1 * d2 + n2 * d1 : n1 * d2 - n2 * d1, pd = d1 * d2;
-      if (pn === 0) return interviewQuestion(rng);
+      if (pn === 0) return interviewQuestion(rng, t);
       var g = gcd(pn, pd); pn /= g; pd /= g;
       return iv('frac', n1 + '/' + d1 + (plus ? ' + ' : ' − ') + n2 + '/' + d2, pn / pd, {
         answerText: pd === 1 ? String(pn) : pn + '/' + pd,
         tol: terminating(pd) ? 1e-9 : 0.0005 // non-terminating: accept 3 correct decimals
       });
     }
-    if (r < 0.9) { // percentages; base is a multiple of 20 so answers are integers
+    if (t === 'pct') { // percentages; base is a multiple of 20 so answers are integers
       var p = PCTS[randInt(rng, 0, PCTS.length - 1)], base = 20 * randInt(rng, 1, 25);
       return iv('pct', p + '% of ' + base, p * base / 100);
     }
@@ -489,8 +493,18 @@
     return iv('mag', '≈ ' + a + ' × ' + b + ' (±5%)', a * b, { rel: 0.05, answerText: '≈ ' + a * b });
   }
 
+  // A round's questions: every five hold one of each type (in random order), and none is shown twice.
   function makeInterviewGenerator(rng) {
-    return { next: noRepeat(function () { return interviewQuestion(rng); }) };
+    var bag = [], seen = {};
+    return {
+      next: function () {
+        if (!bag.length) bag = IV_KINDS.slice();
+        var kind = bag.splice(Math.floor(rng() * bag.length), 1)[0], q, tries = 0;
+        do { q = interviewQuestion(rng, kind); } while (seen[q.shown] && ++tries < 200);
+        seen[q.shown] = 1;
+        return q;
+      }
+    };
   }
 
   // ---------- Tricks (Squares, Percentages, Mixed tricks) ----------
@@ -794,7 +808,7 @@
     makeQuestion: makeQuestion, generate: generate, makeGenerator: makeGenerator,
     HEART: HEART, heartDecimal: heartDecimal, factKeys: factKeys, fromKey: fromKey, family: family, familyText: familyText, keyLabel: keyLabel,
     makeMixedGenerator: makeMixedGenerator, advice: advice,
-    interviewQuestion: interviewQuestion, makeInterviewGenerator: makeInterviewGenerator,
+    interviewQuestion: interviewQuestion, ESTIMATE_HINT: ESTIMATE_HINT, makeInterviewGenerator: makeInterviewGenerator,
     parseAnswer: parseAnswer, checkInterview: checkInterview, hasCarry: hasCarry, hasBorrow: hasBorrow,
     makeTrick: makeTrick, trickQuestion: trickQuestion, validSquares: validSquares, SQ_MIN: SQ_MIN, SQ_MAX: SQ_MAX, trickAdvice: trickAdvice, trickNames: trickNames,
     makeMatrix: makeMatrix, matrixRange: matrixRange, matrixQuestion: matrixQuestion, makeMatrixGenerator: makeMatrixGenerator,

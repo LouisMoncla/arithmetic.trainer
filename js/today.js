@@ -107,7 +107,17 @@
     return { day: day, budget: budget, started: mine.length > 0, blocks: blocks, next: next, done: !next, rounds: mine };
   }
 
-  var api = { BUDGETS: BUDGETS, ranked: ranked, reviewPool: reviewPool, session: session };
+  // What a saved round gets from Today. A session round carries its tag and is never extra, whatever Road to 60 says
+  // (its own "extra" is about its own session). Any other non-Road round played after today's session is done is extra.
+  function stamp(round, rounds, tag) {
+    if (tag) { round.today = tag; delete round.extra; return round; }
+    if (round.coach) return round;
+    var s = session(rounds, S.dayKey(round.startedAt));
+    if (s.started && s.done) round.extra = true;
+    return round;
+  }
+
+  var api = { stamp: stamp, BUDGETS: BUDGETS, ranked: ranked, reviewPool: reviewPool, session: session };
   if (node) module.exports = api;
   else window.AT.Today = api;
 })();

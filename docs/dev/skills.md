@@ -24,3 +24,10 @@ The app is built around interview skills (owner's spec "interview hub", 2026-12-
   as one net round; finance, probability and matrices are not replayed. Weekly test (30 min): full sim + 120 s benchmark.
 - **Return to Today**: launchers call `K.expectRound(tag, screen)`; every saver goes through `K.addRound`, which tags the round and
   comes back to Today. Leaving for another screen drops the tag. A new round type needs `K.addRound` to work in a session.
+- **End screens in a session**: a net round (`S.isNet`: interview engine, deck sprints) stays on its end screen with
+  "Continue the session" (Enter); other rounds go straight back to Today. `Today.stamp` tags a round; a tagged round is never
+  `extra` (Road to 60's flag), and load and merge strip it from any that were.
+- **No repeats**: an interview round never shows a question twice and holds each of the five types once in every five; a deck
+  sprint never asks a card (or the same text) twice and ends early if the cards run out. Estimates show the accepted range
+  (`G.ESTIMATE_HINT`), the one extra line allowed on the game screen.
+

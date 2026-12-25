@@ -43,6 +43,7 @@
       'autocapitalize="off" spellcheck="false" aria-label="Denominator" hidden>' +
       '<span id="g-unit" class="g-unit num" data-testid="game-unit" hidden></span></div>' +
       '<p id="g-hint" class="g-hint" data-testid="game-fraction-hint" hidden>In lowest terms</p>' +
+      '<p id="g-tol" class="g-hint" data-testid="game-tolerance" hidden></p>' +
       '<p id="g-method" class="g-method" data-testid="game-method" aria-live="polite" hidden></p></div>';
     qEl = document.getElementById('g-q'); ansEl = document.getElementById('g-ans'); inEl = document.getElementById('g-in');
     barEl = document.getElementById('g-bar'); denEl = document.getElementById('g-den'); curEl = inEl;
@@ -213,6 +214,8 @@
     m.hidden = true; m.textContent = ''; st.method = false;
     if (st.kind === 'practice') timerEl.textContent = (st.questions.length + 1) + ' / ' + st.opts.count;
     if (st.kind === 'interview') {
+      var tol = document.getElementById('g-tol');
+      tol.hidden = !st.q.rel; tol.textContent = st.q.rel ? AT.Generator.ESTIMATE_HINT : '';
       var c = document.getElementById('g-count');
       if (c) c.textContent = (st.questions.length + 1) + ' / ' + st.opts.count;
     }

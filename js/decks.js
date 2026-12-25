@@ -447,6 +447,13 @@
       return { id: pick.id, again: false };
     }
     // Sprint: at random, cards not mastered 3 times as likely (unseen and missed ones a bit more); not one of the last 4.
+    // The cards of the pool whose question has not been shown yet (by its text: two cards can read the same).
+    function unasked(pool, hist, byId) {
+      var seen = {};
+      hist.forEach(function (id) { if (byId[id]) seen[byId[id].prompt] = 1; });
+      return pool.filter(function (c) { return !seen[c.prompt]; });
+    }
+
     function nextSprint(hist, pool, st, rng) {
       var recent = hist.slice(-Math.min(NO_REPEAT, pool.length - 1));
       var free = pool.filter(function (c) { return recent.indexOf(c.id) < 0; });
@@ -539,7 +546,7 @@
       parseNumber: parseNumber, tolerance: tolerance, check: check, shuffle: shuffle, choices: choices, hintKind: hintKind, cut: cut,
       answerText: answerText, choiceText: choiceText, hasExpr: hasExpr,
       isProba: mine, mine: mine, lessonOf: lessonOf, answers: answers, practiceDays: practiceDays, mastery: mastery, stats: stats, median: median,
-      learnQueue: learnQueue, relearn: relearn, nextLearn: nextLearn, nextSprint: nextSprint,
+      learnQueue: learnQueue, relearn: relearn, nextLearn: nextLearn, nextSprint: nextSprint, unasked: unasked,
       progress: progress, tag: tag, cheatSheet: cheatSheet, report: report, plainText: plainText, label: label
     };
   }

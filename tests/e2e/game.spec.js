@@ -1,6 +1,6 @@
 // The play loop: the highest-risk behaviour, since every saved statistic comes from it.
 const { test, expect } = require('@playwright/test');
-const { openApp, tick, solve, startSelected, answerBox, answerCurrent, rounds, endRound } = require('./helpers');
+const { openApp, tick, solve, startSelected, answerBox, answerCurrent, rounds, endRound , jump } = require('./helpers');
 
 // The interview sim is the Numerical test skill's only mode: key 1 there starts it.
 const interview = async (page) => { await page.evaluate(() => { location.hash = '#train/numtest'; }); await expect(page.getByTestId('skill-modes')).toBeVisible(); await page.keyboard.press('1'); await tick(page, 3100); };
@@ -137,7 +137,7 @@ test('net score from a real saved interview round matches the round’s own scor
   await interview(page);
   for (let i = 0; i < 3; i++) { await answerBox(page).fill('0'); await page.keyboard.press('Enter'); }
   await page.keyboard.press('Tab');
-  await tick(page, 481000);
+  await jump(page, 481000);
   const r = await page.evaluate(() => { const r = window.AT.data.rounds[0]; return { score: r.score, tally: window.AT.Stats.tally(r, r.settings.negMark) }; });
   expect(r.tally).toMatchObject({ right: 0, wrong: 3, skipped: 1, open: 1 });
   expect(r.tally.net).toBe(r.score);

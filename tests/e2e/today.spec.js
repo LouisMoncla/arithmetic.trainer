@@ -32,7 +32,11 @@ test('10 minutes: three blocks, played one by one, resumed after a reload, then 
   await page.keyboard.press('Enter');
   await tick(page, 3100);
   await page.keyboard.press('Tab');
-  await jump(page, 361000); await tick(page, 50);
+  await jump(page, 361000); await tick(page, 500);
+  // a net round keeps its end screen until Enter
+  await expect(page.getByTestId('end-all-questions')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Play again/ })).toHaveCount(0);
+  await page.keyboard.press('Enter');
   await expect(page.getByTestId('today-summary')).toBeVisible();
   const saved = await rounds(page);
   expect(saved.map((r) => r.today.block)).toEqual([0, 1, 2]);
@@ -55,7 +59,9 @@ test('a round started elsewhere is not a session round, and finance and probabil
   await page.evaluate(() => { const K = window.AT.UI.kit; K.expectRound({ budget: 20, block: 3, kind: 'skill' }, 'learn'); K.ui.autoSprint = 120; K.go('learn', 'proba'); });
   await expect(page.getByTestId('proba-question')).toBeVisible();
   await page.keyboard.press('Tab');
-  await jump(page, 121000); await tick(page, 50);
+  await jump(page, 121000); await tick(page, 500);
+  await expect(page.getByTestId('proba-all-questions')).toContainText('Skipped');
+  await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#today$/);
   expect((await rounds(page)).map((r) => r.today && r.today.block)).toEqual([undefined, 2, 3]);
 });
@@ -71,7 +77,8 @@ const playAll = async (page) => {
     await expect.poll(() => page.evaluate(() => window.AT.Game.active || !!document.querySelector('[data-testid="proba-question"]'))).toBe(true);
     await tick(page, 3100);
     await page.keyboard.press('Tab');
-    await jump(page, 481000); await tick(page, 50);
+    await jump(page, 481000); await tick(page, 500);
+    if (await page.getByRole('button', { name: /Continue the session/ }).count()) await page.keyboard.press('Enter');
   }
   throw new Error('the session never finished');
 };
@@ -119,4 +126,19 @@ test('leaving a probability block half way does not count it or pull you back', 
   await tick(page, 100);
   await expect(page).toHaveURL(/#stats$/);
   expect((await rounds(page)).every((r) => !r.today)).toBe(true);
+});
+
+test('an estimate shows the accepted range under the question', async ({ page }) => {
+  await openApp(page, 'train/numtest');
+  await page.keyboard.press('1');
+  await tick(page, 3100);
+  const seen = [];
+  for (let i = 0; i < 5; i++) {
+    const mag = (await page.getByTestId('game-question').textContent()).startsWith('≈');
+    seen.push(mag);
+    if (mag) await expect(page.getByTestId('game-tolerance')).toContainText('within ±5% counts');
+    else await expect(page.getByTestId('game-tolerance')).toBeHidden();
+    await page.keyboard.press('Tab');
+  }
+  expect(seen.filter(Boolean)).toHaveLength(1);
 });

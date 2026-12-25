@@ -185,14 +185,16 @@
   var IV_TYPES = { int: 'Integers', dec: 'Decimals', frac: 'Fractions', pct: 'Percentages', mag: 'Estimates' };
 
   function showInterviewEnd(round) {
-    var qs = round.questions.filter(function (q) { return !q.unanswered; });
+    var qs = round.questions.filter(function (q) { return !q.unanswered; }), inSession = K.takeContinue();
     var h = ['<div class="end">', '<h1 class="sr-only">Interview sim finished</h1>'];
-    h.push(endHead(round.score, 'Interview sim', qs.length + ' of ' + (round.settings.count || 80) + ' questions reached'));
-    h.push(endButtons([['again', 'Play again', 'Enter'], ['a', 'See today’s analysis', 'A'], ['h', 'Train', 'H']]));
+    h.push(endHead(round.score, 'Interview sim', 'Net score. ' + round.right + ' right, ' + round.wrong + ' wrong, ' + round.skipped + ' skipped, ' +
+      qs.length + ' of ' + (round.settings.count || 80) + ' questions reached'));
+    h.push(endButtons(inSession ? [['again', 'Continue the session', 'Enter']] : [['again', 'Play again', 'Enter'], ['a', 'See today’s analysis', 'A'], ['h', 'Train', 'H']]));
     h = h.concat(interviewBody(round));
     h.push('</div>');
     main.innerHTML = h.join('');
-    var actions = { again: function () { playInterview(); }, a: function () { go('stats', 'day/' + todayKey()); }, h: trainHome };
+    var actions = inSession ? { again: function () { go('today'); } }
+      : { again: function () { playInterview(); }, a: function () { go('stats', 'day/' + todayKey()); }, h: trainHome };
     bindEndButtons(actions);
     endKeys(actions);
   }
