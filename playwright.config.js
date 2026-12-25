@@ -9,6 +9,9 @@ module.exports = defineConfig({
   // oversubscribed. Tests that take 2 s alone took 20–35 s in bursts, and sync and Taylor tests timed out (11-12:
   // 4 failures in 425 runs). Measured on 2 repeats: 4 workers ran 56.6 s, slowest 3.6 s; 6 workers 69.5 s, slowest 5.8 s.
   workers: process.env.CI ? undefined : 4,
+  // 90 s, not the default 30: on battery the processor throttles and a test that takes 3 s alone can pass 30 s when
+  // the suite is repeated (seen 25-12, two runs of 1,400 with different tests timing out each time).
+  timeout: 90000,
   retries: process.env.CI ? 2 : 0,
   reporter: [['list']],
   // Only sync.spec.js uses it; the other specs open index.html from disk.

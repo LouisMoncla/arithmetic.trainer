@@ -480,7 +480,7 @@ for (const [w, h] of [[1366, 768], [390, 844]]) {
 
 for (const scheme of ['light', 'dark']) {
   test('every card renders, in the ' + scheme + ' theme: prompt, choices and explanation drawn as maths, no stray TeX, no console error', async ({ page }) => {
-    test.setTimeout(90000);
+    test.setTimeout(240000);   // walks the whole bank: 25 s alone, well over 90 s next to 3 other browsers
     const problems = [];
     page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(m.type() + ': ' + m.text()); });
     page.on('pageerror', (e) => problems.push('pageerror: ' + e.message));
