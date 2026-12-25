@@ -38,7 +38,9 @@ website with optional accounts. Both ways of running it must keep working.
 ```
 index.html, privacy.html, css/style.css (tokens on :root, dark mode by media query + [data-theme])
 js/ui.js            shell: shared state, helpers, routing, keys, theme, init, AT.UI.kit / addScreen
-js/play-ui.js       launching rounds, Play, Custom                       js/road-ui.js    Road to 60 page
+js/play-ui.js       launching rounds, Arithmetic rows, Custom             js/road-ui.js    Road to 60 page
+js/today.js, today-ui.js  the daily session (first page)                js/skills.js     skill registry, readiness
+js/train-ui.js      Train cards and skill pages
 js/end-ui.js        end screens, one-round analysis                           js/learn-ui.js   Learn, lessons, Matrices page
 js/stats-ui.js      Stats (overview, mode, day, round)                        js/review-ui.js  facts heatmap (Stats)
 js/settings-ui.js   settings, backup, account                                 js/game.js       the round loop, all round kinds
@@ -53,15 +55,16 @@ tests/*.test.js (node --test), tests/e2e (Playwright), docs/design*.md, docs/dev
 A screen file takes shared helpers from `AT.UI.kit` and registers with `AT.UI.addScreen`. `data` is replaced on import and
 sync: get it through `K.bind` or `K.data()`, never keep your own copy. Screen key handler: `K.setKeys` / `K.screenKeys`.
 
-Tabs: one list, `TABS` in ui.js. Play's rows and toggles: `ROWS` in play-ui.js (a toggle only picks which stored mode id to start).
+Tabs: one list, `TABS` in ui.js (Today, Train, Learn, Stats). Save a finished round with `K.addRound`. Arithmetic's rows and toggles: `ROWS` in play-ui.js (a toggle only picks which stored mode id to start).
 Road to 60 is due to be demoted: add nothing to it, and keep its code in road-ui.js and coach.js.
 
-Script order matters (see index.html): logic files, then game → ui → the *-ui files → decks/*.js → app.
+Script order matters (see index.html): logic files (skills before progression), then game → ui → the *-ui files → decks/*.js → app.
 
 ## Touching a feature? Read its notes first
 
 | You change | Read |
 |---|---|
+| Today, Train, skills, net scoring, tabs | `docs/dev/skills.md` |
 | Road to 60, coach, warm-up | `docs/dev/road.md` |
 | Stats screens or a stat's definition | `docs/dev/stats.md` |
 | Steps, weak facts, fatigue, report | `docs/dev/domain.md` |
@@ -81,7 +84,7 @@ Script order matters (see index.html): logic files, then game → ui → the *-u
                                                        coach: { hints, announced /*'mastered:<key>', 'mastered:accuracy:<day>', 'gate60'*/, multN } },
   rounds: [{ id, startedAt /*ISO*/, mode, linkedMode /*for EXTERNAL*/, settings: { duration, ops, ranges }, score,
              coach? /*{ block 1–6, test }: a Road to 60 session round*/, extra? /*true: finished after today's session was done*/,
-             questions: [{ op /*add sub mul div iv tr mx fin cp ty pb*/, a, b /*mx: 4-arrays*/, cells? /*mx*/, type? /*iv, tr*/, answerText?, shown, answer, timeMs, wrongAttempts, unanswered?, correct?, skipped?, missed? /*old accuracy rounds*/, noPoint? /*accuracy round*/ }] }] }
+             questions: [{ op /*add sub mul div iv tr mx fin cp ty pb*/, a, b /*mx: 4-arrays*/, cells? /*mx*/, type? /*iv, tr*/, answerText?, shown, answer, timeMs, wrongAttempts, unanswered?, correct?, skipped?, missed? /*old accuracy rounds*/, noPoint? /*accuracy round*/ }] /*, today?: { budget, block, kind }; interview: right, wrong, skipped, penalty*/ }] }
 ```
 
 - `mode`: TABLES, WTABLES (weighted tables), P2, P3, NORMAL120, DRILL, INTERVIEW, CUSTOM, SQUARES, PERCENT, TRICKS, LEARN

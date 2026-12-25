@@ -37,19 +37,28 @@ Every round is saved automatically on this computer, inside the browser's own st
 - Another browser, another browser profile or a private window starts empty. Export, then Import there.
 - Firefox may tie storage to the exact file path, so export before moving the folder if you use it.
 
+## Tabs
+
+| Tab | Key | What it is |
+|---|---|---|
+| **Today** | `T` | One session of 10, 20 or 30 minutes: a warm-up, your weakest skills, a review of what you missed, and once a week a test and a benchmark. |
+| **Train** | `P` | One card per skill with a readiness score: Arithmetic, Numerical test, Probability and EV, Finance maths, Mental tricks. Sequences, Estimation and Market making are coming. |
+| **Learn** | `L` | Lessons, Taylor expansions, decks, Matrix reflexes. |
+| **Stats** | `S` | Readiness by skill, accuracy with penalties, then modes, days and rounds. |
+
 ## Modes
 
-**Play** (keys 1–5):
+**Arithmetic** (Train › Arithmetic):
 
 | # | Mode | What it's for |
 |---|------|---------------|
 | 1 | **Zetamac** `60 s \| 120 s` | All four operations, as zetamac.com. 120 s is the real benchmark (step 3), 60 s is step 2. The toggle (or `←` `→`) picks one and is remembered; each length keeps its own stats. |
 | 2 | **Tables** `Not weighted \| Weighted` | ×÷ (2–12)×(2–12), 60 s. Weighted: every × fact and every ÷ (each direction on its own) comes up in proportion to (your median time on it)², so slow facts appear far more often; facts with no data count as slowest until seen. Starts not weighted; the choice is remembered. |
 | 3 | **Foundations** | ×÷ (2–12)×(2–100), 60 s. One-digit × two-digit and big divisions (637 ÷ 7). |
-| 4 | **Interview sim** | Optiver-style: 80 questions in 8 min. Integers, decimals, fractions, percentages, estimates. Type and press Enter (`0.5`, `.5`, `1/2` all accepted); Tab skips; +1 / −1 (penalty set in Settings) / 0. |
+| 4 | **Interview sim** (Train › Numerical test) | Optiver-style: 80 questions in 8 min. Integers, decimals, fractions, percentages, estimates. Type and press Enter (`0.5`, `.5`, `1/2` all accepted); Tab skips; +1 / −1 (penalty set in Settings) / 0. |
 | 5 | **Custom** | Every Zetamac setting: operations, 4 ranges, 30/60/120/300 s. Save named presets. |
 
-**Learn** also plays the trick modes (keys 1, 2, 3 and K there):
+**Mental tricks** (Train › Mental tricks):
 
 | Key | Mode | What it's for |
 |---|------|---------------|
@@ -104,11 +113,11 @@ Every 7th session is a test day: the warm-up, then 4 benchmark rounds, no drills
 
 ## Screens
 
-The top bar has five tabs: **Play**, **Road to 60**, **Learn**, **Finance** and **Stats**. **Settings** is the gear at the top right, next to the light/dark toggle (`S`).
-The site opens on **Play**, with Zetamac 120 s selected: a first visit is one real round, no plan
+The top bar has four tabs: **Today**, **Train**, **Learn** and **Stats**. Road to 60 and Finance are inside Train. **Settings** is the gear at the top right, next to the light/dark toggle (`I`); Settings is `,`.
+The site opens on **Today**: a first visit is one real round, no plan
 needed. **Road to 60** is the second tab; with no rounds yet it explains how a day works instead of showing empty numbers.
 
-- **Play**: five rows, nothing recommended. A click starts a mode (Custom opens its form); or choose with `1–5` or `↑ ↓` and press `Enter`.
+- **Arithmetic** (Train): five rows, the last opens Road to 60. A click starts a mode (Custom opens its form); or choose with `1–5` or `↑ ↓` and press `Enter`.
 - **End of round**: a summary first: score, vs your average over your last 7 days played (and the step threshold),
   median time vs usual, first-try accuracy, rank among all your rounds in that mode, and up to 3
   takeaways (personal best, the operation that cost you most, freezes, a slowdown, wrong attempts).
@@ -251,7 +260,7 @@ needed. **Road to 60** is the second tab; with no rounds yet it explains how a d
 
 ## Keys
 
-`P` play · `C` Road to 60 · `N` learn · `X` matrices · `Q` finance · `R` facts (in Stats) · `A` stats · `S` settings · `E` `G` `L` open the Today, Progress or Log section · `T` light/dark · `?` help.
+`T` today · `P` train · `L` learn · `S` stats · `,` settings · `I` light or dark · `C` Road to 60 · `X` matrices · `Q` finance · `R` facts · `E` `G` `L` open the Today, Progress or Log section · `?` help.
 Play: `1–5` or `↑ ↓` select, `← →` toggle, `Enter`/`Space` start. Lesson: `Enter` practise, `F` timed round; in practice `Tab` shows the method.
 Road to 60: `Enter` start or continue today's session (once done: an extra round), `1–6` drills (6: accuracy round).
 Matrices: `Enter` start; in a round `Space` next entry, arrows move, `Enter` outline wrong entries, `Tab` skip.

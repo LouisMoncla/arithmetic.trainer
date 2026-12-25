@@ -136,7 +136,8 @@ Three-zone grid `1fr auto 1fr`: brand left (`translate="no"`), tabs centred in a
 | Tab | 17px/15px vertical padding, secondary ink; hover ink |
 | Active tab | `aria-current="page"`, ink, 600, a `--chip` pill in the track |
 | Compact | Brand row, then tabs on their own row |
-| Tabs | Play · Road to 60 · Learn · Finance · Stats (`TABS` in ui.js). Settings is a gear; the facts view is inside Stats. |
+| Tabs | Today · Train · Learn · Stats (`TABS` in ui.js). Settings is a gear; the facts view is inside Stats. |
+| Skill card, readiness bar | `.card` in `.cards`; `.ready` is a black fill on a grey track, with the number beside it. |
 
 ---
 

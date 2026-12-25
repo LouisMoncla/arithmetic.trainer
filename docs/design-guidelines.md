@@ -40,7 +40,7 @@ Everything works without a mouse.
 | Key | Action |
 |---|---|
 | Tab | Skip link first, then bar, then content |
-| P R A S | Play, facts (in Stats), Stats, Settings |
+| T P L S , I R | Today, Train, Learn, Stats, Settings, theme, facts |
 | E G L | Open Stats at Today, Progress, Log |
 | ? / Esc | Open / close the shortcut list |
 | T | Switch light and dark |
