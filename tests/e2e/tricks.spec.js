@@ -2,21 +2,25 @@
 const { test, expect } = require('@playwright/test');
 const { openApp, tick, startSelected, answerBox, answerCurrent, solveFraction, rounds, endRound } = require('./helpers');
 
-test('the Tricks group is modes 8, 9 and 0', async ({ page }) => {
-  await openApp(page);
-  await expect(page.getByRole('heading', { name: 'Tricks' })).toBeVisible();
-  await page.keyboard.press('8');
-  await expect(page.getByRole('button', { name: /Squares/, pressed: true })).toBeVisible();
-  await page.keyboard.press('9');
-  await expect(page.getByRole('button', { name: /% and fractions/, pressed: true })).toBeVisible();
-  await page.keyboard.press('0');
-  await expect(page.getByRole('button', { name: /Mixed tricks/, pressed: true })).toBeVisible();
+// The tricks are played from Learn: keys 1, 2, 3 (and K). `play` opens Learn and starts one.
+const play = async (page, key) => {
+  await page.keyboard.press('n');
+  await expect(page.getByTestId('learn-play')).toBeVisible();
+  await page.keyboard.press(key);
+};
+
+test('Learn lists the trick modes and a click starts one', async ({ page }) => {
+  await openApp(page, 'learn');
+  await page.getByTestId('learn-play-COMBI').click();
+  await tick(page, 3100);
+  await expect(page.getByTestId('game-question')).toContainText(/!|\d/);
+  await page.keyboard.press('Escape');
 });
 
 test('a Squares round saves trick questions, and D drills its slow ones', async ({ page }) => {
   await openApp(page);
-  await page.keyboard.press('8');
-  await startSelected(page);
+  await play(page, '1');
+  await tick(page, 3100);
   await expect(page.getByTestId('game-question')).toHaveText(/^\d+²$/);
   await answerCurrent(page);
   await tick(page, 6000);            // slow on the second one
@@ -38,8 +42,8 @@ test('a Squares round saves trick questions, and D drills its slow ones', async 
 
 test('% and fractions accepts a decimal answer, with or without the leading 0', async ({ page }) => {
   await openApp(page);
-  await page.keyboard.press('9');
-  await startSelected(page);
+  await play(page, '2');
+  await tick(page, 3100);
   const q = page.getByTestId('game-question'), score = page.getByTestId('game-score');
   let decimals = 0;
   for (let i = 1; i <= 40 && decimals < 2; i++) {
@@ -61,8 +65,8 @@ test('% and fractions accepts a decimal answer, with or without the leading 0', 
 
 test('trick rounds stay out of the steps', async ({ page }) => {
   await openApp(page);
-  await page.keyboard.press('0');
-  await startSelected(page);
+  await play(page, '3');
+  await tick(page, 3100);
   await answerCurrent(page);
   await endRound(page, 61000);
   await expect(page.getByTestId('end-score')).toHaveText('1');
@@ -77,8 +81,8 @@ test('trick rounds stay out of the steps', async ({ page }) => {
 
 test('a fraction answer: numerator first, then the denominator, no Enter', async ({ page }) => {
   await openApp(page);
-  await page.keyboard.press('9');
-  await startSelected(page);
+  await play(page, '2');
+  await tick(page, 3100);
   const q = page.getByTestId('game-question'), score = page.getByTestId('game-score');
   const num = page.getByRole('textbox', { name: 'Numerator' }), den = page.getByRole('textbox', { name: 'Denominator' });
   // Answer until a fraction-answer question comes up.
@@ -117,8 +121,8 @@ test('a fraction answer: numerator first, then the denominator, no Enter', async
 
 test('Tab skips a trick question: no point, saved as skipped, listed on the end screen', async ({ page }) => {
   await openApp(page);
-  await page.keyboard.press('8');
-  await startSelected(page);
+  await play(page, '1');
+  await tick(page, 3100);
   const q = page.getByTestId('game-question');
   const first = (await q.textContent()).trim();
   await tick(page, 2000);

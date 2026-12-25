@@ -254,7 +254,7 @@ test('the report has a Coach section with benchmarks, categories, focus history 
   assert.match(text, /^Families \(lost ms a question, points\): \+ and − \d+ ms \([\d.]+\), × big 0 ms \(0\.0\), ÷ big 0 ms \(0\.0\)\.$/m);
   assert.match(text, /^Accuracy \(per category, lost to wrong attempts\): 0 ms a question \(0\.0 points\); overall 0% wrong, .*; in the focus pool; wrong-attempt rate by session: 2026-10-01 0%, 2026-10-02 0%\.$/m);
   assert.match(text, /Benchmark by time of day: morning 46\.0 \(n2\), afternoon –, evening –, late 42\.0 \(n2\)/);
-  assert.match(text, /Warm-up curve \(Speed by round of the day, 2\+ days each\): R1 30\.0 \(2d\)/);
+  assert.match(text, /Warm-up curve \(Zetamac 60 s by round of the day, 2\+ days each\): R1 30\.0 \(2d\)/);
   assert.match(text, /^A day runs from 05:00 to 05:00 local/m);
 });
 

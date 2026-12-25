@@ -229,6 +229,12 @@ a.mode { text-decoration: none; }   /* a row that opens a page (Matrices on Play
 .mode .ds { color: var(--mid); font-size: 14px; }
 .mode .tag { font-size: var(--t-xs); }
 .mode.rec .nm { font-weight: 700; }
+/* Play: a row with a toggle beside it. The toggle is a sibling: a click on the row itself starts the round. */
+.modes li.with-seg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.modes li.with-seg > .mode { flex: 1 1 22em; width: auto; }
+.modes li.with-seg > .seg { background: var(--surface-2); margin-left: auto; }
+/* Phone: the toggle drops under its row's text, lined up with it, so it is clear which row it belongs to. */
+@media (max-width: 600px) { .modes li.with-seg > .seg { margin: 0 auto 10px 46px; } }
 .mode:hover:not(:disabled) { background: var(--surface-2); }
 .mode.sel, .mode.sel:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
 .mode.sel .k { background: var(--ink-2); color: var(--bg); }

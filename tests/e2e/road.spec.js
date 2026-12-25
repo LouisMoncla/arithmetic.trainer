@@ -40,7 +40,7 @@ test('the plan comes from my data; block 1 is saved as a session round and a rel
   const plan = page.getByTestId('road-plan');
   await expect(plan).toContainText('Focus A: × ÷ by 8, 7 and 9');   // × big costs the most in total: its 3 worst multipliers
   await expect(plan).toContainText('Focus B: Borrow subtraction');
-  await expect(plan.locator('li')).toHaveText([/Warm-up: Tables/, /Warm-up: Foundations/, /Focus A/, /Focus B/, /Main: Speed/, /Benchmark: Normal 120 s/]);
+  await expect(plan.locator('li')).toHaveText([/Warm-up: Tables/, /Warm-up: Foundations/, /Focus A/, /Focus B/, /Main: Zetamac 60 s/, /Benchmark: Zetamac 120 s/]);
   await expect(page.getByTestId('road-families').locator('li')).toHaveText([/^× big\d+ ms a question, costs ~\d+ points? \(Focus A\)$/, /^\+ and −.*\(Focus B\)$/, /^÷ big0 ms a question$/]);
   await expect(page.getByTestId('road-accuracy')).toContainText('0% of answers have a wrong attempt');
   await expect(page.getByTestId('road-gap')).toContainText('− with borrow3.5 s vs 1.9 s target');
@@ -117,14 +117,15 @@ test('the last benchmark round ends the session; later rounds are extra and get 
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('road-title')).toHaveText('Done for today');
   await expect(page.getByTestId('road-summary')).toContainText('Benchmark today44, 1, average 22.5');
-  await expect(page.getByTestId('road-start')).toContainText('Extra Normal 120 s');
+  await expect(page.getByTestId('road-start')).toContainText('Extra Zetamac 120 s');
 
   // A Speed round from Play: no method line, saved as extra
   await page.keyboard.press('p');
   await expect(page).toHaveURL(/#play$/);
   // The hash changes at once but Play draws on hashchange; a key before that would start Road drill 3.
   await expect(page.getByTestId('play-modes')).toBeVisible();
-  await page.keyboard.press('4');   // Speed
+  await page.keyboard.press('1');
+  await page.keyboard.press('ArrowLeft');   // Zetamac, 60 s
   await page.keyboard.press('Enter');
   await tick(page, 3100);
   await tick(page, 6000);
@@ -149,7 +150,7 @@ test('milestones, the 60 gate message (once) and the 7th session as a test day',
   await expect(page.getByTestId('road-gate-message')).toHaveText('60 reached. Next: squares to 25, fractions, percentages, Optiver-style.');
   await expect(page.getByTestId('stat-road-benchmark')).toContainText('61.5');
   await expect(page.locator('.hero-why')).toContainText('session 7. Test day');
-  await expect(page.getByTestId('road-plan').locator('li')).toHaveText([/Warm-up/, /Warm-up/, /Test day benchmark: Normal 120 s.*0 \/ 4/]);
+  await expect(page.getByTestId('road-plan').locator('li')).toHaveText([/Warm-up/, /Warm-up/, /Test day benchmark: Zetamac 120 s.*0 \/ 4/]);
   await page.keyboard.press('p');
   await expect(page.getByTestId('play-modes')).toBeVisible();   // really away, then back
   await page.keyboard.press('c');
@@ -193,7 +194,8 @@ test('a day runs until 05:00: after midnight the evening session is still today 
 
   await page.keyboard.press('p');
   await expect(page.getByTestId('play-modes')).toBeVisible();   // Play draws on hashchange
-  await page.keyboard.press('4');   // Speed
+  await page.keyboard.press('1');
+  await page.keyboard.press('ArrowLeft');   // Zetamac, 60 s
   await page.keyboard.press('Enter');
   await tick(page, 3100);
   await answerCurrent(page);

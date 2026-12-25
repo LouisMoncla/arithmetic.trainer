@@ -351,7 +351,7 @@
   function blockLabel(b) {
     return b.name + ': ' + (b.drill ? G.drillLabel(b.drill, b.n) : modeName(b.mode));
   }
-  var MODE_NAMES = { TABLES: 'Tables', WTABLES: 'Weighted tables', P2: 'Foundations', P3: 'Speed (Normal 60 s)', NORMAL120: 'Normal 120 s' };
+  var MODE_NAMES = { TABLES: 'Tables', WTABLES: 'Weighted tables', P2: 'Foundations', P3: G.MODES.P3.label, NORMAL120: G.MODES.NORMAL120.label };
   function modeName(m) { return MODE_NAMES[m] || m; }
 
   // ---------- milestones and the gate ----------

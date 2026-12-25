@@ -29,7 +29,7 @@
     });
     var view = ui.heatView || 'both';
     var nMistakes = S.mistakes(data.rounds).length;
-    var h = [pageHead('Review', 'Every fact you have practised and how fast you are on it.',
+    var h = [pageHead('Facts', 'Every fact you have practised and how fast you are on it. <a class="back" href="#stats">← Overview</a> <kbd>Esc</kbd>',
       '<button type="button" id="mis"' + (nMistakes ? '' : ' disabled title="No wrong or slow answers in your last 3 days"') + '>Replay mistakes <kbd>M</kbd></button>')];
 
     // One grid cell for the current view: { e: stats or undefined, label, chance, status }.
@@ -134,13 +134,14 @@
     $('#mis').addEventListener('click', playMistakes);
     $('#wtables').addEventListener('click', function () { playWeightedTables(); });
     // The view lives in the URL (#review/div) so it can be linked and survives a reload.
-    function viewHash(v) { setHash('review', v === 'both' ? null : v); }
+    function viewHash(v) { setHash('stats', v === 'both' ? 'facts' : 'facts/' + v); }
     function setView(v) {
       ui.heatView = v; viewHash(v); renderReview();
       var bt = $('.hv[data-view="' + v + '"]'); if (bt) bt.focus();
     }
     $$('.hv').forEach(function (bt) { bt.addEventListener('click', function () { setView(bt.getAttribute('data-view')); }); });
     K.screenKeys = function (e) {
+      if (e.key === 'Escape') { K.go('stats'); return true; }
       if (e.key === 'm' || e.key === 'M') { playMistakes(); return true; }
       if (e.key === 'w' || e.key === 'W') { playWeightedTables(); return true; }
       if (e.key === 'v' || e.key === 'V') {
@@ -155,5 +156,4 @@
   }
 
   K.renderReview = renderReview;
-  AT.UI.addScreen('review', renderReview);
 })();

@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { NOW, openApp, tick, startSelected, answerCurrent, dayKey, endRound, jump, statsLevel } = require('./helpers');
 
-test('the site is 103 and opens on Play, Interview-ready first; Road to 60 is second and explains itself to a new user', async ({ page }) => {
+test('the site is 103 and opens on Play, Zetamac first; Road to 60 is second and explains itself to a new user', async ({ page }) => {
   await openApp(page, null);
   await expect(page).not.toHaveURL(/#/);
   await expect(page).toHaveTitle('103 Mental Math');
@@ -15,8 +15,8 @@ test('the site is 103 and opens on Play, Interview-ready first; Road to 60 is se
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Play' })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('button.mode').first()).toHaveAttribute('data-mode', 'NORMAL120');
   await expect(page.locator('button.mode').first().locator('.k')).toHaveText('1');
-  await expect(page.getByRole('button', { name: /Interview-ready/, pressed: true })).toBeVisible();
-  await expect(page.locator('nav a')).toHaveText(['Play', 'Road to 60', 'Learn', 'Review', 'Finance', 'Stats']);
+  await expect(page.getByRole('button', { name: /Zetamac/, pressed: true })).toBeVisible();
+  await expect(page.locator('nav a')).toHaveText(['Play', 'Road to 60', 'Learn', 'Finance', 'Stats']);
   // a new user on Road to 60 gets the explanation, not empty numbers
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Road to 60' }).click();
   await expect(page.getByTestId('road-title')).toHaveText('Today’s session');
@@ -36,13 +36,13 @@ test('play: only the modes, no recommendation; number keys and arrows choose, En
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Play');
   await expect(page.locator('.mode .tag:not(:empty)')).toHaveCount(0);
   await expect(page.getByText(/Warm up first|Recommended|Step 1/)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Interview-ready/, pressed: true })).toBeVisible();   // row 1 selected
+  await expect(page.getByRole('button', { name: /Zetamac/, pressed: true })).toBeVisible();   // row 1 selected
 
   await page.keyboard.press('3');
   await expect(page.getByRole('button', { name: /Foundations/, pressed: true })).toBeVisible();
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowUp');
-  await expect(page.getByRole('button', { name: /Interview-ready/, pressed: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Zetamac/, pressed: true })).toBeVisible();
 
   await startSelected(page);
   await expect(page.getByTestId('game-timer')).toHaveText('2:00');   // a 120-second round
@@ -51,19 +51,17 @@ test('play: only the modes, no recommendation; number keys and arrows choose, En
   await page.keyboard.press('Escape');
 });
 
-test('play: a click starts the mode; Matrices, then Combinatorics (K), close the list', async ({ page }) => {
+test('play: five rows; a click on a row starts it, and the tricks and matrices are in Learn', async ({ page }) => {
   await openApp(page);
-  await expect(page.getByTestId('play-matrices')).toContainText('Matrices');
   const rows = page.locator('[data-testid="play-modes"] .mode');
-  await expect(rows.nth(-2)).toHaveAttribute('data-testid', 'play-matrices');
-  await expect(rows.last()).toHaveAttribute('data-testid', 'play-combi');
-  await expect(rows.last().locator('.k')).toHaveText('K');
-  await page.locator('.mode[data-mode="P3"]').click();
+  await expect(rows.locator('.nm')).toHaveText(['Zetamac', 'Tables', 'Foundations', 'Interview sim', 'Custom']);
+  await page.locator('.mode[data-mode="P2"]').click();
   await tick(page, 3100);
   await expect(page.getByTestId('game-question')).not.toHaveText(/^[123]$/);
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('play-modes')).toBeVisible();
-  await page.getByTestId('play-matrices').click();
+  await page.getByRole('link', { name: 'Learn', exact: true }).first().click();
+  await expect(page.getByTestId('learn-play').locator('.nm')).toHaveText(['Squares', '% and fractions', 'Mixed tricks', 'Combinatorics', 'Matrices']);
+  await page.getByTestId('learn-matrices').click();
   await expect(page).toHaveURL(/#matrices$/);
 });
 
@@ -78,58 +76,66 @@ function tablesHistory(count) {
 }
 const savedModes = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('arithmeticTrainer.v1')).rounds.map((r) => r.mode));
 
-test('play: Tables is row 2 until 150 of 187 table facts are measured', async ({ page }) => {
-  await openApp(page, 'play', { rounds: tablesHistory(149) });
-  await expect(page.locator('.mode[data-mode="TABLES"] .k')).toHaveText('2');
-  await expect(page.locator('.mode[data-mode="WTABLES"]')).toHaveCount(0);
-  await expect(page.getByTestId('play-plain-tables')).toHaveCount(0);
-});
-
-test('play: then Weighted tables takes row 2, plain Tables moves to T', async ({ page }) => {
-  await openApp(page, 'play', { rounds: tablesHistory(150) });
-  await expect(page.locator('.mode[data-mode="WTABLES"] .k')).toHaveText('2');
-  await expect(page.getByTestId('play-plain-tables').locator('.k')).toHaveText('T');
-  await expect(page.locator('.mode[data-mode="TABLES"]')).toHaveCount(1);
-  await expect(page.locator('.mode[data-mode="TRICKS"] .k')).toHaveText('0');   // the tenth numbered mode
-
-  // 2 then Enter plays Weighted tables
-  await page.keyboard.press('2');
+const playOneAndSave = async (page) => {
   await startSelected(page);
-  await expect(page.getByTestId('game-question')).toHaveText(/^\d+ [×÷] \d+$/);
   await answerCurrent(page);
-  await endRound(page, 61000);
+  await endRound(page, 121000);
   await expect(page.getByTestId('end-score')).toHaveText('1');
-  expect((await savedModes(page)).pop()).toBe('WTABLES');
+  return (await savedModes(page)).pop();
+};
+
+test('play: the Zetamac toggle picks 60 or 120 s, saves the old mode ids, and is remembered', async ({ page }) => {
+  await openApp(page);
+  await expect(page.getByTestId('play-choice-NORMAL120')).toHaveAttribute('aria-pressed', 'true');   // 120 s first
+  await page.getByTestId('play-choice-P3').click();                                                  // only changes the choice
+  await expect(page.getByTestId('play-modes')).toBeVisible();
+  await expect(page.getByTestId('game-timer')).toBeHidden();
+  await page.reload();
+  await expect(page.getByTestId('play-choice-P3')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('button.mode').first()).toHaveAttribute('data-mode', 'P3');
+  expect(await playOneAndSave(page)).toBe('P3');
 });
 
-test('play: T plays plain Tables once Weighted tables holds row 2', async ({ page }) => {
-  await openApp(page, 'play', { rounds: tablesHistory(150) });
-  await page.keyboard.press('t');
-  await tick(page, 3100);
-  await answerCurrent(page);
-  await endRound(page, 61000);
-  await expect(page.getByTestId('end-score')).toHaveText('1');
-  expect((await savedModes(page)).pop()).toBe('TABLES');
+test('play: ← → change the toggle of the chosen row', async ({ page }) => {
+  await openApp(page);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByTestId('play-choice-P3')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('play-choice-NORMAL120')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('play: the plain Tables row starts a plain round', async ({ page }) => {
+test('play: Tables starts not weighted whatever the history, and the weighted choice is remembered', async ({ page }) => {
   await openApp(page, 'play', { rounds: tablesHistory(187) });
-  await page.getByTestId('play-plain-tables').click();
-  await tick(page, 3100);
-  await answerCurrent(page);
-  await endRound(page, 61000);
-  await expect(page.getByTestId('end-score')).toHaveText('1');
-  expect((await savedModes(page)).pop()).toBe('TABLES');
+  await expect(page.getByTestId('play-choice-TABLES')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('2');
+  expect(await playOneAndSave(page)).toBe('TABLES');
+  await tick(page, 500);   // end-screen keys arm after 400 ms
+  await page.keyboard.press('h');
+  await expect(page.getByTestId('play-modes')).toBeVisible();
+  await page.getByTestId('play-choice-WTABLES').click();
+  await page.reload();
+  await expect(page.getByTestId('play-choice-WTABLES')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('2');
+  expect(await playOneAndSave(page)).toBe('WTABLES');
+});
+
+test('old weak-fact drill rounds still show in Stats, and its old link opens the facts', async ({ page }) => {
+  const old = { id: 'old-drill', startedAt: new Date(NOW.getTime() - 86400000).toISOString(), mode: 'DRILL', score: 17, settings: { duration: 60 }, questions: [] };
+  await openApp(page, 'stats/mode/DRILL', { rounds: [old] });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stats');
+  await expect(page.locator('main')).toContainText('17');
+  await page.goto(page.url().replace(/#.*$/, '#drill'));
+  await expect(page).toHaveURL(/#stats\/facts$/);
 });
 
 test('review: V cycles the heatmap views and the URL follows', async ({ page }) => {
-  await openApp(page, 'review');
+  await openApp(page, 'stats/facts');
   await expect(page.getByRole('button', { name: 'Combined', pressed: true })).toBeVisible();
   await page.keyboard.press('v');
   await expect(page.getByRole('button', { name: 'Multiplication', pressed: true })).toBeVisible();
-  await expect(page).toHaveURL(/#review\/mul$/);
+  await expect(page).toHaveURL(/#stats\/facts\/mul$/);
   await page.keyboard.press('v');
-  await expect(page).toHaveURL(/#review\/div$/);
+  await expect(page).toHaveURL(/#stats\/facts\/div$/);
   await expect(page.getByTestId('heatmap-cell-div-7-8')).toHaveAttribute('aria-label', /^56 ÷ 7 = 8/);
 
   // The view is deep-linkable.
@@ -138,7 +144,7 @@ test('review: V cycles the heatmap views and the URL follows', async ({ page }) 
 });
 
 test('review: W starts weighted tables', async ({ page }) => {
-  await openApp(page, 'review');
+  await openApp(page, 'stats/facts');
   await page.keyboard.press('w');
   await tick(page, 3100);
   await expect(page.getByTestId('game-question')).toHaveText(/^\d+ [×÷] \d+$/);
@@ -150,7 +156,7 @@ test('stats: a day link (old session link too), A from the end screen, and arrow
   await openApp(page, 'session/' + dayKey(yesterday), { history: true });
   await expect(page).toHaveURL(new RegExp('#stats/day/' + dayKey(yesterday) + '$'));
   // the day's last round decides the mode: the zetamac session ends on Interview-ready
-  await expect(page.getByTestId('stats-day')).toContainText('Interview-ready, day 1 of practice');
+  await expect(page.getByTestId('stats-day')).toContainText('Zetamac 120 s, day 1 of practice');
 
   // Play one Interview-ready round today, then A on the end screen opens today in that mode.
   await page.keyboard.press('p');
@@ -198,18 +204,18 @@ test('stats: one mode at a time, remembered; a calendar day opens that day, Esc 
   const r = (mode, daysAgo, score) => ({ id: 's' + (n++), startedAt: at(daysAgo, n), mode, score, settings: { duration: mode === 'NORMAL120' ? 120 : 60 }, questions: [] });
   await openApp(page, 'stats/mode', { rounds: [r('P3', 1, 30), r('P3', 1, 32), r('NORMAL120', 1, 55), r('P3', 0, 34)] });
   const modes = page.getByTestId('stats-modes');
-  await expect(modes.getByRole('button', { name: 'Interview-ready', pressed: true })).toBeVisible();   // the benchmark first
+  await expect(modes.getByRole('button', { name: 'Zetamac 120 s', pressed: true })).toBeVisible();   // the benchmark first
   await expect(page.getByTestId('stats-chart').locator('svg.chart')).toHaveCount(1);
   await expect(page.getByTestId('stat-stats-best')).toBeVisible();
 
-  await modes.getByRole('button', { name: 'Speed' }).click();
-  await expect(modes.getByRole('button', { name: 'Speed', pressed: true })).toBeVisible();
+  await modes.getByRole('button', { name: 'Zetamac 60 s' }).click();
+  await expect(modes.getByRole('button', { name: 'Zetamac 60 s', pressed: true })).toBeVisible();
   await expect(page).toHaveURL(/#stats\/mode\/P3$/);
-  await expect(page.locator('svg[aria-label="Speed day averages"]')).toHaveCount(1);
+  await expect(page.locator('svg[aria-label="Zetamac 60 s day averages"]')).toHaveCount(1);
   await page.goto(page.url().replace(/#.*$/, '#stats'));
   await expect(page.getByTestId('overview-more')).toBeVisible();   // D means the detail only once the overview is drawn (before, it is the drill)
   await page.keyboard.press('d');
-  await expect(modes.getByRole('button', { name: 'Speed', pressed: true })).toBeVisible();   // remembered in this browser
+  await expect(modes.getByRole('button', { name: 'Zetamac 60 s', pressed: true })).toBeVisible();   // remembered in this browser
 
   // the calendar: the days played are buttons; one opens its day
   const cal = page.getByTestId('stats-calendar');
@@ -217,7 +223,7 @@ test('stats: one mode at a time, remembered; a calendar day opens that day, Esc 
   await expect(cal.locator('.cal-d.on').first()).toHaveAttribute('aria-label', /2 rounds, average 31/);
   await cal.locator('.cal-d.on').first().click();
   await expect(page.getByTestId('day-scores').locator('li')).toHaveCount(2);
-  await expect(page.getByTestId('stats-day-modes').getByRole('button', { name: 'Speed', pressed: true })).toBeVisible();   // both modes of that day
+  await expect(page.getByTestId('stats-day-modes').getByRole('button', { name: 'Zetamac 60 s', pressed: true })).toBeVisible();   // both modes of that day
   await page.keyboard.press('ArrowRight');
   await expect(page.getByTestId('day-scores').locator('li')).toHaveCount(1);
   await expect(page.getByTestId('day-scores')).toContainText('34');
@@ -248,15 +254,15 @@ test('stats: old links and keys land on the right level', async ({ page }) => {
   await expect(page).toHaveURL(/#stats\/day\/\d{4}-\d{2}-\d{2}$/);
   await expect(page.getByTestId('stats-day')).toBeVisible();
 
-  // Review was a Stats section for a while; those links go to its own tab.
+  // Review is inside Stats now; its old links land there.
   await page.goto(page.url().replace(/#.*$/, '#stats/review/div'));
-  await expect(page).toHaveURL(/#review\/div$/);
+  await expect(page).toHaveURL(/#stats\/facts\/div$/);
   await expect(page.getByRole('button', { name: 'Division', pressed: true })).toBeVisible();
   await page.keyboard.press('p');
   await expect(page).toHaveURL(/#play$/);
   await page.keyboard.press('r');
-  await expect(page).toHaveURL(/#review$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Review' })).toBeVisible();
+  await expect(page).toHaveURL(/#stats\/facts$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Facts' })).toBeVisible();
 });
 
 test('settings: Copy report for Claude is in Backup', async ({ page }) => {
@@ -277,7 +283,7 @@ test('phone width: every tab is on screen, the nav does not scroll sideways', as
   await openApp(page);
   const nav = page.getByRole('navigation', { name: 'Main' });
   await expect(page.getByRole('link', { name: 'Settings' })).toBeInViewport({ ratio: 1 });
-  for (const name of ['Road to 60', 'Play', 'Learn', 'Review', 'Finance', 'Stats']) {
+  for (const name of ['Road to 60', 'Play', 'Learn', 'Finance', 'Stats']) {
     await expect(nav.getByRole('link', { name })).toBeInViewport({ ratio: 1 });
   }
 });

@@ -49,7 +49,7 @@ test('D opens the detail; groups are collapsed; Benchmark only filters Interview
   await page.keyboard.press('d');
   await expect(page).toHaveURL(/#stats\/mode\/NORMAL120$/);
   const modes = page.getByTestId('stats-modes');
-  await expect(modes.getByRole('button', { name: 'Interview-ready', pressed: true })).toBeVisible();
+  await expect(modes.getByRole('button', { name: 'Zetamac 120 s', pressed: true })).toBeVisible();
   for (const g of ['drills', 'other']) await expect(page.getByTestId('stats-group-' + g)).toHaveJSProperty('open', false);
   await expect(modes.getByRole('button', { name: 'Squares' })).toBeHidden();
   await expect(page.getByTestId('stat-stats-best')).toContainText('all 120 s rounds');
@@ -79,7 +79,7 @@ test('a day from the chart or the calendar, a round from its score; Esc climbs b
   await page.getByTestId('stats-chart').locator('svg.chart').focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp('#stats/day/' + dayKey(yesterday) + '$'));
-  await expect(page.getByTestId('stats-day')).toContainText('Speed, day');
+  await expect(page.getByTestId('stats-day')).toContainText('Zetamac 60 s, day');
   await expect(page.getByTestId('day-scores').locator('li')).toHaveCount(4);   // the 4 Speed rounds of the coach session
   await expect(page.getByTestId('stats-day')).toContainText('First-try accuracy');
   await page.keyboard.press('Escape');
@@ -118,5 +118,5 @@ test('Road to 60 drills have their own modes in Stats, × ÷ mixes grouped under
   const yesterday = dayKey(new Date(NOW.getTime() - 86400000));
   await page.goto(page.url().replace(/#.*$/, '#stats/P3/' + yesterday));
   await expect(page).toHaveURL(new RegExp('#stats/day/' + yesterday + '$'));
-  await expect(page.getByTestId('stats-day')).toContainText('Speed, day');
+  await expect(page.getByTestId('stats-day')).toContainText('Zetamac 60 s, day');
 });

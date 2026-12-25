@@ -50,7 +50,7 @@ for (const [w, h] of [[1366, 900], [390, 844]]) {
     await expect(page).toHaveURL(/#stats\/mode\/P3$/);   // the old link lands on the mode page
     await page.getByTestId('stats-rounds').locator('summary').first().click();   // a detail: closed until asked for
     // Speed: a line with a dot per round number, ticks 1 3 6 9 12+ only, no value printed on the chart
-    const speed = progress.locator('svg[aria-label="Speed average score by round of the day"]');
+    const speed = progress.locator('svg[aria-label="Zetamac 60 s average score by round of the day"]');
     await expect(speed).toHaveCount(1);
     await expect(speed.locator('text.xt')).toHaveText(['1', '3', '6', '9', '12+']);
     await expect(speed.locator('path.ln')).toHaveCount(1);

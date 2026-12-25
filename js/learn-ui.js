@@ -127,7 +127,18 @@
     if (ui.lesson === 'fractions') return renderFractions();
     if (ui.lesson && AT.Lessons.LESSONS[ui.lesson]) return renderLesson(ui.lesson);
     var names = G.trickNames(), tf = trickFacts();
-    var h = [pageHead('Learn', 'The shortcuts behind the trick modes. Read the rule, practise without a clock, then play a timed round.')];
+    var h = [pageHead('Learn', 'Play the trick modes, or open a lesson: read the rule, practise without a clock, then play a timed round.')];
+    var row = function (attrs, key, name, desc) {
+      return '<li><' + attrs + '><span class="k">' + key + '</span><span class="nm">' + name + '</span><span class="ds">' + desc + '</span><span class="tag"></span></';
+    };
+    h.push(section('Play the tricks', '<ol class="modes" data-testid="learn-play">' + [
+      ['SQUARES', '1', 'Squares', '11² to 30², and squares near 50 and 100'],
+      ['PERCENT', '2', '% and fractions', 'Percentages, fractions and decimals'],
+      ['TRICKS', '3', 'Mixed tricks', '× 11, × 25, near 100, squares'],
+      ['COMBI', 'K', 'Combinatorics', 'n! and n choose k, n up to 10']
+    ].map(function (m) {
+      return row('button type="button" class="mode" data-mode="' + m[0] + '" data-testid="learn-play-' + m[0] + '"', m[1], m[2], m[3]) + 'button></li>';
+    }).join('') + row('a class="mode" href="#matrices" data-testid="learn-matrices"', 'X', 'Matrices', '2 × 2 matrix products') + 'a></li></ol>'));
     AT.Lessons.GROUPS.forEach(function (g) {
       h.push(section(g.name, '<ol class="modes">' + g.types.map(function (t) {
         var f = tf[t];
@@ -165,7 +176,10 @@
     });
     h.push(keys([['↑ ↓', 'move'], ['Enter', 'open a lesson'], ['N', 'back here from a lesson']]));
     main.innerHTML = h.join('');
+    $$('button.mode[data-mode]').forEach(function (b) { b.addEventListener('click', function () { K.playStandard(b.getAttribute('data-mode')); }); });
     K.screenKeys = function (e) {
+      var trick = { 1: 'SQUARES', 2: 'PERCENT', 3: 'TRICKS', k: 'COMBI', K: 'COMBI' }[e.key];
+      if (trick) { K.playStandard(trick); return true; }
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return false;
       var links = $$('a.lesson'), i = links.indexOf(document.activeElement);
       var j = i < 0 ? 0 : (i + (e.key === 'ArrowDown' ? 1 : links.length - 1)) % links.length;

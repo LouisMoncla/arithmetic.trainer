@@ -1,5 +1,5 @@
 /*
- * play-ui.js — Play: the mode list, launching rounds, the weak-fact drill page and the Custom form.
+ * play-ui.js — Play: the mode list, launching rounds and the Custom form.
  * Shared helpers come from AT.UI.kit (ui.js). `data` and `main` are kept current by K.bind: never cache them elsewhere.
  */
 (function () {
@@ -14,26 +14,26 @@
   function showInterviewEnd() { return K.showInterviewEnd.apply(null, arguments); }
   function signedIn() { return K.signedIn.apply(null, arguments); }
 
-  // Play's first page and first mode is the benchmark, Zetamac Normal 120 s (key 1).
-  var MODES = [
-    { id: 'NORMAL120', label: 'Interview-ready', desc: 'Zetamac Normal, 120 seconds: the benchmark' },
-    { id: 'TABLES', label: 'Tables', desc: '× and ÷ up to 12 × 12' },
-    { id: 'P2', label: 'Foundations', desc: '× and ÷, one number up to 100' },
-    { id: 'P3', label: 'Speed', desc: 'Zetamac Normal, 60 seconds' },
-    { id: 'DRILL', label: 'Weak-fact drill', desc: 'Your slowest facts' },
-    { id: 'INTERVIEW', label: 'Interview sim', desc: '80 questions in 8 minutes' },
-    { id: 'CUSTOM', label: 'Custom', desc: 'Your own operations and ranges' },
-    { id: 'SQUARES', label: 'Squares', desc: '11² to 30², and squares near 50 and 100' },
-    { id: 'PERCENT', label: '% and fractions', desc: 'Percentages, fractions and decimals' },
-    { id: 'TRICKS', label: 'Mixed tricks', desc: '× 11, × 25, near 100, squares' }
+  // Play's rows, keys 1–5. A row with `choices` has a toggle beside it that picks which mode it starts; the mode ids
+  // are the stored ones, so history, steps and Road to 60 are the same as before.
+  var ROWS = [
+    { key: 'zetamac', label: 'Zetamac', desc: 'All four operations', name: 'Zetamac length',
+      choices: [{ v: 60, label: '60 s', id: 'P3' }, { v: 120, label: '120 s', id: 'NORMAL120' }] },
+    { key: 'weighted', label: 'Tables', desc: '× and ÷ up to 12 × 12', name: 'Tables weighting',
+      choices: [{ v: false, label: 'Not weighted', id: 'TABLES' }, { v: true, label: 'Weighted', id: 'WTABLES', desc: 'Your slow facts more often' }] },
+    { key: 'P2', label: 'Foundations', desc: '× and ÷, one number up to 100' },
+    { key: 'INTERVIEW', label: 'Interview sim', desc: '80 questions in 8 minutes' },
+    { key: 'CUSTOM', label: 'Custom', desc: 'Your own operations and ranges' }
   ];
-  // Takes the Tables row (row 2) once the tables grid is measured (P.recommend's warmMode): same key, plain Tables moves to T.
-  var WTABLES_MODE = { id: 'WTABLES', label: 'Weighted tables', desc: 'Tables, your slow facts more often' };
-  function modesFor(rec) {
-    return rec.warmMode === 'WTABLES' ? MODES.map(function (m) { return m.id === 'TABLES' ? WTABLES_MODE : m; }) : MODES;
+  function chosen(row) {
+    var v = data.settings.play && data.settings.play[row.key];
+    return row.choices.filter(function (c) { return c.v === v; })[0] || row.choices[row.key === 'zetamac' ? 1 : 0];
   }
-  // Keys 1–9 then 0 choose a mode, in this order.
-  var MODE_GROUPS = [['Zetamac', 0, 4], ['Training', 4, 7], ['Tricks', 7, 10]];
+  function modeId(row) { return row.choices ? chosen(row).id : row.key; }
+  function setChoice(row, v) {
+    var p = data.settings.play || {};
+    p[row.key] = v; data.settings.play = { zetamac: p.zetamac === 60 ? 60 : 120, weighted: !!p.weighted }; save();
+  }
   // ---------- launching rounds ----------
 
   // `tag` marks a Road to 60 session round ({ block, test }); any other round finished once today's session is done is extra.
@@ -64,15 +64,6 @@
   function playCustom(settings) {
     data.settings.custom = settings; save();
     launchZetamac('CUSTOM', settings, function () { return G.makeGenerator(settings, G.mulberry32(seed())); }, function () { playCustom(settings); });
-  }
-
-  // Weak-fact drill: recomputed each time so a replay targets the latest weak facts.
-  function playWeakDrill() {
-    var pool = S.drillPool(S.drillTargets(S.factStats(data.rounds)));
-    var s = G.modeSettings('P2'); s.source = 'weak';
-    launchZetamac('DRILL', s, function () {
-      return G.makeMixedGenerator({ pool: pool, share: 0.7, base: G.modeSettings('P2'), rng: G.mulberry32(seed()) });
-    }, playWeakDrill);
   }
 
   // Weighted tables: every × and ÷ table fact (each division direction apart), picked in proportion to (your time on it)².
@@ -161,8 +152,7 @@
   }
 
   function startMode(id) {
-    if (id === 'DRILL') go('drill');
-    else if (id === 'INTERVIEW') playInterview();
+    if (id === 'INTERVIEW') playInterview();
     else if (id === 'CUSTOM') submitCustom();
     else if (id === 'WTABLES') playWeightedTables();
     else playStandard(id);
@@ -174,10 +164,9 @@
   function renderPlay() {
     var rounds = data.rounds, st = data.settings;
     var info = P.current(rounds, st.stepOverride), cur = info.current, step = cur.step;
-    var today = todayKey(), rec = P.recommend(rounds, info, today);
-    var modes = modesFor(rec);
+    var today = todayKey();
     // Play is the list of modes, nothing recommended; Road to 60 is where the day is planned.
-    if (!ui.sel || !modes.some(function (m) { return m.id === ui.sel; })) ui.sel = modes[0].id;
+    if (!ROWS.some(function (r) { return r.key === ui.sel; })) ui.sel = ROWS[0].key;
     var h = [pageHead('Play', 'One round of any mode. For a plan, use <a href="#road">Road to 60</a>.')];
 
     // Notices: step completion (once), fatigue, backup reminder.
@@ -203,32 +192,22 @@
     } else if (own >= 10 && !signedIn()) notes.push('<p class="notice quiet">You have ' + own + ' rounds and no backup yet. Export one in Settings.</p>');
     if (notes.length) h.push('<div class="notices">' + notes.join('') + '</div>');
 
-    // All modes, in two groups; Custom's form opens under its row.
-    var body = [];
-    MODE_GROUPS.forEach(function (g) {
-      body.push('<h3 class="group">' + g[0] + '</h3><ol class="modes">');
-      modes.slice(g[1], g[2]).forEach(function (m, j) {
-        var i = g[1] + j;
-        body.push('<li><button type="button" class="mode' + (ui.sel === m.id ? ' sel' : '') + '" data-mode="' + m.id + '"' +
-          ' aria-pressed="' + (ui.sel === m.id) + '">' +
-          '<span class="k">' + modeKey(i) + '</span><span class="nm">' + esc(m.label) + '</span><span class="ds">' + esc(m.desc) + '</span>' +
-          '<span class="tag"></span></button>' + (ui.sel === m.id && m.id === 'CUSTOM' ? customPanel() : '') + '</li>');
-        // Once Weighted tables holds the Tables row, plain Tables sits under it on key T (outside 1–9 0 and the arrows).
-        if (m.id === 'WTABLES') body.push('<li><button type="button" class="mode" data-mode="TABLES" data-testid="play-plain-tables">' +
-          '<span class="k">T</span><span class="nm">Tables</span><span class="ds">Every fact equally often</span><span class="tag"></span></button></li>');
-      });
-      body.push('</ol>');
+    var body = ROWS.map(function (row, i) {
+      var c = row.choices ? chosen(row) : null, id = modeId(row), sel = ui.sel === row.key;
+      var toggle = c ? '<div class="seg" role="group" aria-label="' + row.name + '">' + row.choices.map(function (o) {
+        var on = o === c;
+        return '<button type="button" data-row="' + row.key + '" data-choice="' + o.id + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') +
+          ' data-testid="play-choice-' + o.id + '">' + o.label + '</button>';
+      }).join('') + '</div>' : '';
+      return '<li' + (c ? ' class="with-seg"' : '') + '><button type="button" class="mode' + (sel ? ' sel' : '') + '" data-mode="' + id + '" data-key="' + row.key + '" aria-pressed="' + sel + '">' +
+        '<span class="k">' + (i + 1) + '</span><span class="nm">' + esc(row.label) + '</span><span class="ds">' + esc((c && c.desc) || row.desc) + '</span>' +
+        '<span class="tag"></span></button>' + toggle + (sel && id === 'CUSTOM' ? customPanel() : '') + '</li>';
     });
-    // Matrices last: its own page with its options.
-    body.push('<h3 class="group">Matrices</h3><ol class="modes"><li><a class="mode" href="#matrices" data-testid="play-matrices">' +
-      '<span class="k">X</span><span class="nm">Matrices</span><span class="ds">2 × 2 matrix products</span><span class="tag"></span></a></li></ol>');
-    // Combinatorics under it: a trick mode (n!, n choose k) on key K, outside 1–9 0 and the arrows.
-    body.push('<h3 class="group">Combinatorics</h3><ol class="modes"><li><button type="button" class="mode" data-mode="COMBI" data-testid="play-combi">' +
-      '<span class="k">K</span><span class="nm">Combinatorics</span><span class="ds">n! and n choose k, n up to 10</span><span class="tag"></span></button></li></ol>');
-    h.push('<div data-testid="play-modes">' + body.join('') + '</div>');
+    h.push('<div data-testid="play-modes"><ol class="modes">' + body.join('') + '</ol></div>',
+      '<p class="mid small">Squares, percentages, mixed tricks, combinatorics and matrices are in <a href="#learn">Learn</a>.</p>');
     main.innerHTML = h.join('');
 
-    // A click starts the mode; Custom opens its form first.
+    // A click on a row starts its mode (Custom opens its form first); a click on a toggle only changes the choice.
     $$('button.mode').forEach(function (b) {
       b.addEventListener('click', function () {
         var id = b.getAttribute('data-mode');
@@ -236,21 +215,28 @@
         ui.sel = id; renderPlay(); var again = $('.mode[data-mode="' + id + '"]'); if (again) again.focus();
       });
     });
+    function pick(row, o) { setChoice(row, o.v); ui.sel = row.key; renderPlay(); }
+    $$('[data-choice]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var row = ROWS.filter(function (r) { return r.key === b.getAttribute('data-row'); })[0], id = b.getAttribute('data-choice');
+        pick(row, row.choices.filter(function (o) { return o.id === id; })[0]);
+        $('[data-choice="' + id + '"]').focus();
+      });
+    });
     if (ui.sel === 'CUSTOM') bindCustom();
 
     K.screenKeys = function (e) {
-      var ids = modes.map(function (m) { return m.id; }), i = ids.indexOf(ui.sel);
-      if ((e.key === 't' || e.key === 'T') && rec.warmMode === 'WTABLES') { playStandard('TABLES'); return true; }
-      if (e.key === 'k' || e.key === 'K') { playStandard('COMBI'); return true; }
-      if (/^[0-9]$/.test(e.key) && ids[(+e.key + 9) % 10]) { ui.sel = ids[(+e.key + 9) % 10]; renderPlay(); return true; }
-      if (e.key === 'ArrowDown') { ui.sel = ids[(i + 1) % ids.length]; renderPlay(); return true; }
-      if (e.key === 'ArrowUp') { ui.sel = ids[(i + ids.length - 1) % ids.length]; renderPlay(); return true; }
-      if (e.key === 'Enter' || e.key === ' ') { startMode(ui.sel); return true; }
+      var keys = ROWS.map(function (r) { return r.key; }), i = keys.indexOf(ui.sel), row = ROWS[i];
+      if (/^[1-9]$/.test(e.key) && ROWS[+e.key - 1]) { ui.sel = keys[+e.key - 1]; renderPlay(); return true; }
+      if (e.key === 'ArrowDown') { ui.sel = keys[(i + 1) % keys.length]; renderPlay(); return true; }
+      if (e.key === 'ArrowUp') { ui.sel = keys[(i + keys.length - 1) % keys.length]; renderPlay(); return true; }
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && row.choices) {
+        pick(row, row.choices[e.key === 'ArrowLeft' ? 0 : 1]); announce(row.label + ', ' + chosen(row).label); return true;
+      }
+      if (e.key === 'Enter' || e.key === ' ') { startMode(modeId(row)); return true; }
       return false;
     };
   }
-
-  function modeKey(i) { return String((i + 1) % 10); }   // 1–9, then 0
 
   // ---------- Custom ----------
 
@@ -333,36 +319,6 @@
     });
   }
 
-  // ---------- Drill ----------
-
-  function renderDrill() {
-    var targets = S.drillTargets(S.factStats(data.rounds)), lines = S.weakLines(targets, 10);
-    var nMistakes = S.mistakes(data.rounds).length;
-    var h = [pageHead('Weak-fact drill', 'Read the list once, then play 60 seconds. About 70% of the questions come from these facts, the rest are normal Foundations questions.',
-      '<button type="button" id="go" class="primary">Start the drill <kbd>Enter</kbd></button>' +
-      '<button type="button" id="mis"' + (nMistakes ? '' : ' disabled') + '>Replay mistakes <kbd>M</kbd></button>')];
-    var body;
-    if (lines.length) {
-      body = '<p class="sec-intro">Slowest first, with your median time.</p><ol class="weak">' + lines.map(function (l) {
-        return '<li><span class="f">' + esc(l.label) + '</span><span class="m">' + sec(l.ms) + ', ' + l.status + '</span></li>';
-      }).join('') + '</ol>';
-    } else {
-      body = '<p class="mid">No weak facts yet. Play a few Foundations or Speed rounds and they will show up here. Until then the drill plays normal Foundations.</p>';
-    }
-    h.push(section('Your weak facts', body));
-    h.push(section('Mistakes', '<p class="mid">' + (nMistakes
-      ? 'You have ' + plural(nMistakes, 'question') + ' answered wrong or stalled on (over 3 times your usual time for that operation) in your last 3 days. Replay mistakes plays a round with only those.'
-      : 'No wrong or slow answers in your last 3 days, so there is nothing to replay.') + '</p>'));
-    main.innerHTML = h.join('');
-    $('#go').addEventListener('click', playWeakDrill);
-    $('#mis').addEventListener('click', playMistakes);
-    K.screenKeys = function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { playWeakDrill(); return true; }
-      if (e.key === 'm' || e.key === 'M') { playMistakes(); return true; }
-      return false;
-    };
-  }
-
   K.baseOpts = baseOpts;
   K.launchZetamac = launchZetamac;
   K.playWeightedTables = playWeightedTables;
@@ -374,7 +330,6 @@
   K.playInterview = playInterview;
   K.playMatrix = playMatrix;
   K.renderPlay = renderPlay;
-  K.renderDrill = renderDrill;
+  K.playStandard = playStandard;
   AT.UI.addScreen('play', renderPlay);
-  AT.UI.addScreen('drill', renderDrill);
 })();

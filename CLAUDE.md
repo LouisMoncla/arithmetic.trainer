@@ -38,9 +38,9 @@ website with optional accounts. Both ways of running it must keep working.
 ```
 index.html, privacy.html, css/style.css (tokens on :root, dark mode by media query + [data-theme])
 js/ui.js            shell: shared state, helpers, routing, keys, theme, init, AT.UI.kit / addScreen
-js/play-ui.js       launching rounds, Play, weak-fact drill page, Custom      js/road-ui.js    Road to 60 page
+js/play-ui.js       launching rounds, Play, Custom                       js/road-ui.js    Road to 60 page
 js/end-ui.js        end screens, one-round analysis                           js/learn-ui.js   Learn, lessons, Matrices page
-js/stats-ui.js      Stats (overview, mode, day, round)                        js/review-ui.js  facts heatmap
+js/stats-ui.js      Stats (overview, mode, day, round)                        js/review-ui.js  facts heatmap (Stats)
 js/settings-ui.js   settings, backup, account                                 js/game.js       the round loop, all round kinds
 js/generator.js     questions, fact keys, mode settings                       js/stats.js      days, weak facts, reports per round
 js/coach.js         Road to 60 logic            js/progression.js  steps, Claude report        js/storage.js    load, migrate, export
@@ -52,6 +52,9 @@ tests/*.test.js (node --test), tests/e2e (Playwright), docs/design*.md, docs/dev
 
 A screen file takes shared helpers from `AT.UI.kit` and registers with `AT.UI.addScreen`. `data` is replaced on import and
 sync: get it through `K.bind` or `K.data()`, never keep your own copy. Screen key handler: `K.setKeys` / `K.screenKeys`.
+
+Tabs: one list, `TABS` in ui.js. Play's rows and toggles: `ROWS` in play-ui.js (a toggle only picks which stored mode id to start).
+Road to 60 is due to be demoted: add nothing to it, and keep its code in road-ui.js and coach.js.
 
 Script order matters (see index.html): logic files, then game → ui → the *-ui files → decks/*.js → app.
 

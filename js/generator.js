@@ -37,8 +37,8 @@
   var MODES = {
     TABLES:    { label: 'Tables',       ops: ['mul', 'div'],               ranges: { add: { a: [2, 100], b: [2, 100] }, mul: { a: [2, 12], b: [2, 12] } },  duration: 60 },
     P2:        { label: 'Foundations',         ops: ['mul', 'div'],               ranges: { add: { a: [2, 100], b: [2, 100] }, mul: { a: [2, 12], b: [2, 100] } }, duration: 60 },
-    P3:        { label: 'Speed',         ops: ['add', 'sub', 'mul', 'div'], ranges: { add: { a: [2, 100], b: [2, 100] }, mul: { a: [2, 12], b: [2, 100] } }, duration: 60 },
-    NORMAL120: { label: 'Interview-ready', ops: ['add', 'sub', 'mul', 'div'], ranges: { add: { a: [2, 100], b: [2, 100] }, mul: { a: [2, 12], b: [2, 100] } }, duration: 120 },
+    P3:        { label: 'Zetamac 60 s',  ops: ['add', 'sub', 'mul', 'div'], ranges: { add: { a: [2, 100], b: [2, 100] }, mul: { a: [2, 12], b: [2, 100] } }, duration: 60 },
+    NORMAL120: { label: 'Zetamac 120 s',   ops: ['add', 'sub', 'mul', 'div'], ranges: { add: { a: [2, 100], b: [2, 100] }, mul: { a: [2, 12], b: [2, 100] } }, duration: 120 },
     // Trick modes: training only, outside the steps.
     SQUARES:   { label: 'Squares',      types: ['sqmem', 'sq5', 'sq50', 'sq100'], duration: 60 },
     PERCENT:   { label: '% and fractions', types: ['pct', 'pctswap', 'frac', 'dec2frac', 'fracadd', 'fracsub'], duration: 60 },

@@ -30,7 +30,7 @@
   // Road to 60's categories (median vs target, cost in points), shared with the Stats detail of the Normal-format modes.
   function categoriesTable(est, mastered, testId) {
     var all = est.lost.slice().sort(function (a, b) { return b.lostMs - a.lostMs || b.freq - a.freq; });
-    return '<p class="sec-intro">Median over your last 3 days of Foundations, Speed and Normal 120 s (more days when a category has under ' + CO.MIN_N + ' answers). ' +
+    return '<p class="sec-intro">Median over your last 3 days of Foundations, Zetamac 60 s and 120 s (more days when a category has under ' + CO.MIN_N + ' answers). ' +
       'Share is how often Normal asks it. Above target costs points.</p><div class="tbl-scroll"><table class="compact" data-testid="' + testId + '"><tr><th scope="col">Category</th><th scope="col" class="n">Share</th>' +
       '<th scope="col" class="n">Answers</th><th scope="col" class="n">Median</th><th scope="col" class="n">Target</th><th scope="col" class="n">Wrong attempts</th><th scope="col" class="n">Costs</th><th scope="col">Note</th></tr>' +
       all.map(function (r) {
@@ -96,7 +96,7 @@
     if (notes.length) save();
 
     // Hero: today's plan and the one button.
-    var start = p.done ? 'Extra Normal 120 s (does not count)' : (p.started ? 'Continue today’s session' : 'Start today’s session');
+    var start = p.done ? 'Extra Zetamac 120 s (does not count)' : (p.started ? 'Continue today’s session' : 'Start today’s session');
     h.push('<section class="hero" aria-labelledby="road-title">' +
       '<p class="hero-why">Road to 60, session ' + p.n + (p.test ? '. Test day: no drills, 4 benchmark rounds' : '') + '</p>' +
       '<h1 class="hero-mode" id="road-title" data-testid="road-title">' + (p.done ? 'Done for today' : 'Today’s session') + '</h1>' +
@@ -116,7 +116,7 @@
     if (fresh) h.push(section('How it works', '<div data-testid="road-intro">' +
       '<p>Mental arithmetic for quant interviews. The benchmark is Zetamac Normal over 120 seconds: + − × ÷ as fast as you can. ' +
       '60 or more is a strong score.</p>' +
-      '<p>Each day, press Enter for today’s session: a warm-up, two focus drills, Speed rounds and two benchmark rounds, about 20 minutes. ' +
+      '<p>Each day, press Enter for today’s session: a warm-up, two focus drills, Zetamac 60 s rounds and two benchmark rounds, about 20 minutes. ' +
       'Answers go in as soon as they are right, no Enter. Every answer is timed, and from your times the coach picks what to drill next.</p>' +
       '<p>Want a single round instead? Every mode is in <a href="#play">Play</a>.</p></div>'));
 
@@ -140,12 +140,12 @@
       (acc.rate !== null ? '<span class="note">' + pct(acc.rate) + ' of answers have a wrong attempt (' + sec(acc.medWrong) + ' vs ' + sec(acc.medClean) + ' clean)' +
         (acc.cats.length ? '' : '. Not enough wrong and clean answers per category yet') + '.</span>' : '') + '</li></ol>';
     if (!fresh) h.push(section('Gap to 60', stats([
-      { label: 'Estimated score', value: est.shown ? String(est.score) : '–', note: est.shown ? 'From your median per category' : 'Play a few Speed rounds to get one', key: 'road-estimate' },
+      { label: 'Estimated score', value: est.shown ? String(est.score) : '–', note: est.shown ? 'From your median per category' : 'Play a few Zetamac 60 s rounds to get one', key: 'road-estimate' },
       { label: 'Benchmark', value: real.length ? f1(S.mean(real)) : '–', note: real.length ? 'Last ' + plural(real.length, 'session') : 'No session finished yet', key: 'road-benchmark' },
-      { label: 'Before coach', value: pre.length ? f1(S.mean(pre.map(function (s) { return s.stats.avg; }))) : '–', note: 'Normal 120 s, last ' + plural(pre.length, 'day'), key: 'road-before' }
+      { label: 'Before coach', value: pre.length ? f1(S.mean(pre.map(function (s) { return s.stats.avg; }))) : '–', note: 'Zetamac 120 s, last ' + plural(pre.length, 'day'), key: 'road-before' }
     ]) + famList + '<p class="sec-intro">Costliest categories.</p>' + (top.length ? '<ol class="road-gap" data-testid="road-gap">' + top.map(function (r) {
       return '<li><span class="f">' + esc(CO.catName(r.key)) + '</span><span class="m">' + sec(r.median) + ' vs ' + sec(r.target) + ' target → costs ~' + Math.max(1, Math.round(r.points)) + ' ' + (Math.round(r.points) > 1 ? 'points' : 'point') + '</span></li>';
-    }).join('') + '</ol>' : '<p class="mid" data-testid="road-gap">' + (est.coverage > 0 ? 'Every category with enough data is at its target.' : 'Not enough data yet. Play a few Speed rounds and your biggest gaps show here.') + '</p>'), null, 'road-gap-sec'));
+    }).join('') + '</ol>' : '<p class="mid" data-testid="road-gap">' + (est.coverage > 0 ? 'Every category with enough data is at its target.' : 'Not enough data yet. Play a few Zetamac 60 s rounds and your biggest gaps show here.') + '</p>'), null, 'road-gap-sec'));
 
     // Milestones and the gate.
     if (!fresh) h.push(section('Milestones', '<p class="milestones" data-testid="road-milestones">' + prog.milestones.map(function (m) {
@@ -173,9 +173,9 @@
     if (tod.some(function (x) { return x.n; })) h.push(section('Benchmark by time of day', '<table class="compact" data-testid="road-tod"><tr><th scope="col">Time</th><th scope="col" class="n">Rounds</th><th scope="col" class="n">Average</th></tr>' +
       tod.map(function (x) { return '<tr><td>' + TOD_NAMES[x.tod] + '</td><td class="n">' + x.n + '</td><td class="n">' + (x.n ? f1(x.avg) : '–') + '</td></tr>'; }).join('') + '</table>'));
     var curve = CO.warmupCurve(rounds);
-    if (curve.length) h.push(section('Warm-up curve', curve.length ? '<p class="sec-intro">Average Speed score by round number within a day (round numbers played on 2 or more days). A flatter start means a shorter warm-up.</p>' +
-      '<p class="chart-cap">Speed score by round of the day</p>' + roundChart(curve, 'Average Speed score by round of the day') :
-      '<p class="mid">Play Speed rounds on 2 days to see it.</p>', null, 'road-warmup'));
+    if (curve.length) h.push(section('Warm-up curve', curve.length ? '<p class="sec-intro">Average Zetamac 60 s score by round number within a day (round numbers played on 2 or more days). A flatter start means a shorter warm-up.</p>' +
+      '<p class="chart-cap">Zetamac 60 s score by round of the day</p>' + roundChart(curve, 'Average Zetamac 60 s score by round of the day') :
+      '<p class="mid">Play Zetamac 60 s rounds on 2 days to see it.</p>', null, 'road-warmup'));
 
     main.innerHTML = h.join('');
 

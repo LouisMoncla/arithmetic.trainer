@@ -17,13 +17,13 @@
   var STEPS = [
     // `id` is stored (stepOverride, announced) and never shown; people see `n` and `name`.
     { id: 'P2', n: 1, name: 'Foundations', mode: 'P2', threshold: 18, desc: '× and ÷, 2–12 by 2–100, 60 s' },
-    { id: 'P3', n: 2, name: 'Speed', mode: 'P3', threshold: 25, desc: 'all four operations, 60 s' },
-    { id: 'P4', n: 3, name: 'Interview-ready', mode: 'NORMAL120', threshold: 60, desc: 'all four operations, 120 s' }
+    { id: 'P3', n: 2, name: G.MODES.P3.label, mode: 'P3', threshold: 25, desc: 'all four operations, 60 s' },
+    { id: 'P4', n: 3, name: G.MODES.NORMAL120.label, mode: 'NORMAL120', threshold: 60, desc: 'all four operations, 120 s' }
   ];
   var MIN_ROUNDS = 3, IN_A_ROW = 3;
 
   var MODE_LABELS = {
-    TABLES: 'Tables', WTABLES: 'Weighted tables', P2: 'Foundations', P3: 'Speed', NORMAL120: 'Interview-ready', DRILL: 'Drill',
+    TABLES: 'Tables', WTABLES: 'Weighted tables', P2: 'Foundations', P3: G.MODES.P3.label, NORMAL120: G.MODES.NORMAL120.label, DRILL: 'Drill',
     INTERVIEW: 'Interview sim', CUSTOM: 'Custom',
     SQUARES: 'Squares', PERCENT: '% and fractions', TRICKS: 'Mixed tricks', COMBI: 'Combinatorics', MATRIX: 'Matrices', FINANCE: 'Finance'
   };
@@ -156,7 +156,7 @@
     var rs = ctx.rounds, all = CO.sessions(rs);
     L.push('## Coach (Road to 60)');
     var prog = CO.progress(rs), done = prog.sessions;
-    L.push('Benchmark (Normal 120 s, block 6), last 10 sessions:' + (done.length ? '' : ' none yet'));
+    L.push('Benchmark (Zetamac 120 s, block 6), last 10 sessions:' + (done.length ? '' : ' none yet'));
     done.slice(-10).forEach(function (s) {
       L.push('  S' + s.n + ' ' + s.day + (s.test ? ' test' : '') + ': ' + s.bench.join(', ') + '  avg ' + f1(s.avg));
     });
@@ -192,7 +192,7 @@
     L.push('Mastered: ' + (Object.keys(m).length ? Object.keys(m).map(function (k) { return k + ' (' + m[k] + ')'; }).join(', ') : 'none yet'));
     L.push('Benchmark by time of day: ' + CO.benchByTime(rs).map(function (x) { return x.tod + ' ' + (x.n ? f1(x.avg) + ' (n' + x.n + ')' : '–'); }).join(', '));
     var curve = CO.warmupCurve(rs);
-    L.push('Warm-up curve (Speed by round of the day, 2+ days each): ' + (curve.length ? curve.map(function (x) { return 'R' + x.label + ' ' + f1(x.avg) + ' (' + x.days + 'd)'; }).join(', ') : 'none yet'));
+    L.push('Warm-up curve (Zetamac 60 s by round of the day, 2+ days each): ' + (curve.length ? curve.map(function (x) { return 'R' + x.label + ' ' + f1(x.avg) + ' (' + x.days + 'd)'; }).join(', ') : 'none yet'));
   }
 
   // Finance tab: accuracy per category and the weakest templates (template ids, reproducible with a seed).
@@ -280,7 +280,7 @@
       'trends are per practice day (a regression on the day number, needing 4 practice days within the last 14).');
     L.push('Steps: a day qualifies with >= ' + MIN_ROUNDS + ' rounds of the step mode; the step is done after ' +
       IN_A_ROW + ' qualifying days in a row with average >= threshold.');
-    L.push('Benchmark = the Road to 60 benchmark: block 6 (Normal 120 s) of complete coach sessions. Other Normal 120 s rounds count in the mode\'s own averages, not in it.');
+    L.push('Benchmark = the Road to 60 benchmark: block 6 (Zetamac 120 s) of complete coach sessions. Other Zetamac 120 s rounds count in the mode\'s own averages, not in it.');
     L.push('Wrong attempt = a wrong full answer typed before the right one (or a wrong or skipped final answer where those exist). ' +
       'Accuracy = 1 − share of answered questions with a wrong attempt. Time figures are medians.');
     L.push('Freeze = in a round, an answer over 3x the round median and over 1.5 s (+ − × ÷ answers over 8 s are also listed with their method). ' +

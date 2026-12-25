@@ -106,7 +106,6 @@
   // Defined in the screen files, looked up when called.
   function baseOpts() { return kit.baseOpts.apply(null, arguments); }
   function renderPlay() { return kit.renderPlay.apply(null, arguments); }
-  function renderDrill() { return kit.renderDrill.apply(null, arguments); }
   function renderRoad() { return kit.renderRoad.apply(null, arguments); }
   function endKeys() { return kit.endKeys.apply(null, arguments); }
   function endButtons() { return kit.endButtons.apply(null, arguments); }
@@ -116,7 +115,6 @@
   function renderLearn() { return kit.renderLearn.apply(null, arguments); }
   function statsRoute() { return kit.statsRoute.apply(null, arguments); }
   function renderStats() { return kit.renderStats.apply(null, arguments); }
-  function renderReview() { return kit.renderReview.apply(null, arguments); }
   function renderSettings() { return kit.renderSettings.apply(null, arguments); }
   function onSyncChange() { return kit.onSyncChange.apply(null, arguments); }
 
@@ -124,10 +122,17 @@
 
   // The first page: the bare URL, unknown hashes and the logo go here.
   var HOME = 'play';
+  // The top bar, in order: [screen, label, key]. Add, remove or reorder a tab here only.
+  var TABS = [['play', 'Play', 'P'], ['road', 'Road to 60', 'C'], ['learn', 'Learn', 'N'], ['finance', 'Finance', 'Q'], ['stats', 'Stats', 'A']];
+  function drawTabs() {
+    document.querySelector('nav[aria-label="Main"]').innerHTML = TABS.map(function (t) {
+      return '<a href="#' + t[0] + '" title="' + t[1] + ' (' + t[2] + ')">' + t[1] + '</a>';
+    }).join('');
+  }
   var SCREENS = {};   // filled by each screen file through addScreen
   // Old links keep working: these hash prefixes moved (Session became Day, inside Stats).
   // Stats was three sections (Today, Progress, Log); their links land on the one page, #log on the zetamac form.
-  var MOVED = { session: 'stats/day', progress: 'stats', log: 'stats/add', 'stats/session': 'stats/day', 'stats/review': 'review',
+  var MOVED = { session: 'stats/day', progress: 'stats', log: 'stats/add', 'stats/session': 'stats/day', 'stats/review': 'stats/facts', review: 'stats/facts', drill: 'stats/facts',
     'stats/progress': 'stats', 'stats/log': 'stats/add' };
 
   function canonical(hash) {
@@ -160,7 +165,6 @@
     if (name === 'play') ui.sel = null; // fresh default selection each visit
     if (name === 'learn') ui.lesson = parts[1] || null;
     ui.parts = parts;
-    if (name === 'review') ui.heatView = ['mul', 'div'].indexOf(parts[1]) >= 0 ? parts[1] : 'both';
     if (name === 'stats') statsRoute(parts);
     SCREENS[name]();
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
@@ -186,9 +190,10 @@
     if ((e.key === 'Enter' || e.key === ' ') && (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SUMMARY')) return;
     if (kit.screenKeys && kit.screenKeys(e) === true) { e.preventDefault(); return; }
     // E opens Stats on today (G and L opened Stats sections that are gone).
-    var map = { p: 'play', c: 'road', n: 'learn', x: 'matrices', q: 'finance', r: 'review', d: 'drill', a: 'stats', s: 'settings' };
+    var map = { x: ['matrices'], r: ['stats', 'facts'], s: ['settings'] };
+    TABS.forEach(function (t) { map[t[2].toLowerCase()] = [t[0]]; });
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (map[k]) { e.preventDefault(); go(map[k]); }
+    if (map[k]) { e.preventDefault(); go(map[k][0], map[k][1]); }
     else if (k === 'e') { e.preventDefault(); go('stats', 'day/' + todayKey()); }
     else if (e.key === '?') { e.preventDefault(); setHelp(true); }
     else if (k === 't') { e.preventDefault(); toggleTheme(); }
@@ -239,6 +244,7 @@
 
   function init(d) {
     main = document.getElementById('main');
+    drawTabs();
     assign(d);
     applyTheme();
     document.getElementById('theme-toggle').addEventListener('click', toggleTheme);

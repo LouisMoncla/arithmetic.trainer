@@ -42,6 +42,7 @@
       ui.statsLevel = 'mode';
       if (parts[2]) ui.statsMode = decodeURIComponent(parts[2]);
       if (date(parts[3])) ui.calMonth = parts[3].slice(0, 7);
+    } else if (p1 === 'facts') { ui.statsLevel = 'facts'; ui.heatView = ['mul', 'div'].indexOf(parts[2]) >= 0 ? parts[2] : 'both';
     } else if (p1 === 'day') { ui.statsLevel = 'day'; ui.statsDay = date(parts[2]) || todayKey(); }
     else if (p1 === 'round') { ui.statsLevel = 'round'; ui.statsRound = decodeURIComponent(parts[2] || ''); }
     else if (p1 === 'add') { ui.statsLevel = 'mode'; ui.extOpen = true; }
@@ -68,6 +69,7 @@
   }
 
   function renderStats() {
+    if (ui.statsLevel === 'facts') return K.renderReview();   // the facts heatmap, also with no rounds
     var rounds = data.rounds, modes = playedModes(rounds);
     if (!modes.length) {
       main.innerHTML = pageHead('Stats', 'No rounds yet. Play one and your stats appear here, or start with <a href="#road">Road to 60</a>.') + extForm();
@@ -119,21 +121,21 @@
 
   function statsOverview(rounds) {
     var today = todayKey(), snap = CO.snapshot(rounds, today), hl = CO.headline(rounds, today, snap), w = S.weekWindows(today);
-    var h = ['<div class="page-head ov-top"><div><h1>Stats</h1></div></div>', '<div class="ov">'];
+    var h = ['<div class="page-head ov-top"><div><h1>Stats</h1></div><div class="actions"><a href="#stats/facts" data-testid="stats-facts-link">Facts heatmap</a> <kbd>R</kbd></div></div>', '<div class="ov">'];
 
     // 1. The benchmark and 2. the milestones on the way to 60.
     var coach = hl.source === 'coach';
-    var src = coach ? 'Based on Road to 60 sessions (block 6)' : hl.source === 'fallback' ? 'No Road to 60 benchmark yet: your Interview-ready days, last 7 days' : 'No Interview-ready round yet';
-    var tipV = coach ? 'Mean of your last 3 complete Road to 60 sessions, block 6: the Normal 120 s benchmark rounds that end each session (2, or 4 on a test day).'
-      : 'Mean of your Interview-ready day averages over the last 7 days. Once you finish a Road to 60 session, this becomes its benchmark.';
+    var src = coach ? 'Based on Road to 60 sessions (block 6)' : hl.source === 'fallback' ? 'No Road to 60 benchmark yet: your Zetamac 120 s days, last 7 days' : 'No Zetamac 120 s round yet';
+    var tipV = coach ? 'Mean of your last 3 complete Road to 60 sessions, block 6: the Zetamac 120 s benchmark rounds that end each session (2, or 4 on a test day).'
+      : 'Mean of your Zetamac 120 s day averages over the last 7 days. Once you finish a Road to 60 session, this becomes its benchmark.';
     var st = hl.status, status = st.state === 'improving' ? 'Improving: ' + signed(st.slope) + ' per practice day'
       : st.state === 'plateau' ? 'Plateau for ' + plural(Math.max(1, st.days), 'day') : 'Not enough data yet for a trend';
-    var stTip = 'A straight line through ' + (coach ? 'your benchmarks' : 'your Interview-ready days') + ' of your last 14 practice days (it needs 4 of them, spanning 7). ' +
+    var stTip = 'A straight line through ' + (coach ? 'your benchmarks' : 'your Zetamac 120 s days') + ' of your last 14 practice days (it needs 4 of them, spanning 7). ' +
       'Improving: over +0.2 a practice day, clear of the noise. Plateau: counted from the last day that beat your best by 1 or more.';
     var MS = CO.MILESTONES, pos = function (v) { return (Math.max(20, Math.min(60, v)) - 20) / 40 * 100; };
     var reached = hl.milestones.filter(function (x) { return x.day; }).map(function (x) { return x.m; });
     h.push('<div class="ov-panel ov-a">' +
-      '<section class="ov-head" data-testid="overview-headline" aria-labelledby="ov-h"><h2 class="ov-lab" id="ov-h">Interview-ready (120 s): benchmark</h2>' +
+      '<section class="ov-head" data-testid="overview-headline" aria-labelledby="ov-h"><h2 class="ov-lab" id="ov-h">Zetamac 120 s: benchmark</h2>' +
       '<p class="ov-big"><span class="ov-num num">' + (hl.value === null ? '–' : def(f1(hl.value), tipV)) + '</span>' +
       (hl.value === null ? '' : def(arrowHtml(hl.arrow, signed), 'The same benchmark over the last 7 days against the 7 days before: ↑ or ↓ beyond ±0.5, → inside, — when either week has none.')) + '</p>' +
       '<p class="ov-src">' + esc(src) + '</p></section>' +
@@ -153,8 +155,8 @@
     var normal = rounds.filter(CO.isNormal), within = function (days) { return normal.filter(function (r) { return days.indexOf(S.dayKey(r.startedAt)) >= 0; }); };
     var accNow = S.accuracy(within(w.now)), accBefore = S.accuracy(within(w.before));
     h.push('<div class="ov-tiles" data-testid="overview-tiles">' + stats([
-      modeTile('P3', 'Speed 60 s', 'ov-speed'), modeTile('P2', 'Foundations', 'ov-found'),
-      { label: 'Accuracy', value: accNow === null ? '–' : def(pct(accNow), 'Share of your answered Foundations, Speed and Interview-ready questions with no wrong attempt, last 7 days.'),
+      modeTile('P3', 'Zetamac 60 s', 'ov-speed'), modeTile('P2', 'Foundations', 'ov-found'),
+      { label: 'Accuracy', value: accNow === null ? '–' : def(pct(accNow), 'Share of your answered Foundations and Zetamac questions with no wrong attempt, last 7 days.'),
         note: def(arrowHtml(S.arrow(accNow, accBefore, 0.005), ppFmt), 'Against the 7 days before, in percentage points: ↑ (more accurate) or ↓ beyond ±0.5, → inside.'), key: 'ov-acc' }
     ]) + '</div>');
 
@@ -167,7 +169,7 @@
           : 'Points your 120 s score would gain with this at its Road to 60 target (your median over the last 3 to 10 days). Opens Road to 60.';
         return '<li><a class="def" href="#road" aria-describedby="' + id + '"><span class="f">' + esc(c.label) + '</span><span class="m">~' + p + ' ' + (p > 1 ? 'points' : 'point') + '</span>' +
           '<span class="tip" role="tooltip" id="' + id + '">' + esc(tip) + '</span></a></li>';
-      }).join('') + '</ol>' : '<p class="mid small">Not enough data yet. Play a few Speed rounds and what costs you most shows here.</p>') + '</section>');
+      }).join('') + '</ol>' : '<p class="mid small">Not enough data yet. Play a few Zetamac rounds and what costs you most shows here.</p>') + '</section>');
 
     // 5. Activity: the last 28 days and the streak.
     var act = S.activity(rounds, today, 28), n = act.filter(function (x) { return x.played; }).length, streak = S.streak(rounds, today);
@@ -239,7 +241,7 @@
       }).join('') + '</div>');
     }
     if (!ss.length) {
-      h.push('<p class="mid" data-testid="stats-no-bench">No Road to 60 benchmark round yet: they are the Normal 120 s rounds that end each Road to 60 session.</p>');
+      h.push('<p class="mid" data-testid="stats-no-bench">No Road to 60 benchmark round yet: they are the Zetamac 120 s rounds that end each Road to 60 session.</p>');
       h.push(extForm());
       main.innerHTML = h.join('');
       bindModePage(m);
@@ -295,7 +297,7 @@
       if (est.coverage > 0) det.push(details('Road to 60 categories', categoriesTable(est, CO.mastered(rounds), 'stats-categories'), 'stats-d-cats'));
     }
     var lines = S.weakLines(S.drillTargets(S.factStats(mine)), 10);
-    if (lines.length) det.push(details('Weak facts', '<p class="sec-intro">From this mode\'s rounds, slowest first, with your median time. The weak-fact drill works on them.</p><ol class="weak">' +
+    if (lines.length) det.push(details('Weak facts', '<p class="sec-intro">From this mode\'s rounds, slowest first, with your median time.</p><ol class="weak">' +
       lines.map(function (l) { return '<li><span class="f">' + esc(l.label) + '</span><span class="m">' + sec(l.ms) + ', ' + l.status + '</span></li>'; }).join('') + '</ol>', 'stats-d-weak'));
     // The calendar, with the details beside it (below it on a phone).
     h.push('<section class="sec stats-cal">' + calendar(month, ss, allDays, null) +

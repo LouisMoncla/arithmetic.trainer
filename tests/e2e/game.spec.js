@@ -96,7 +96,7 @@ test.describe('Zetamac round', () => {
 test.describe('Interview round', () => {
   test('Enter submits, Tab skips, and a wrong answer costs the penalty', async ({ page }) => {
     await openApp(page);
-    await page.keyboard.press('6');
+    await page.keyboard.press('4');
     await expect(page.getByRole('button', { name: /Interview sim/, pressed: true })).toBeVisible();
     await startSelected(page);
 

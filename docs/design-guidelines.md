@@ -40,9 +40,8 @@ Everything works without a mouse.
 | Key | Action |
 |---|---|
 | Tab | Skip link first, then bar, then content |
-| P R A S | Play, Review, Stats, Settings |
+| P R A S | Play, facts (in Stats), Stats, Settings |
 | E G L | Open Stats at Today, Progress, Log |
-| D | Weak-fact drill |
 | ? / Esc | Open / close the shortcut list |
 | T | Switch light and dark |
 | 1–9, 0, ↑ ↓ | Home: choose a mode (0 is the tenth) |
@@ -50,7 +49,7 @@ Everything works without a mouse.
 | Esc | In a round: stop without saving |
 | Enter, Tab | Interview: answer, skip |
 | Enter D A H | After a round: play again, drill slow questions, today's analysis, home |
-| M, W, V | Review: replay mistakes, weighted tables, switch heatmap view |
+| M, W, V | Facts: replay mistakes, weighted tables, switch heatmap view |
 | ← → | Today: previous / next day. On a focused chart or heatmap: move along it |
 
 ### Assistive Technology

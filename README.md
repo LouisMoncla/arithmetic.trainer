@@ -37,25 +37,30 @@ Every round is saved automatically on this computer, inside the browser's own st
 - Another browser, another browser profile or a private window starts empty. Export, then Import there.
 - Firefox may tie storage to the exact file path, so export before moving the folder if you use it.
 
-## Modes (Play screen, keys 1–9 and 0)
+## Modes
+
+**Play** (keys 1–5):
 
 | # | Mode | What it's for |
 |---|------|---------------|
-| 1 | **Interview-ready** | Zetamac Normal, 120 s: the real benchmark (step 3). |
-| 2 | **Tables** | ×÷ (2–12)×(2–12), 60 s. Warm-up. Once 150 of the 187 table facts have 2+ answers, row 2 becomes **Weighted tables** (the warm-up from then on) and plain Tables moves to a row on `T` under it. |
+| 1 | **Zetamac** `60 s \| 120 s` | All four operations, as zetamac.com. 120 s is the real benchmark (step 3), 60 s is step 2. The toggle (or `←` `→`) picks one and is remembered; each length keeps its own stats. |
+| 2 | **Tables** `Not weighted \| Weighted` | ×÷ (2–12)×(2–12), 60 s. Weighted: every × fact and every ÷ (each direction on its own) comes up in proportion to (your median time on it)², so slow facts appear far more often; facts with no data count as slowest until seen. Starts not weighted; the choice is remembered. |
 | 3 | **Foundations** | ×÷ (2–12)×(2–100), 60 s. One-digit × two-digit and big divisions (637 ÷ 7). |
-| 4 | **Speed** | Zetamac Normal, 60 s. |
-| – | **Weighted tables** | From Review (`W`), and row 2 of Play after the switch above. Tables, but every × fact and every ÷ (each direction on its own) comes up in proportion to (your median time on it)², so slow facts appear far more often. Facts with no data count as slowest until seen. Counts as the daily warm-up. |
-| 5 | **Weak-fact drill** | Shows your top 10 weak facts, then 60 s: ~70% from them (weighted by slowness, with their fact families), ~30% normal Foundations. |
-| 6 | **Interview sim** | Optiver-style: 80 questions in 8 min. Integers, decimals, fractions, percentages, estimates. Type and press Enter (`0.5`, `.5`, `1/2` all accepted); Tab skips; +1 / −1 (penalty set in Settings) / 0. |
-| 7 | **Custom** | Every Zetamac setting: operations, 4 ranges, 30/60/120/300 s. Save named presets. |
-| 8 | **Squares** | 60 s of squares: 11² to 30² by heart, ending in 5 (65²), near 50 (47²), near 100 (97², 104²). Tab skips a question (no point; it counts as a miss in Review). |
-| 9 | **% and fractions** | 60 s: percent of a number (15% of 80), swapped percentages (8% of 25 = 25% of 8), fractions as decimals (3 ÷ 8 = 0.375; `.375` works too), decimals as fractions (0.375 → 3/8) and adding or subtracting fractions (1/4 + 1/8 → 3/8). A fraction answer gets two boxes: type the numerator, and once it is right the cursor moves to the denominator; no Enter. Answers are in lowest terms (the screen says so under the boxes). Tab skips. |
-| 0 | **Mixed tricks** | 60 s mixing the shortcuts: squares, × 11, × 25, products near 100 (97 × 96), difference of squares (47 × 53 = 50² − 3²). Tab skips. |
-| K | **Combinatorics** | 60 s of factorials (3! to 10!) and n choose k (n 4 to 10, k 2 to n − 2): `7!`, `10 choose 3`. The answer goes in as soon as it is right; Tab skips. Last row of Play, under Matrices. |
+| 4 | **Interview sim** | Optiver-style: 80 questions in 8 min. Integers, decimals, fractions, percentages, estimates. Type and press Enter (`0.5`, `.5`, `1/2` all accepted); Tab skips; +1 / −1 (penalty set in Settings) / 0. |
+| 5 | **Custom** | Every Zetamac setting: operations, 4 ranges, 30/60/120/300 s. Save named presets. |
 
-Modes 8, 9, 0 and K are training only: they don't count toward the steps. Each question records which trick it
-trains (fact key `tr-sq5`, `tr-x11`…), so slow tricks show in Review, and a freeze shows the shortcut
+**Learn** also plays the trick modes (keys 1, 2, 3 and K there):
+
+| Key | Mode | What it's for |
+|---|------|---------------|
+| 1 | **Squares** | 60 s of squares: 11² to 30² by heart, ending in 5 (65²), near 50 (47²), near 100 (97², 104²). Tab skips a question (no point; it counts as a miss in Review). |
+| 2 | **% and fractions** | 60 s: percent of a number (15% of 80), swapped percentages (8% of 25 = 25% of 8), fractions as decimals (3 ÷ 8 = 0.375; `.375` works too), decimals as fractions (0.375 → 3/8) and adding or subtracting fractions (1/4 + 1/8 → 3/8). A fraction answer gets two boxes: type the numerator, and once it is right the cursor moves to the denominator; no Enter. Answers are in lowest terms (the screen says so under the boxes). Tab skips. |
+| 3 | **Mixed tricks** | 60 s mixing the shortcuts: squares, × 11, × 25, products near 100 (97 × 96), difference of squares (47 × 53 = 50² − 3²). Tab skips. |
+| K | **Combinatorics** | 60 s of factorials (3! to 10!) and n choose k (n 4 to 10, k 2 to n − 2): `7!`, `10 choose 3`. The answer goes in as soon as it is right; Tab skips. |
+| X | **Matrices** | 2 × 2 matrix products (see below). |
+
+The trick modes are training only: they don't count toward the steps. Each question records which trick it
+trains (fact key `tr-sq5`, `tr-x11`…), so slow tricks show in the facts view, and a freeze shows the shortcut
 worked on that exact question ("Ends in 5: 6 × 7 = 42, then 25 → 4225").
 
 In Zetamac modes the answer is accepted the moment it's right; no Enter. A full-length wrong
@@ -66,15 +71,15 @@ value counts as one wrong attempt (Backspace and keep going). `Esc` aborts (not 
 | Step | Mode | Advance when |
 |---|---|---|
 | 1 | Foundations | day average ≥ 18 for 3 days in a row |
-| 2 | Speed | day average ≥ 25 for 3 days in a row |
-| 3 | Interview-ready | day average ≥ 60 for 3 days in a row |
+| 2 | Zetamac 60 s | day average ≥ 25 for 3 days in a row |
+| 3 | Zetamac 120 s | day average ≥ 60 for 3 days in a row |
 
 A day only counts if it has at least 3 rounds in that step's mode. A day runs until 5 a.m.: a round at 00:30 belongs to the evening before. (In the code and saved data a day of practice is called a session, and the steps keep their old ids P2, P3, P4.)
 Rounds you enter from zetamac.com (Log screen) count too. Override the step in Settings.
 
 ## Road to 60 (key C)
 
-A coach for one goal: 60 or more on Normal 120 s. Open **Road to 60** in the top bar and press **Enter** for today's session. The app runs it round by round and, after each round, says what comes next:
+A coach for one goal: 60 or more on Zetamac 120 s. Open **Road to 60** in the top bar and press **Enter** for today's session. The app runs it round by round and, after each round, says what comes next:
 
 | Block | Rounds | What |
 |---|---|---|
@@ -82,13 +87,13 @@ A coach for one goal: 60 or more on Normal 120 s. Open **Road to 60** in the top
 | 2 Warm-up | 2 | Foundations |
 | 3 Focus A | 3 | The drill for the family that loses the most time (or the accuracy round, below) |
 | 4 Focus B | 3 | The drill for the next family |
-| 5 Main | 4 | Speed (Normal 60 s) |
-| 6 Benchmark | 2 | Normal 120 s: your official score |
+| 5 Main | 4 | Zetamac 60 s |
+| 6 Benchmark | 2 | Zetamac 120 s: your official score |
 
 Every 7th session is a test day: the warm-up, then 4 benchmark rounds, no drills. After block 6 the page says **Done for today** with a summary; anything you play after that is saved as *extra* and never counts. Close the tab whenever you like: the session resumes where you were.
 
 - **Categories.** Every + − × ÷ question gets one: + with or without carry, − with or without borrow, − from 100 or more, × and ÷ tables, and × and ÷ by each number 2–12 with the other factor over 12. Each has a target median (1.0 s for tables up to 2.4 s for big ×).
-- **Gap to 60.** Your median per category (from Foundations, Speed and Normal 120 s, last 3 days, more if a category has under 15 answers), how often Normal asks each one, the estimated score this gives, the lost time per family, accuracy, and the top 5 categories by lost time ("− with borrow: 3.1 s vs 1.9 s target → costs ~4 points").
+- **Gap to 60.** Your median per category (from Foundations, Speed and Zetamac 120 s, last 3 days, more if a category has under 15 answers), how often Normal asks each one, the estimated score this gives, the lost time per family, accuracy, and the top 5 categories by lost time ("− with borrow: 3.1 s vs 1.9 s target → costs ~4 points").
 - **Families.** Lost time adds up in 3 families: + and − (with complements), × big (every × N) and ÷ big (every ÷ N). One × N is only about 2% of Normal's questions, so the families are compared, not single categories. For + and − the drill is its costliest category (cross-100, borrow or carry); for × big or ÷ big it is a × ÷ drill on that family's 3 worst multipliers (for example × ÷ by 12, 8 and 6).
 - **Accuracy.** Time lost to wrong attempts, per category so hard questions don't count twice: how often you get it wrong × how much longer those answers take than clean ones (only categories with 5 wrong and 5 clean answers). When it costs more than the top family, Focus A is the **accuracy round**: Normal 60 s where a wrong digit loses the point; the question stays until you fix it and type the answer, so you learn to correct yourself and fast typing never spills into the next question. Accuracy leaves the pool after 3 sessions in a row under 8% wrong attempts and comes back above 12%.
 - **Drills** (keys 1–6): Complements (37 → 100, and 237 → 240), Carry addition, Borrow subtraction, Cross-100 subtraction, × ÷ by one number, and the accuracy round. Complements are never picked for you any more: play them here. After 5 seconds on a question a grey line shows the method (never the answer); turn it off in Settings.
@@ -99,11 +104,11 @@ Every 7th session is a test day: the warm-up, then 4 benchmark rounds, no drills
 
 ## Screens
 
-The top bar has six tabs: **Play**, **Road to 60**, **Learn**, **Review**, **Finance** and **Stats**. **Settings** is the gear at the top right, next to the light/dark toggle (`S`).
-The site opens on **Play**, with Interview-ready (Zetamac Normal, 120 s) as mode 1: a first visit is one real round, no plan
+The top bar has five tabs: **Play**, **Road to 60**, **Learn**, **Finance** and **Stats**. **Settings** is the gear at the top right, next to the light/dark toggle (`S`).
+The site opens on **Play**, with Zetamac 120 s selected: a first visit is one real round, no plan
 needed. **Road to 60** is the second tab; with no rounds yet it explains how a day works instead of showing empty numbers.
 
-- **Play**: every mode, nothing recommended. A click starts a mode (Custom opens its form); or choose with `1–9`, `0` or `↑ ↓` and press `Enter`. **Matrices** is the last row (also key `X`).
+- **Play**: five rows, nothing recommended. A click starts a mode (Custom opens its form); or choose with `1–5` or `↑ ↓` and press `Enter`.
 - **End of round**: a summary first: score, vs your average over your last 7 days played (and the step threshold),
   median time vs usual, first-try accuracy, rank among all your rounds in that mode, and up to 3
   takeaways (personal best, the operation that cost you most, freezes, a slowdown, wrong attempts).
@@ -224,12 +229,11 @@ needed. **Road to 60** is the second tab; with no rounds yet it explains how a d
   feedback line and on the Method sheet, never in the answer box or in saved data. Every question can be reopened from its code:
   `#finance/q/<template>/<seed>`. Saved as mode `FINANCE` (`settings.kind` = sprint, practice, intuition or mixed),
   questions as op `fin` with their template and seed; Log and the report show them.
-- **Drill** (mode 5, or `D`): weak-fact list and drill; `M` replays mistakes (wrong, or over 3× your median for that operation and over 1.5 s; last 3 days).
-- **Review** (`R`): tables heatmap (white = fast, black = slow) with three views, switched by the buttons next to the title or `V`: *Combined* (× and ÷ together), *Multiplication*, and *Division* (row = divide by, column = answer, so 56 ÷ 7 and 56 ÷ 8 are separate cells). Plus a sortable table of every fact key.
+- **Facts** (in Stats, `R`, `#stats/facts`): tables heatmap (white = fast, black = slow) with three views, switched by the buttons next to the title or `V`: *Combined* (× and ÷ together), *Multiplication*, and *Division* (row = divide by, column = answer, so 56 ÷ 7 and 56 ÷ 8 are separate cells). Plus a sortable table of every fact key; `M` replays mistakes (wrong, or over 3× your median for that operation and over 1.5 s; last 3 days), `W` plays weighted tables.
 - **Stats** (`A`), three levels; `Esc` goes back one.
   - **Overview** (`#stats`), one screen: your **benchmark** (the mean of your last 3 complete Road to 60 sessions, block 6;
-    before your first session, your Interview-ready days of the last 7), its arrow against the 7 days before and a one-line
-    trend (improving, plateau for N days, or not enough data), the milestone bar 40 to 60, three tiles (Speed 60 s,
+    before your first session, your Zetamac 120 s days of the last 7), its arrow against the 7 days before and a one-line
+    trend (improving, plateau for N days, or not enough data), the milestone bar 40 to 60, three tiles (Zetamac 60 s,
     Foundations, Accuracy: last 7 days, with arrows), **what costs you most** (Road to 60's top 3, each opens it), the last
     28 days and your streak. Every number shows its definition on hover or keyboard focus. `D` opens the detail.
   - **One mode** (`#stats/mode/<mode>`): the Zetamac modes always shown; Road to 60 drills and the other modes in groups
@@ -237,7 +241,7 @@ needed. **Road to 60** is the second tab; with no rounds yet it explains how a d
     time with its day, trend per practice day), the progress chart (goal line 18 / 25 / 60 on the step modes; a click or
     Enter on a day opens it), the calendar, and details on demand: time per operation (medians, last 7 days against before),
     round of the day (Road to 60 session rounds left out: the plan sets their order), Road to 60 categories (Foundations,
-    Speed, Interview-ready) and weak facts. Interview-ready counts every 120 s round; **Benchmark only** keeps block 6.
+    Zetamac 60 s and 120 s) and weak facts. Zetamac 120 s counts every 120 s round; **Benchmark only** keeps block 6.
     **Add scores from zetamac.com** is at the bottom.
   - **One day** (`#stats/day/<date>`; `E` opens today, `A` on any end screen opens that day): scores (each opens its round,
     × deletes one), median time against your usual, first-try accuracy, pace, fatigue, the 5 slowest or wrong questions;
@@ -247,8 +251,8 @@ needed. **Road to 60** is the second tab; with no rounds yet it explains how a d
 
 ## Keys
 
-`P` play · `C` Road to 60 · `N` learn · `X` matrices · `Q` finance · `R` review · `A` stats · `S` settings · `D` drill · `E` `G` `L` open the Today, Progress or Log section · `T` light/dark · `?` help.
-Play: `1–9`, `0` or `↑ ↓` select, `Enter`/`Space` start. Lesson: `Enter` practise, `F` timed round; in practice `Tab` shows the method.
+`P` play · `C` Road to 60 · `N` learn · `X` matrices · `Q` finance · `R` facts (in Stats) · `A` stats · `S` settings · `E` `G` `L` open the Today, Progress or Log section · `T` light/dark · `?` help.
+Play: `1–5` or `↑ ↓` select, `← →` toggle, `Enter`/`Space` start. Lesson: `Enter` practise, `F` timed round; in practice `Tab` shows the method.
 Road to 60: `Enter` start or continue today's session (once done: an extra round), `1–6` drills (6: accuracy round).
 Matrices: `Enter` start; in a round `Space` next entry, arrows move, `Enter` outline wrong entries, `Tab` skip.
 Finance: `Enter` start; sprint `H` pause and learn (`Enter` back), `Enter` checks a close answer, `Tab` skips; practice `Enter` check then next, `1–4` choose, `S` try a new one, `1–7` correct the mistake type (after a miss), `C` related calculation, `Esc` done; `M` Method sheet.
@@ -295,7 +299,7 @@ Each question maps to fact keys: `7x8` for tables (× and ÷ share it), `8x30s` 
 Slowness = median of (time ÷ your median for that operation) × (1 + wrong rate). Attempts older
 than 21 days count half. A fact is **weak** with slowness ≥ 1.5 over ≥ 3 attempts, or a stall in the last 2 days:
 an attempt over 3× your median for that operation (and over 1.5 s), so the bar follows your own pace.
-Review says "after a freeze" when that stall is the only reason. After a good day (every attempt at or under your median) it is
+The facts view says "after a freeze" when that stall is the only reason. After a good day (every attempt at or under your median) it is
 **improving**. After 3 good days it is **mastered**. A bad day sends it back to weak.
 
 ## Develop
@@ -354,7 +358,7 @@ npm run test:e2e
 ```
 
 They cover: auto-accept, wrong-attempt counting, time-up saving, Esc, Enter to replay, Interview
-scoring, the home hero, Review views and their URLs, Session deep links and `A`, Stats sections and old links, the skip link,
+scoring, the home hero, the facts views and their URLs, Session deep links and `A`, Stats sections and old links, the skip link,
 help, Learn (lessons, practice with the method on a miss, timed rounds saved as LEARN), Matrices, Finance (sprint auto-accept and
 estimates, practice with worked answers, seed links, intuition keys, the interview mix, saving on leave, progress), zetamac.com entry, export → reset → import, and account sync against a fake Supabase
 (served over http by `tests/e2e/server.js`): first sign-in merge, push, tombstones, pull.
