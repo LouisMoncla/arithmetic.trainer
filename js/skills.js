@@ -70,6 +70,9 @@
     return null;
   }
 
+  // The rounds "accuracy with penalties" counts: the numerical test (blocks and reviews too) and probability sprints.
+  function penalised(round) { return S.isNet(round) && /^(numtest|proba)$/.test(skillOf(round)); }
+
   // One round as 0–1: accuracy (60%) and score against the target (40%); accuracy alone when there is no target.
   function roundValue(round) {
     var qs = (round.questions || []).filter(function (q) { return !q.unanswered; });
@@ -78,6 +81,8 @@
       if (!t || !(t.right + t.wrong)) return null;
       return 0.6 * S.accuracyRate(t) + 0.4 * clamp(t.net / ((round.settings.count || 80) * TARGETS.netRatio));
     }
+    // Probability, like the numerical test: a skip is neither right nor a miss.
+    if (skillOf(round) === 'proba') qs = qs.filter(function (q) { return !q.skipped; });
     if (!qs.length) return null;
     var clean = qs.filter(function (q) { return !q.skipped && !q.learned && !S.isWrong(q); }).length / qs.length;
     var target = targetOf(round);
@@ -99,7 +104,7 @@
     return { value: n < MIN_ROUNDS ? null : Math.round(clamp(S.mean(vals)) * 100), n: n, lastDay: lastDay };
   }
 
-  var api = { SKILLS: SKILLS, TARGETS: TARGETS, MIN_ROUNDS: MIN_ROUNDS, get: get, live: live, skillOf: skillOf, readiness: readiness, roundValue: roundValue };
+  var api = { SKILLS: SKILLS, TARGETS: TARGETS, MIN_ROUNDS: MIN_ROUNDS, get: get, live: live, skillOf: skillOf, penalised: penalised, readiness: readiness, roundValue: roundValue };
   if (node) module.exports = api;
   else window.AT.Skills = api;
 })();

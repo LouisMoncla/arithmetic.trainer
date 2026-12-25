@@ -607,6 +607,22 @@
     return slot;
   }
 
+  // The next question of a sprint, from items[from] on, that reads like none already shown (`seen`, by its text), trying
+  // the item's other orders (and estimation points) first. { item, q, next } or null when nothing new is left.
+  function unasked(items, from, seen, st, rng) {
+    st = settings(st);
+    for (var i = from; i < items.length; i++) {
+      var it = items[i], orders = it.order ? [it.order] : shuffle(ordersFor(BY[it.key], st).slice(), rng);
+      for (var j = 0; j < orders.length; j++) {
+        for (var k = 0; k < (it.type === 'est' ? 6 : 1); k++) {
+          var q = question(it.key, it.type, orders[j], rng, { notation: st.notation });
+          if (!seen[q.promptText]) return { item: { key: it.key, type: it.type, order: orders[j], again: !!it.again }, q: q, next: i + 1 };
+        }
+      }
+    }
+    return null;
+  }
+
   // Plain label and advice for the fact engine ('ty-sin' → "Taylor: sin x").
   function label(key) { var e = BY[key]; return e ? 'Taylor: ' + e.text.fr : key; }
   function advice(q) { var e = BY[q.key]; return e ? e.method : ''; }
@@ -616,7 +632,7 @@
     monomial: monomial, rhs: rhs, instance: instance, truncate: truncate, toTex: toTex, toText: toText, full: full, nameOf: nameOf,
     evalTerms: evalTerms, candidates: candidates, wrongs: wrongs, question: question, fmt4: fmt4, settings: settings,
     ordersFor: ordersFor, pool: pool, answers: answers, isTaylor: isTaylor, mastery: mastery, states: states, pickSet: pickSet,
-    relearn: relearn, label: label, advice: advice, MASTER_MS: MASTER_MS
+    relearn: relearn, unasked: unasked, label: label, advice: advice, MASTER_MS: MASTER_MS
   };
   AT.Taylor = api;
   if (typeof module !== 'undefined') module.exports = api;

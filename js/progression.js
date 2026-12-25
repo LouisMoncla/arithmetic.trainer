@@ -158,8 +158,8 @@
     });
     var net = {};
     rs.forEach(function (x) {
-      if (x.mode !== 'INTERVIEW') return;
-      var t = S.tally(x, x.settings.negMark); if (!t) return;
+      if (!Skills.penalised(x)) return;
+      var t = S.tally(x); if (!t) return;
       var m = S.effMode(x), a = net[m] || (net[m] = { rounds: 0, right: 0, wrong: 0, skipped: 0, should: 0 });
       a.rounds++; a.right += t.right; a.wrong += t.wrong; a.skipped += t.skipped; a.should += S.shouldSkip(x.questions).length;
     });

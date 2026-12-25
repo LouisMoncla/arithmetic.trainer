@@ -60,3 +60,27 @@ test('4: estimates are one in five, and the hint states a true range', () => {
   const q = { answer: 101 * 9, rel: 0.05 };
   assert.ok(G.checkInterview(q, '864') && G.checkInterview(q, '954') && !G.checkInterview(q, '860') && !G.checkInterview(q, '960'));
 });
+
+test('a skip in a probability sprint is not a miss, and the sprint counts in accuracy with penalties', () => {
+  const q = (o) => Object.assign({ op: 'pb', correct: true, wrongAttempts: 0, timeMs: 1000 }, o);
+  const sprint = () => round('LEARN', { score: 5, settings: { lesson: 'proba-sprint-60', duration: 60, penalty: 1 },
+    questions: [q(), q(), q(), q(), q(), q({ correct: false, skipped: true }), q({ correct: false, skipped: true })] });
+  // five right, two skipped: accuracy 1, net 5 of a target 10
+  assert.strictEqual(K.readiness([sprint(), sprint(), sprint()], 'proba', '2026-12-25').value, 80);
+  assert.strictEqual(K.penalised(sprint()), true);
+  assert.strictEqual(K.penalised(round('INTERVIEW')), true);
+  assert.strictEqual(K.penalised(round('LEARN', { settings: { lesson: 'deck-trig-sprint-60' }, questions: [q()] })), false);
+});
+
+test('a Taylor sprint never shows a question twice, and ends when there is nothing new', () => {
+  const TY = require('../js/taylor.js');
+  const st = TY.settings({ tiers: [1], types: ['f2dl', 'dl2f', 'est'], from: 2, to: 3 }), rng = G.mulberry32(3);
+  const items = TY.pickSet(TY.pool(st), [], [], S.dayKey, rng, 400), seen = {};
+  let i = 0, n = 0, got;
+  while ((got = TY.unasked(items, i, seen, st, rng))) {
+    assert.ok(!seen[got.q.promptText], got.q.promptText);
+    seen[got.q.promptText] = 1; i = got.next; n++;
+    assert.ok(n <= 400);
+  }
+  assert.ok(n > 20 && n < 400, String(n));
+});

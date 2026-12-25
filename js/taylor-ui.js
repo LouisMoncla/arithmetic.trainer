@@ -112,7 +112,7 @@
     var s = st(), rounds = K.data().rounds, rng = G.mulberry32(K.seed());
     var items = T.pickSet(T.pool(s), rounds, S.factStats(rounds), S.dayKey, rng, kind === 'learn' ? LEARN_COUNT : 400);
     sess = { kind: kind, duration: duration || null, s: s, rng: rng, items: items, i: 0, questions: [], score: 0,
-      startedAt: new Date(now()).toISOString(), saved: false, q: null, result: null, hinted: false };
+      startedAt: new Date(now()).toISOString(), saved: false, q: null, result: null, hinted: false, seen: {} };
     K.onLeave(leave);
     if (kind === 'sprint') { sess.deadline = now() + duration * 1000; startTimer(); }
     next();
@@ -120,11 +120,17 @@
 
   function next() {
     if (sess.kind === 'learn' && sess.i >= sess.items.length) { finish(); return; }
-    var it = sess.items[sess.i++ % sess.items.length], e = T.BY[it.key], orders = T.ordersFor(e, sess.s);
-    var order = it.order || orders[Math.floor(sess.rng() * orders.length)];
-    sess.item = { key: it.key, type: it.type, order: order, again: !!it.again };   // what was asked, for the comeback
-    sess.q = T.question(it.key, it.type, order, sess.rng, { notation: sess.s.notation });
-    sess.q.again = !!it.again;
+    if (sess.kind === 'sprint') {   // never the same question twice; when they run out, the sprint ends
+      var fresh = T.unasked(sess.items, sess.i, sess.seen, sess.s, sess.rng);
+      if (!fresh) { finish(); return; }
+      sess.i = fresh.next; sess.item = fresh.item; sess.q = fresh.q; sess.seen[fresh.q.promptText] = 1;
+    } else {
+      var it = sess.items[sess.i++ % sess.items.length], e = T.BY[it.key], orders = T.ordersFor(e, sess.s);
+      var order = it.order || orders[Math.floor(sess.rng() * orders.length)];
+      sess.item = { key: it.key, type: it.type, order: order, again: !!it.again };   // what was asked, for the comeback
+      sess.q = T.question(it.key, it.type, order, sess.rng, { notation: sess.s.notation });
+    }
+    sess.q.again = !!sess.item.again;
     sess.result = null; sess.hinted = false; sess.t0 = now();
     draw();
   }

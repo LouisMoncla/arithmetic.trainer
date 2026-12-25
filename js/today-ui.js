@@ -44,7 +44,7 @@
   }
   // One round in a line: its score, and accuracy when wrong answers cost.
   function line(r) {
-    var net = /^INTERVIEW/.test(S.effMode(r));
+    var net = S.isNet(r);
     return esc(K.label(S.effMode(r))) + ', score <b class="num">' + r.score + '</b>' + (net ? ', accuracy <b class="num">' + accuracy([r]) + '</b>' : '');
   }
   function blockResult(b) {

@@ -124,8 +124,8 @@
   function netAccuracy(rounds, days) {
     var right = 0, wrong = 0;
     rounds.forEach(function (r) {
-      if (r.mode !== 'INTERVIEW' || days.indexOf(S.dayKey(r.startedAt)) < 0) return;
-      var t = S.tally(r, r.settings.negMark);
+      if (!Skills.penalised(r) || days.indexOf(S.dayKey(r.startedAt)) < 0) return;
+      var t = S.tally(r);
       if (t) { right += t.right; wrong += t.wrong; }
     });
     return right + wrong ? right / (right + wrong) : null;
@@ -145,10 +145,10 @@
       }).join('') + '</section>');
 
     // 2. Accuracy where wrong answers cost.
-    var now = netAccuracy(rounds, w.now), before = netAccuracy(rounds, w.before);
+    var now = netAccuracy(data.rounds, w.now), before = netAccuracy(data.rounds, w.before);
     h.push('<div class="ov-tiles" data-testid="overview-accuracy">' + stats([
-      { label: 'Accuracy with penalties', value: now === null ? '–' : def(pct(now), 'Right out of answered in your numerical test rounds (blocks and reviews too), last 7 days. Skips are not counted.'),
-        note: now === null ? 'No numerical test round in the last 7 days' : def(arrowHtml(S.arrow(now, before, 0.005), ppFmt), 'Against the 7 days before, in percentage points.'), key: 'ov-net' }
+      { label: 'Accuracy with penalties', value: now === null ? '–' : def(pct(now), 'Right out of answered in your numerical test rounds (blocks and reviews too) and probability sprints, last 7 days. Skips are not counted.'),
+        note: now === null ? 'No numerical test or probability sprint in the last 7 days' : def(arrowHtml(S.arrow(now, before, 0.005), ppFmt), 'Against the 7 days before, in percentage points.'), key: 'ov-net' }
     ]) + '</div>');
 
     // 3. The benchmark, one line.

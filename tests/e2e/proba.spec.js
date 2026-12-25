@@ -442,7 +442,7 @@ test('on top of a Zetamac history, a Probability session changes nothing in Stat
     for (const hash of ['stats', 'stats/mode/P2', 'stats/day/2026-10-20']) {
       await page.goto(page.url().replace(/#.*$/, '#' + hash));
       await expect(page.locator('main')).not.toBeEmpty();
-      out[hash] = await page.evaluate(() => { const m = document.querySelector('main').cloneNode(true); const r = m.querySelector('[data-testid="overview-readiness"]'); if (r) r.remove(); document.body.appendChild(m); const t = m.innerText; m.remove(); return t; });   // readiness does count Probability
+      out[hash] = await page.evaluate(() => { const m = document.querySelector('main').cloneNode(true); m.querySelectorAll('[data-testid="overview-readiness"], [data-testid="overview-accuracy"]').forEach((e) => e.remove()); document.body.appendChild(m); const t = m.innerText; m.remove(); return t; });   // readiness and accuracy with penalties do count Probability
     }
     return out;
   };

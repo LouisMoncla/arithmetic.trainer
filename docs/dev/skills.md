@@ -30,4 +30,6 @@ The app is built around interview skills (owner's spec "interview hub", 2026-12-
 - **No repeats**: an interview round never shows a question twice and holds each of the five types once in every five; a deck
   sprint never asks a card (or the same text) twice and ends early if the cards run out. Estimates show the accepted range
   (`G.ESTIMATE_HINT`), the one extra line allowed on the game screen.
-
+- **Penalised rounds** (`Skills.penalised`): numerical test rounds and probability sprints make up "Accuracy with penalties"
+  and the report's accuracy lines. In probability readiness a skip is left out, as in the numerical test. Taylor sprints
+  also never repeat a question (`T.unasked`) and end early when none is left.
