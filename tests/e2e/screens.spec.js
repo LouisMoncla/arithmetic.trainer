@@ -167,6 +167,7 @@ test('stats: a day link (old session link too), A from the end screen, and arrow
   await page.keyboard.press('p');
   await expect(page.getByTestId('train-cards')).toBeVisible();
   await page.keyboard.press('1');
+  await expect(page.getByTestId('play-modes')).toBeVisible();
   await startSelected(page);
   await answerCurrent(page);
   await page.clock.fastForward(121000);   // one jump to the end of the clock instead of every 50 ms tick
