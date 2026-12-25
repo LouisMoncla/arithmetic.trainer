@@ -112,7 +112,7 @@
 
   function setData(d, verb) {
     ui.importPending = null;
-    data = AT.data = d;
+    K.assign(d);   // every screen file gets the new object; assigning here would leave the others on the old one
     save(); applyTheme();
     renderSettings();
     var msg = verb + '. You now have ' + plural(data.rounds.length, 'round') + '.';

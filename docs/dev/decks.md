@@ -68,7 +68,7 @@ Item numbers are the ones used across these notes.
       answers). Each deck reads only the rounds of its own lesson prefix. `tests/decks.test.js` and `decks.spec.js` assert the
       Road to 60 headline, trend, milestones, weak facts, overview and report are identical with rounds of three decks present.
     - **Learn menu.** `Decks.sections()` groups visible decks by `section` in registration order (script order): Probability
-      first (its own section, as before), then "Analysis" with Series & limits, Trigonometry… The menu loop in `ui.js` and the
+      first (its own section, as before), then "Analysis" with Series & limits, Trigonometry… The menu loop in `learn-ui.js` and the
       `#learn/<id>` hook replace the hard-coded Probability code. `#learn/<id>/graphs` is the Graph sheet.
     - **Expressions (`expr.js`).** Tokenizer → recursive descent → AST → closure; numbers (0.375, 0,375, .5, 2e-3), + - * / ^
       (right-associative, binds tighter than unary minus), implicit products (2pi, 3sqrt(2), 2(x+1)), constants pi π e,

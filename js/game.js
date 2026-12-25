@@ -310,9 +310,9 @@
   }
 
   Game.startZetamac = function (opts) {
-    // opts: { mode, settings, generator, duration, countdown, onEnd(round), onAbort(), hint?(q), strict? }
+    // opts: { mode, settings, generator, duration, countdown, onEnd(round), onAbort(), hint?(q), strict?, skip? (Tab skips) }
     start('zetamac', opts);
-    st.skip = (opts.settings.types || []).length > 0;   // trick modes only; plain Zetamac has no skip, like zetamac.com
+    st.skip = !!opts.skip || (opts.settings.types || []).length > 0;   // trick modes, or opts.skip; plain Zetamac has none, like zetamac.com
     zetamacInput(opts);
   };
 

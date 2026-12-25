@@ -15,10 +15,10 @@ Item numbers are the ones used across these notes.
 
 26. Stats in three levels, one definition per idea (owner's spec, 11-12, from the report "How stats are built in 103").
     - Overview `#stats` (`statsOverview`): exactly six blocks (test ids `overview-*`), one 1366 × 768 screen. Headline =
-      `CO.headline`: mean of the last 3 complete sessions' benchmarks (block 6); without one, Interview-ready day averages of
+      `CO.headline`: mean of the last 3 complete sessions' benchmarks (block 6); without one, Zetamac 120 s day averages of
       the last 7 days (`source: 'fallback'`). Arrows everywhere = `S.arrow` over `S.weekWindows` (last 7 calendar days vs
       the 7 before, ±0.5; accuracy ±0.5 points). Status from `S.trend` on that series: improving (slope > 0.2 and slope − SE
-      > 0), plateau for N calendar days (since the last day ≥ the best before it + 1), or not enough data. Tiles: Speed,
+      > 0), plateau for N calendar days (since the last day ≥ the best before it + 1), or not enough data. Tiles: Zetamac 60 s,
       Foundations (mean round score), Accuracy (`S.accuracy` over `CO.isNormal` rounds). Costs = `CO.costs` (top 3 of the
       families and accuracy, Road to 60's numbers; × ÷ big name their 3 worst multipliers). Activity = `S.activity`,
       `S.streak` (ends today, or yesterday while today is empty). `D` opens level 2 (shadows the global D only there).
@@ -28,7 +28,7 @@ Item numbers are the ones used across these notes.
       best of all time, trend word), the progress chart (goal 18 / 25 / 60; `picks` makes a click or Enter open the day via
       a `chartpick` event), calendar beside `<details>` panels: time per operation (`S.opMedians`), round of the day without
       coach rounds (all modes, one rule), Road to 60 categories (`categoriesTable`, shared with Road to 60) on P2/P3/NORMAL120,
-      weak facts. Interview-ready: "all 120 s rounds", and `ui.benchOnly` ("Benchmark only") keeps coach block 6.
+      weak facts. Zetamac 120 s: "all 120 s rounds", and `ui.benchOnly` ("Benchmark only") keeps coach block 6.
       The zetamac.com form is here (`#stats/add`).
     - Day `#stats/day/<date>` (`statsDayPage`, `pickMode` with the day) and round `#stats/round/<id>` (`statsRoundPage`:
       `endBody` / `interviewBody`, split out of the end screens, with `S.roundReport(rounds, round, asOf)`). Esc: round →

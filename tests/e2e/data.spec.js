@@ -66,3 +66,36 @@ test('reset stays disabled until RESET is typed exactly', async ({ page }) => {
   await page.getByLabel('Type RESET to confirm').fill('RESET');
   await expect(reset).toBeEnabled();
 });
+
+// What is on disk, not what the page holds in memory: the two part ways if a screen replaces the data without telling the rest.
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('arithmeticTrainer.v1')).rounds.map((r) => r.id));
+
+test('reset and import reach the disk and every screen, and survive a reload', async ({ page }, testInfo) => {
+  await openApp(page, 'settings', { history: true });
+  const before = await stored(page);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export JSON' }).click();
+  const file = testInfo.outputPath('backup.json');
+  await (await download).saveAs(file);
+  const after = async (ids, statsText) => {
+    expect(await stored(page)).toEqual(ids);
+    await page.keyboard.press('a');
+    await expect(page.locator('main')).toContainText(statsText);
+    await page.reload();
+    await expect(page.locator('main')).toContainText(statsText);
+    expect(await stored(page)).toEqual(ids);
+    await page.keyboard.press('s');
+  };
+
+  await page.getByLabel('Type RESET to confirm').fill('RESET');
+  await page.getByRole('button', { name: 'Reset all data' }).click();
+  await after([], 'No rounds yet');
+  await page.getByLabel('Import').setInputFiles(file);
+  await page.getByRole('button', { name: 'Replace my data' }).click();
+  await after(before, 'benchmark');
+  await page.getByLabel('Type RESET to confirm').fill('RESET');
+  await page.getByRole('button', { name: 'Reset all data' }).click();
+  await page.getByLabel('Import').setInputFiles(file);
+  await page.getByRole('button', { name: /^Merge/ }).click();
+  await after(before, 'benchmark');
+});

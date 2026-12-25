@@ -128,6 +128,8 @@
     document.querySelector('nav[aria-label="Main"]').innerHTML = TABS.map(function (t) {
       return '<a href="#' + t[0] + '" title="' + t[1] + ' (' + t[2] + ')">' + t[1] + '</a>';
     }).join('');
+    document.getElementById('help-tab-keys').textContent = TABS.map(function (t) { return t[2]; }).concat('S').join(' ');
+    document.getElementById('help-tab-names').textContent = 'Go to ' + TABS.map(function (t) { return t[1]; }).concat('Settings').join(', ');
   }
   var SCREENS = {};   // filled by each screen file through addScreen
   // Old links keep working: these hash prefixes moved (Session became Day, inside Stats).

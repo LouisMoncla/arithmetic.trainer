@@ -4,8 +4,8 @@ Item numbers are the ones used across these notes.
 
 17. Warm-up switches to Weighted tables (`P.recommend` → `warmMode`): plain Tables until 150 of the 187 table facts (66 × pairs,
     121 ÷ directions, 2–12) have 2+ answers (`S.tableCoverage` over `S.tableCells`, so Foundations answers within 2–12 count too),
-    then Weighted tables. History only grows, so it never switches back. On Play, row 1 (key 1) becomes Weighted tables and plain
-    Tables moves to `T` / a "Plain tables instead" link in the hero; before the switch the Tables hero shows "n of 187 measured".
+    then Weighted tables. History only grows, so it never switches back. Road to 60 only: Play has its own
+    Weighted / Not weighted toggle on the Tables row, off until chosen.
 
 18. Road to 60 (key C, `#road`, `renderRoad` in road-ui.js, logic in `js/coach.js`), from the coach spec with the user's changes:
     its own page (Play, Learn, Matrices, Finance unchanged, nothing locked); benchmark = coach block 6 only. `G.classify(q)` gives
@@ -52,5 +52,5 @@ Item numbers are the ones used across these notes.
       remembered in `settings.learnSquares` { from, to } (saved on each valid change and when practice starts; read with
       defaults by `practiceRange`, no migration). Practice passes `sq: [from, to]` in its settings and `trickQuestion(type, rng,
       settings)` reads it; the worked examples use it too. Enter in a box practises (form submit). The timed Learn round, Squares
-      on Play and every saved round stay 11–30, so Stats, Review (`tr-sqmem`) and the report keep one meaning. A range form on
+      on Play and every saved round stay 11–30, so Stats, the facts view (`tr-sqmem`) and the report keep one meaning. A range form on
       Play's Squares (each choice its own mode) was built first and dropped on the owner's call: too much for the stats.

@@ -2,19 +2,19 @@
 
 Item numbers are the ones used across these notes.
 
-13. Trick modes (keys 8, 9, 0): Squares, % and fractions (id PERCENT), Mixed tricks. Questions are op `tr` with a `type`
+13. Trick modes (played from Learn › Play the tricks, keys 1, 2, 3): Squares, % and fractions (id PERCENT), Mixed tricks. Questions are op `tr` with a `type`
     (sqmem sq5 sq50 sq100 diff x11 x25 near100 pct pctswap frac dec2frac fracadd fracsub), fact key `tr-<type>`,
     settings `{ types, duration }`. Fraction answers (`q.frac = [n, d]`, lowest terms) get two boxes in game.js:
     numerator, then denominator, each auto-accepted; fracadd/fracsub store a and b as [n, d] pairs.
     `G.makeTrick(type, a, b)` rebuilds one (replays, drills); `G.trickAdvice` works the shortcut on the question.
-    Outside the steps; kept out of the weak-fact drill, mistakes replay and per-op times (`ZETAMAC_OP` in stats.js),
+    Outside the steps; kept out of drill targets, mistakes replay and per-op times (`ZETAMAC_OP` in stats.js),
     like interview questions. Fractions take decimal answers (the input allows a point only for those).
     Trick modes only: Tab skips; stored as `unanswered: true, skipped: true` (out of every timing stat, a miss in factStats).
     Fraction answers show "In lowest terms" under the boxes (the one extra line on the game screen, on purpose).
 
 14. Learn tab (key N, `#learn`, `#learn/<type>`): a lesson per trick from `js/lessons.js`, worked examples from
     `G.trickQuestion` + `G.trickAdvice`. Practice = `Game.startPractice` (kind `practice`: no clock, `count` questions,
-    a wrong full-length answer or Tab shows `#g-method`; questions get `method: true`); ui.js never saves it.
+    a wrong full-length answer or Tab shows `#g-method`; questions get `method: true`); learn-ui.js never saves it.
     Timed round = mode LEARN. `logModes()` in ui.js adds played LEARN-<type> modes to Log, Progress and fatigue notes.
     Fractions by heart (`#learn/fractions`, `AT.Lessons.HEART`): trick types `fd` (3/7 → decimal) and `df` (0.429… → 3/7)
     over `G.HEART` (49 pairs). `G.heartDecimal`: exact if it terminates, else 3 places rounded, with the cut-off form
@@ -22,19 +22,19 @@ Item numbers are the ones used across these notes.
     `S.fractionCells` weights pairs like weighted tables, `S.fractionPool` feeds `makeMixedGenerator`.
     Its rounds store `settings: { types: ['fd', 'df'], lesson: 'fractions' }`, so `S.effMode` gives LEARN-fractions.
 
-15. Matrices tab (key X, `#matrices`): 2 × 2 matrix products. Options as segmented toggles, remembered in
+15. Matrices page (key X, `#matrices`, linked from Learn): 2 × 2 matrix products. Options as segmented toggles, remembered in
     `settings.matrix` (added to `defaultSettings`, so `migrate` keeps it): `set` ℤ/ℕ, `max` 9 | 12 | 'custom' with `customLo`/`customHi`
     (−99 to 99, From < To, else Start is disabled), `duration` 60 | 120. Default ℤ −9 to 9. Rounds store the resolved `{ lo, hi, duration }`;
     `G.matrixRange` also reads the first form `{ set, max }`.
     Questions are op `mx`: `a`, `b`, `cells` row-major 4-arrays, `shown`/`answer` as text ("(1 2; 3 4) × (5 6; 7 8)",
     "(19 22; 43 50)", typographic minus) so every existing table renders them. `G.makeMatrix`, `G.matrixQuestion`,
     `G.makeMatrixGenerator`, `G.matrixAdvice` (row times column, used for freezes). Fact key `mx`; like `tr`/`iv` it is out
-    of the stall rule, the weak-fact drill and per-op timing. `Game.startMatrix`: four boxes in a bracketed grid; Space =
+    of the stall rule, drill targets and per-op timing. `Game.startMatrix`: four boxes in a bracketed grid; Space =
     next box (wraps), arrows = neighbour, auto-accept when all four are right, Enter outlines wrong filled boxes (`.bad`,
     cleared on edit), Tab skips. Each option combination is its own mode in Log/Progress/report (`logModes()`,
     `reportModes()`); "Drill these slow questions" on a matrix end screen replays matrices (`playMatrix(settings, replay)`).
 
-25. Combinatorics (11-10): trick mode `COMBI` (Play's last row, key K, under Matrices; `play-combi`), trick types `fact`
+25. Combinatorics (11-10): trick mode `COMBI` (Learn › Play the tricks, key K; `learn-play-COMBI`), trick types `fact`
     (n!, n 3–10, shown `7!`) and `binom` (n choose k, n 4–10, k 2…n−2, shown `10 choose 3`), built by `makeTrick` with
     `factorial`/`choose` in generator.js. Advice works binom with the smaller k (8 choose 5 = 8 choose 3 = (8 × 7 × 6) ÷
     (3 × 2 × 1)). Lessons group "Combinatorics" in lessons.js (so Learn has both). Outside the steps like the other tricks;

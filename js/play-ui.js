@@ -12,6 +12,7 @@
   var logModes = K.logModes, OP_NAME = K.OP_NAME, esc = K.esc, $ = K.$, $$ = K.$$, save = K.save, announce = K.announce, todayKey = K.todayKey, sec = K.sec, label = K.label, seed = K.seed, plural = K.plural, pageHead = K.pageHead, section = K.section, facts = K.facts, frow = K.frow, go = K.go, route = K.route;
   function showEnd() { return K.showEnd.apply(null, arguments); }
   function showInterviewEnd() { return K.showInterviewEnd.apply(null, arguments); }
+  function playCoach() { return K.playCoach.apply(null, arguments); }
   function signedIn() { return K.signedIn.apply(null, arguments); }
 
   // Play's rows, keys 1–5. A row with `choices` has a toggle beside it that picks which mode it starts; the mode ids
@@ -73,43 +74,6 @@
     launchZetamac('WTABLES', s, function () {
       return G.makeMixedGenerator({ pool: pool, share: 1, base: G.modeSettings('TABLES'), rng: G.mulberry32(seed()) });
     }, tag ? playCoach : function () { playWeightedTables(); }, tag);
-  }
-
-  // ---------- Road to 60: drills and today's session ----------
-
-  // A Road to 60 drill (60 s, auto-accept). The method shows after 5 s unless hints are off in Settings.
-  // mult: n is one multiplier or a list ([12, 8, 6]). acc: the accuracy round, Normal 60 s where a wrong digit loses the
-  // point and the question stays until it is right (no hints).
-  function playDrill(drill, n, tag) {
-    var s = { drill: drill, duration: 60 };
-    if (drill === 'mult') s.n = n;
-    var o = baseOpts('R60', s, function (round) { showEnd(round, tag ? playCoach : function () { playDrill(drill, n); }); }, tag);
-    o.generator = G.makeDrillGenerator(drill, n, G.mulberry32(seed()));
-    if (drill === 'acc') o.strict = true;
-    else if (data.settings.coach.hints) o.hint = G.hint;
-    Game.startZetamac(o);
-  }
-
-  // The next round of today's session, or the Road to 60 page once it is done.
-  function playCoach() {
-    var p = CO.plan(data.rounds, todayKey());
-    if (p.done) { go('road'); return; }
-    var b = p.next, tag = { block: b.block, test: p.test };
-    if (b.drill) { playDrill(b.drill, b.n, tag); return; }
-    if (b.mode === 'WTABLES') { playWeightedTables(tag); return; }
-    var s = G.modeSettings(b.mode);
-    launchZetamac(b.mode, s, function () { return G.makeGenerator(s, G.mulberry32(seed())); }, playCoach, tag);
-  }
-
-  // After a session round: what comes next, in one line.
-  function coachNext(round) {
-    var p = CO.plan(data.rounds, todayKey());
-    if (p.done) return { label: 'Done for today', line: 'That was the last benchmark round. Today’s session is done: Enter shows the summary.' };
-    var b = p.next, same = b.block === round.coach.block;
-    return {
-      label: 'Next round',
-      line: (same ? 'Next: ' : 'Block done. Next: ') + CO.blockLabel(b) + ', round ' + (b.done + 1) + ' of ' + b.rounds + '.'
-    };
   }
 
   // Replay exact questions: `share` of them from the list, the rest from `base` settings.
@@ -322,9 +286,6 @@
   K.baseOpts = baseOpts;
   K.launchZetamac = launchZetamac;
   K.playWeightedTables = playWeightedTables;
-  K.playDrill = playDrill;
-  K.playCoach = playCoach;
-  K.coachNext = coachNext;
   K.playPool = playPool;
   K.playMistakes = playMistakes;
   K.playInterview = playInterview;

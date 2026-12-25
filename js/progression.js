@@ -273,7 +273,7 @@
     L.push('Mental-math trainer for Zetamac-style quant interview tests. Score = correct answers in the time limit.');
     L.push('Modes: Tables (× ÷ 2–12, 60 s), Weighted tables (same, slow facts come up more), ' +
       STEPS.map(function (s) { return 'Step ' + s.n + ' ' + s.name + ' (' + s.desc + ')'; }).join(', ') +
-      ', Drill (weak facts), Custom, Interview sim (Optiver-style: harder mixed questions, wrong answers penalised); ' +
+      ', Drill (replayed slow questions and mistakes), Custom, Interview sim (Optiver-style: harder mixed questions, wrong answers penalised); ' +
       'outside the steps: Squares, Percentages and fractions, Mixed tricks, Combinatorics, Learn (one trick per lesson), Matrices (2 × 2 products), ' +
       'Finance (sprints and practice), Road to 60 drills (one category, 60 s).');
     L.push('A day runs from 05:00 to 05:00 local (a round at 00:30 counts for the evening before), with any round. Day numbers count those days; ' +
