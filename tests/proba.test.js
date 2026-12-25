@@ -32,6 +32,9 @@ const state = (rounds, id) => PB.stats(FX, rounds, dk)[id].state;
 
 // ---------- validator ----------
 
+// The Skills section counts every skill, probability included, so it is left out of these comparisons.
+const noSkills = (lines) => { const i = lines.indexOf('## Skills'); if (i < 0) return lines; const j = lines.findIndex((l, k) => k > i && /^## /.test(l)); return lines.slice(0, i).concat(lines.slice(j < 0 ? lines.length : j)); };
+
 test('the 25 sample cards and the real bank pass the validator', () => {
   assert.strictEqual(FX.length, 25);
   assert.deepStrictEqual(PB.validateCards(FX), []);
@@ -431,8 +434,8 @@ test('probability rounds change nothing in the benchmark, trend, milestones, wea
   assert.deepStrictEqual(S.timeByOp(mixed.filter((r) => r.mode === 'P3')), S.timeByOp(plain.filter((r) => r.mode === 'P3')));
   // the report: every section but Probability is byte-identical
   const settings = Storage.defaults().settings;
-  const withP = P.summary({ rounds: mixed, presets: [], settings }, now, { proba: { cards: FX, meta: META } }).split('\n');
-  const without = P.summary({ rounds: plain, presets: [], settings }, now, { proba: { cards: FX, meta: META } }).split('\n');
+  const withP = noSkills(P.summary({ rounds: mixed, presets: [], settings }, now, { proba: { cards: FX, meta: META } }).split('\n'));
+  const without = noSkills(P.summary({ rounds: plain, presets: [], settings }, now, { proba: { cards: FX, meta: META } }).split('\n'));
   const i = withP.indexOf('## Probability (midterm prep)');
   assert.ok(i > 0);
   let j = i + 1; while (j < withP.length && !/^#/.test(withP[j])) j++;

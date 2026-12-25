@@ -3,28 +3,21 @@ const { test, expect } = require('@playwright/test');
 const { NOW, openApp, dayKey, statsLevel } = require('./helpers');
 const { richHistory } = require('./stats-history');
 
-const BLOCKS = ['overview-headline', 'overview-milestones', 'overview-tiles', 'overview-costs', 'overview-activity', 'overview-more'];
 
-test('overview: exactly six blocks, no other mode, fits a laptop screen, every number explains itself', async ({ page }) => {
+test('overview: readiness, accuracy, benchmark, activity; fits a laptop screen, every number explains itself', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await openApp(page, 'stats', { rounds: richHistory(NOW) });
   const main = page.locator('main');
-  await expect(main.locator('[data-testid^="overview-"]')).toHaveCount(6);
-  for (const id of BLOCKS) await expect(page.getByTestId(id)).toBeVisible();
-  // the benchmark comes from Road to 60 and says so; the costs are Road to 60's own
-  await expect(page.getByTestId('overview-headline')).toContainText('Based on Road to 60 sessions (block 6)');
+  await expect(main.locator('[data-testid^="overview-"]')).toHaveCount(5);
+  for (const id of ['overview-readiness', 'overview-accuracy', 'overview-headline', 'overview-activity', 'overview-more']) await expect(page.getByTestId(id)).toBeVisible();
+  await expect(page.getByTestId('overview-readiness').locator('.rd-row')).toHaveCount(5);
+  await expect(page.getByTestId('overview-readiness')).toContainText('Not enough data');
+  await expect(page.getByTestId('overview-headline')).toContainText('Road to 60 sessions (block 6)');
   await expect(page.getByTestId('overview-headline')).toContainText(/\d+\.\d/);
-  await expect(page.getByTestId('overview-costs').locator('li')).toHaveCount(3);
-  await expect(page.getByTestId('overview-costs').locator('a').first()).toHaveAttribute('href', '#train/arith/road');
-  await expect(page.getByTestId('overview-milestones').locator('.ms-dot')).toHaveCount(5);
   await expect(page.getByTestId('overview-activity').locator('.sq')).toHaveCount(28);
   await expect(page.getByTestId('overview-activity')).toContainText(/Streak: \d+ days?/);
-  // nothing else: no mode picker, no other modes, no detail tables
   await expect(page.getByTestId('stats-modes')).toHaveCount(0);
-  for (const word of ['Squares', 'Matrices', 'Weak facts', 'Time per operation']) await expect(main).not.toContainText(word);
-  // one laptop screen, no scrolling
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
-  // a definition on keyboard focus
   const num = page.getByTestId('overview-headline').locator('.def').first();
   await expect(num.locator('.tip')).toBeHidden();
   await num.focus();
@@ -32,12 +25,14 @@ test('overview: exactly six blocks, no other mode, fits a laptop screen, every n
   await expect(num.locator('.tip')).toContainText('last 3 complete Road to 60 sessions');
 });
 
-test('overview without Road to 60: the Interview-ready days stand in, and say so', async ({ page }) => {
-  await openApp(page, 'stats', { history: true });   // a zetamac.com session yesterday, 8 Interview-ready scores
-  await expect(page.getByTestId('overview-headline')).toContainText('No Road to 60 benchmark yet');
-  await expect(page.getByTestId('overview-headline')).toContainText('22.5');   // the mean of 28 24 25 14 22 21 25 21
-  await expect(page.getByTestId('overview-milestones')).toContainText('Not enough data yet');
-  await expect(page.getByTestId('overview-costs')).toContainText('Not enough data yet');
+test('overview without Road to 60: the 120 s days stand in; the skill filter narrows the modes', async ({ page }) => {
+  await openApp(page, 'stats', { history: true });   // a zetamac.com session yesterday, 8 scores on 120 s
+  await expect(page.getByTestId('overview-headline')).toContainText('22.5');
+  await page.keyboard.press('d');
+  await expect(page.getByTestId('stats-skill').getByRole('button')).toHaveText(['All skills', 'Arithmetic']);
+  await page.getByTestId('stats-skill').getByRole('button', { name: 'Arithmetic' }).click();
+  await expect(page.getByTestId('stats-skill').getByRole('button', { name: 'Arithmetic', pressed: true })).toBeVisible();
+  await expect(page.getByTestId('stats-chart')).toBeVisible();
 });
 
 test('D opens the detail; groups are collapsed; Benchmark only filters Interview-ready to block 6; Esc goes back', async ({ page }) => {

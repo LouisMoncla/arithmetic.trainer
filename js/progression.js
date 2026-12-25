@@ -11,6 +11,7 @@
   var AT = typeof window !== 'undefined' ? (window.AT = window.AT || {}) : {};
   var node = typeof module !== 'undefined';
   var S = node ? require('./stats.js') : AT.Stats;
+  var Skills = typeof module !== 'undefined' && module.exports ? require('./skills.js') : window.AT.Skills;
   var G = node ? require('./generator.js') : AT.Generator;
   var CO = node ? require('./coach.js') : AT.Coach;
 
@@ -139,13 +140,39 @@
     var today = S.dayKey(new Date(nowMs).toISOString());
     var ctx = { rounds: rounds, all: data.rounds, settings: data.settings, proba: opts && opts.proba, nowMs: nowMs, today: today, info: current(rounds, data.settings.stepOverride) };
     L.push('# 103 report (' + today + ')');
-    [rAbout, rOverview, rSteps, rCoach, rSessions, rRoundIndex, rOps, rFacts, rGrid, rFinance, rLinalg, rTaylor, rDecks, rLatest, rFatigue].forEach(function (fn) {
+    [rSkills, rAbout, rOverview, rSteps, rCoach, rSessions, rRoundIndex, rOps, rFacts, rGrid, rFinance, rLinalg, rTaylor, rDecks, rLatest, rFatigue].forEach(function (fn) {
       var n = L.length;
       L.push('');
       fn(ctx, L);
       if (L.length === n + 1) L.pop();   // an empty section leaves no blank gap
     });
     return L.join('\n');
+  }
+
+  function rSkills(ctx, L) {
+    var rs = ctx.all;
+    L.push('## Skills');
+    Skills.live().forEach(function (sk) {
+      var r = Skills.readiness(rs, sk.id, ctx.today);
+      L.push('- ' + sk.name + ': ' + (r.value === null ? 'not enough data (' + r.n + ' rounds)' : 'readiness ' + r.value + '/100') + (r.lastDay ? ', last ' + r.lastDay : ''));
+    });
+    var net = {};
+    rs.forEach(function (x) {
+      if (x.mode !== 'INTERVIEW') return;
+      var t = S.tally(x, x.settings.negMark); if (!t) return;
+      var m = S.effMode(x), a = net[m] || (net[m] = { rounds: 0, right: 0, wrong: 0, skipped: 0, should: 0 });
+      a.rounds++; a.right += t.right; a.wrong += t.wrong; a.skipped += t.skipped; a.should += S.shouldSkip(x.questions).length;
+    });
+    Object.keys(net).forEach(function (m) {
+      var a = net[m];
+      L.push('- ' + modeLabel(m) + ': ' + a.rounds + ' rounds, accuracy ' + (a.right + a.wrong ? Math.round(a.right / (a.right + a.wrong) * 100) + '%' : '-') +
+        ', ' + a.skipped + ' skipped, ' + a.should + ' wrong answers that should have been skipped');
+    });
+    var days = {};
+    rs.forEach(function (x) { if (x.today) days[S.dayKey(x.startedAt)] = x.today.budget; });
+    var by = {};
+    Object.keys(days).forEach(function (d) { by[days[d]] = (by[days[d]] || 0) + 1; });
+    L.push('- Today sessions by length: ' + (Object.keys(by).length ? Object.keys(by).map(function (b) { return b + ' min ×' + by[b]; }).join(', ') : 'none yet'));
   }
 
   /*

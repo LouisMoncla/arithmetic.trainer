@@ -765,3 +765,5 @@ svg.chart[data-picks] { cursor: pointer; }
 .ready span { display: block; height: 100%; background: var(--fg); }
 .ready-note { margin: 0; font-size: 14px; }
 div.mode { cursor: default; }
+.rd-row { display: grid; grid-template-columns: minmax(120px, 190px) 1fr 8.5em; gap: 12px; align-items: center; padding: 3px 0; font-size: 14px; }
+@media (max-width: 500px) { .rd-row { grid-template-columns: 1fr auto; } .rd-row .ready { grid-column: 1 / -1; grid-row: 2; } }

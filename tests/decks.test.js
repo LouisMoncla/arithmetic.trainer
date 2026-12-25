@@ -43,6 +43,9 @@ function dround(prefix, day, qs, o) {
 
 // ---------- registration ----------
 
+// The Skills section counts every skill, probability included, so it is left out of these comparisons.
+const noSkills = (lines) => { const i = lines.indexOf('## Skills'); if (i < 0) return lines; const j = lines.findIndex((l, k) => k > i && /^## /.test(l)); return lines.slice(0, i).concat(lines.slice(j < 0 ? lines.length : j)); };
+
 test('Probability is a registered deck with its own names; the others register beside it, in order', () => {
   const p = Decks.get('proba');
   assert.ok(p && Decks.api(p) === PB);
@@ -359,8 +362,8 @@ test('rounds of any deck change nothing in the Road to 60 benchmark, trend, mile
   assert.strictEqual(S.streak(mixed, today), S.streak(plain, today));
   assert.strictEqual(S.accuracy(mixed.filter(CO.isNormal)), S.accuracy(plain.filter(CO.isNormal)));
   const settings = Storage.defaults().settings, opts = { proba: { cards: FXP, meta: { version: '2026-11-12-sample' } } };
-  const withD = P.summary({ rounds: mixed, presets: [], settings }, now, opts).split('\n');
-  const without = P.summary({ rounds: plain, presets: [], settings }, now, opts).split('\n');
+  const withD = noSkills(P.summary({ rounds: mixed, presets: [], settings }, now, opts).split('\n'));
+  const without = noSkills(P.summary({ rounds: plain, presets: [], settings }, now, opts).split('\n'));
   // cut the deck sections out (they run from their "## " line to the next one that is not a deck's)
   const isDeck = (l) => /^## (Probability \(midterm prep\)|Series & limits \(Learn deck\)|Trigonometry \(Learn deck\))$/.test(l);
   const kept = []; let skipping = false;
