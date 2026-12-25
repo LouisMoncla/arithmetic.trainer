@@ -24,7 +24,7 @@
 
   var MODE_LABELS = {
     TABLES: 'Tables', WTABLES: 'Weighted tables', P2: 'Foundations', P3: G.MODES.P3.label, NORMAL120: G.MODES.NORMAL120.label, DRILL: 'Drill',
-    INTERVIEW: 'Interview sim', CUSTOM: 'Custom',
+    INTERVIEW: 'Interview sim', 'INTERVIEW-short': 'Numerical block', 'INTERVIEW-review': 'Review', CUSTOM: 'Custom',
     SQUARES: 'Squares', PERCENT: '% and fractions', TRICKS: 'Mixed tricks', COMBI: 'Combinatorics', MATRIX: 'Matrices', FINANCE: 'Finance'
   };
   var FIN_KIND = { practice: 'Finance practice', intuition: 'Finance intuition', mixed: 'Finance interview mix' };

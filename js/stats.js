@@ -73,6 +73,10 @@
     if (r.mode === 'LEARN') return 'LEARN-' + (r.settings.lesson || (r.settings.types || [])[0]);   // lesson: 'fractions' (fd + df)
     if (r.mode === 'MATRIX') return matrixMode(r.settings);
     if (r.mode === 'FINANCE') return financeMode(r.settings);
+    if (r.mode === 'INTERVIEW') {   // the full sim, the shorter session block and the review replay keep separate scores
+      if (r.settings && r.settings.review) return 'INTERVIEW-review';
+      return r.settings && r.settings.count && r.settings.count < 80 ? 'INTERVIEW-short' : 'INTERVIEW';
+    }
     if (r.mode === 'R60') {   // Road to 60 drills: R60-borrow, R60-mult-7, R60-mult-12-8-6, R60-acc
       var n = r.settings && r.settings.n;
       return 'R60-' + ((r.settings && r.settings.drill) || 'drill') + (n ? '-' + [].concat(n).join('-') : '');
@@ -167,6 +171,16 @@ ef = my median time per
     if (q.missed) return 'wrong';            // old accuracy rounds: the first wrong digit ended the question
     if (q.unanswered) return 'open';
     return q.correct === false || q.noPoint ? 'wrong' : 'right';
+  }
+  // Right out of those you answered; answered out of all you reached. null with nothing to divide by.
+  function accuracyRate(t) { return t && t.right + t.wrong ? t.right / (t.right + t.wrong) : null; }
+  function attemptRate(t) { var all = t ? t.right + t.wrong + t.skipped + t.open : 0; return all ? (t.right + t.wrong) / all : null; }
+  // Wrong answers that took over twice your median time in this round: a skip would have been better.
+  function shouldSkip(questions) {
+    var done = (questions || []).filter(function (q) { return !q.unanswered && !q.skipped; });
+    if (!done.length) return [];
+    var med = median(done.map(function (q) { return q.timeMs; }));
+    return done.filter(function (q) { return outcome(q) === 'wrong' && q.timeMs > 2 * med; });
   }
   // { right, wrong, skipped, open, net } of a round, or null when it has no questions (typed in from zetamac.com).
   function tally(round, penalty) {
@@ -914,7 +928,7 @@ ef = my median time per
     isWrong: isWrong, shiftDay: shiftDay, dayDiff: dayDiff, weekWindows: weekWindows, arrow: arrow, accuracy: accuracy, activity: activity, streak: streak, opMedians: opMedians,
     fractionCells: fractionCells, fractionPool: fractionPool,
     slowest: slowest, freezes: freezes, paceThirds: paceThirds, roundReport: roundReport, factStats: factStats, drillTargets: drillTargets,
-    weakLines: weakLines, outcome: outcome, tally: tally, drillPool: drillPool, tableCells: tableCells, tableWeights: tableWeights, tableCoverage: tableCoverage, mistakes: mistakes, wrongRateByOp: wrongRateByOp, sessionReport: sessionReport
+    weakLines: weakLines, outcome: outcome, tally: tally, accuracyRate: accuracyRate, attemptRate: attemptRate, shouldSkip: shouldSkip, drillPool: drillPool, tableCells: tableCells, tableWeights: tableWeights, tableCoverage: tableCoverage, mistakes: mistakes, wrongRateByOp: wrongRateByOp, sessionReport: sessionReport
   };
   AT.Stats = api;
   if (typeof module !== 'undefined') module.exports = api;
